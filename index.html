@@ -900,10 +900,18 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             </ul>
         </div>
         <section class="release-notice" aria-label="本次更新公告">
-            <div><strong>本次更新</strong><small>v13.5.33</small></div>
-            <p>修复 Safari 离线首页 · 损坏缓存自动接管 · 保留个人数据</p>
-            <details><summary>展开全部更新 · 13.5.14 至 13.5.33</summary><div class="release-list">
-                <section><h3>本轮新增 · 13.5.33</h3><ul>
+            <div><strong>本次更新</strong><small>v13.5.34</small></div>
+            <p>和弦音程与智能把位 · 调音最近弦提示与炫光指针 · 跨窗联动</p>
+            <details><summary>展开全部更新 · 13.5.14 至 13.5.34</summary><div class="release-list">
+                <section><h3>本轮新增 · 13.5.34</h3><ul>
+                    <li>和弦图新增「音名／音程」切换开关，结合和弦性质区分 b3/#9、b5/#11、6/13/bb7，高亮根音点位。</li>
+                    <li>每个和弦指型标注把位（开放把位／第 X 把位），支持按目标把位与目标 MIDI 音高智能排序，超 12 品自动回退低中把位。</li>
+                    <li>调音器实时锁定最近琴弦，直观提示偏低需拧紧、偏高需拧松或已准（±5 音分绿色高亮）。</li>
+                    <li>钢琴键音高指针置顶至弦号上方，采用镂空光环与上下锐利光针炫光特效，不遮挡数字且不阻挡点击。</li>
+                    <li>自定义调弦支持「保存为新预设」与本地持久化，各调弦选择器独立分组展示「我的自定义预设」，可一键切换、重命名与删除。</li>
+                    <li>开放 iframe 跨窗口 SYNC_CHORD 联动协议，兼容常见扩展与斜杠和弦，切换时严格保留当前调弦。</li>
+                </ul></section>
+                <section><h3>13.5.33</h3><ul>
                     <li>从站点根地址缓存首页；过滤跳转响应，弱网或断网回退到同一版完整离线文件。</li>
                     <li>旧首页损坏时，新版完整下载后自动接管；健康版本仍可稍后更新。</li>
                     <li>联网修复入口独立可用，不清除个人设置、练习记录或其他网站数据。</li>
@@ -1006,7 +1014,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             </div></details>
         </section>
         <div class="start-update-check" id="start-update-check" data-state="checking" aria-live="polite">
-            <div class="start-update-head"><i class="start-update-dot"></i><strong id="start-update-status">检查更新 · 自检中</strong><small id="start-update-version">v13.5.33</small></div>
+            <div class="start-update-head"><i class="start-update-dot"></i><strong id="start-update-status">检查更新 · 自检中</strong><small id="start-update-version">v13.5.34</small></div>
             <div class="start-update-progress" role="progressbar" aria-label="离线素材与版本检查进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12"><i id="start-update-progress"></i></div>
             <div class="start-update-detail" id="start-update-detail">正在核对离线素材与版本信息；可直接进入，不必等待。</div>
             <button class="start-update-action" id="start-update-action" onclick="PWAUpdate.apply()">更新本地素材</button>
@@ -1263,7 +1271,16 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
                 <div class="chord-type-row" id="chord-type-row"></div>
                 <div class="chord-bass-control"><span id="chord-bass-label">最低音／转位</span><div class="chord-bass-shortcuts" id="chord-bass-shortcuts"></div><button class="chord-bass-wheel-open" id="chord-bass-wheel-open" onclick="ChordLib.openBassWheel()">任意最低音 · 滚轮选择</button><input type="hidden" id="chord-bass-select" value="auto"></div>
             </div>
-            <div class="chord-info-bar" id="chord-info-bar">C Maj</div>
+            <div class="chord-stage-head">
+                <div class="chord-title-wrap">
+                    <div class="chord-info-bar" id="chord-info-bar">C Maj</div>
+                    <span class="chord-pos-badge" id="chord-pos-badge" hidden></span>
+                </div>
+                <div class="chord-label-toggle" id="chord-label-toggle" role="group" aria-label="和弦点位标识">
+                    <button type="button" data-mode="note" aria-pressed="true" class="active" onclick="ChordLib.setLabelMode('note')">音名</button>
+                    <button type="button" data-mode="interval" aria-pressed="false" onclick="ChordLib.setLabelMode('interval')">音程</button>
+                </div>
+            </div>
             <div class="chord-svg-area" id="chord-svg-area" role="button" tabindex="0" aria-label="点击和弦图试听当前和弦" onclick="ChordLib.playChord()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ChordLib.playChord()}"></div>
             <div class="chord-nav">
                 <span class="voicing-step-group"><button onclick="ChordLib.prevVoicing()" aria-label="上一个把位"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5"><polyline points="15,18 9,12 15,6"/></svg></button><span id="voicing-indicator">1/1</span><button onclick="ChordLib.nextVoicing()" aria-label="下一个把位"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.5"><polyline points="9,6 15,12 9,18"/></svg></button></span>
@@ -1508,7 +1525,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
                 <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>关于
             </div>
             <div class="setting-row">
-                <span class="setting-label">音乐工具箱 Ultra v13.5.33</span>
+                <span class="setting-label">音乐工具箱 Ultra v13.5.34</span>
                 <span class="setting-val" style="color:var(--text-sub)">BY 黄鸡</span>
             </div>
             <div class="setting-row"><span class="setting-label">内嵌采样许可</span><span class="setting-val" style="color:var(--text-sub);max-width:62%;text-align:right">FreePats · Sonic Pi · VCSL · Virtuosity Drums · C01 自然制音 · CC0 1.0</span></div>

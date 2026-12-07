@@ -3,8 +3,8 @@
 (() => {
 'use strict';
 
-const V13_VERSION='13.5.33';
-const PAGE_CACHE='music-toolbox-ultra-v13.5.33-20261119-12';
+const V13_VERSION='13.5.34';
+const PAGE_CACHE='music-toolbox-ultra-v13.5.34-20261208-1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
@@ -814,7 +814,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (() => {
 'use strict';
 
-const RELEASE_VERSION='13.5.33';
+const RELEASE_VERSION='13.5.34';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const pageIsActive=name=>document.getElementById(`page-${name}`)?.classList.contains('active');
@@ -1472,7 +1472,7 @@ App.init=async function(){
 (() => {
 'use strict';
 
-const RELEASE_VERSION='13.5.33';
+const RELEASE_VERSION='13.5.34';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const meterQuarterBeatsLocal=meter=>{const [numerator='4',denominator='4']=String(meter||'4/4').split('/');return Math.max(.25,(Number(numerator)||4)*4/(Number(denominator)||4));};
@@ -1896,7 +1896,7 @@ window.MTU_RELEASE_VERSION=RELEASE_VERSION;
 (() => {
 'use strict';
 
-const FINAL_BUILD='2026.11.19.12';
+const FINAL_BUILD='2026.12.08.1';
 const finalClamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
 const finalEscape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const finalIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
@@ -3193,4 +3193,1602 @@ CirclePage.queueHarmony=function(cadence){
   if(typeof App==='undefined'||typeof Metro==='undefined')return;
   const go=App.goPage?.bind(App);
   if(go)App.goPage=function(name,...args){const result=go(name,...args);if(name==='metro')queueMicrotask(()=>Metro.mountVisualMetronome?.());return result;};
+})();
+
+/* 13.5.34：和弦音程/根音高亮、把位标注与智能匹配、调音器最近弦提示、指针炫光置顶、自定义调弦预设分组、iframe 跨窗联动 */
+(() => {
+  'use strict';
+  const esc34 = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clamp34 = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v) || 0));
+  const median34 = arr => {
+    if (!arr.length) return 0;
+    const s = [...arr].sort((a, b) => a - b), m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
+  const fmtNote = n => (typeof enharmonicFull === 'function' ? enharmonicFull(n) : String(n));
+  const midiLabel = m => (typeof midiToName === 'function' ? midiToName(m) : (NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1)));
+
+  /* ---------- 扩展和弦模板（保持首屏 9 常用 + 更多 = 10 键不变） ---------- */
+  if (typeof MusicTheory !== 'undefined' && MusicTheory.chordTemplates) {
+    const extraTemplates = {
+      '5': [0, 7],
+      'madd9': [0, 3, 7, 14],
+      '7b5': [0, 4, 6, 10],
+      '7#5': [0, 4, 8, 10],
+      'Maj7#5': [0, 4, 8, 11],
+      '7#11': [0, 4, 7, 10, 18],
+      '9sus4': [0, 5, 7, 10, 14],
+      'm6/9': [0, 3, 7, 9, 14],
+      '11': [0, 4, 7, 10, 14, 17],
+      '13': [0, 4, 7, 10, 14, 21],
+      'Maj13': [0, 4, 7, 11, 14, 21],
+      'Min13': [0, 3, 7, 10, 14, 21],
+    };
+    const extraNames = {
+      '5': '5',
+      'madd9': 'm(add9)',
+      '7b5': '7♭5',
+      '7#5': '7♯5',
+      'Maj7#5': 'maj7♯5',
+      '7#11': '7♯11',
+      '9sus4': '9sus4',
+      'm6/9': 'm6/9',
+      '11': '11',
+      '13': '13',
+      'Maj13': 'maj13',
+      'Min13': 'm13',
+    };
+    Object.entries(extraTemplates).forEach(([k, v]) => { if (!MusicTheory.chordTemplates[k]) MusicTheory.chordTemplates[k] = v; });
+    Object.entries(extraNames).forEach(([k, v]) => { if (!MusicTheory.chordDisplayNames[k]) MusicTheory.chordDisplayNames[k] = v; });
+  }
+
+  /* ---------- 任务 1 & 任务 2：和弦图音名/音程切换、根音高亮、把位标注与智能把位匹配 ---------- */
+  if (typeof ChordLib !== 'undefined') {
+    const LABEL_MODE_KEY = 'music_toolbox_chord_label_mode';
+    const COMMON_TYPES = ['Maj', 'Min', '7', 'Maj7', 'Min7', 'sus2', 'sus4', 'dim', 'aug'];
+    const EXTENDED_TYPES = [
+      'add9', 'madd9', 'add11', 'dim7', 'm7b5', '5', '6', 'm6', '6/9', 'm6/9',
+      '9', 'Maj9', 'Min9', 'mMaj7', '7sus4', '9sus4', '7b5', '7#5', 'Maj7#5',
+      '7b9', '7#9', '7#11', 'Maj7#11', '11', 'Min11', '13', 'Maj13', 'Min13',
+    ];
+    try {
+      const savedMode = localStorage.getItem(LABEL_MODE_KEY);
+      ChordLib.labelMode = savedMode === 'interval' ? 'interval' : 'note';
+    } catch {
+      ChordLib.labelMode = 'note';
+    }
+    ChordLib.rootAccidental = null;
+    ChordLib.matchTarget = null;
+    ChordLib.matchFallback = false;
+    ChordLib._manualTuningSet = false;
+
+    ChordLib.buildTypeRow = function () {
+      const host = document.getElementById('chord-type-row');
+      if (!host) return;
+      const isExt = !COMMON_TYPES.includes(this.type);
+      host.innerHTML = COMMON_TYPES.map(type => `<button class="${this.type === type ? 'active' : ''}" onclick="ChordLib.selectCompactType('${type}')">${esc34(MusicTheory.chordDisplayNames[type] || type)}</button>`).join('')
+        + `<button class="chord-more-button ${isExt ? 'active' : ''}" onclick="ChordLib.openMoreTypes()">更多</button>`;
+    };
+    ChordLib.openMoreTypes = function () {
+      document.getElementById('chord-more-modal')?.remove();
+      const modal = document.createElement('div');
+      modal.id = 'chord-more-modal';
+      modal.className = 'practice-modal release-modal';
+      modal.innerHTML = `<div class="practice-modal-card"><h3>更多和弦性质</h3><p class="release-modal-note">常用九类留在首屏；扩展与变化和弦集中在这里。</p><div class="chord-more-grid">${EXTENDED_TYPES.filter(t => MusicTheory.chordTemplates[t]).map(type => `<button class="${this.type === type ? 'active' : ''}" onclick="ChordLib.chooseMoreType('${type}')">${esc34(MusicTheory.chordDisplayNames[type] || type)}</button>`).join('')}</div><div class="release-actions"><button onclick="document.getElementById('chord-more-modal').remove()">关闭</button><button class="primary" onclick="document.getElementById('chord-more-modal').remove()">完成</button></div></div>`;
+      modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+      document.body.appendChild(modal);
+    };
+
+    ChordLib.syncLabelToggleUI = function () {
+      document.querySelectorAll('.chord-label-toggle button[data-mode]').forEach(btn => {
+        const active = btn.dataset.mode === this.labelMode;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    };
+    ChordLib.ensureStageHead = function () {
+      const info = document.getElementById('chord-info-bar');
+      if (!info) return;
+      if (!document.getElementById('chord-label-toggle')) {
+        const head = document.createElement('div');
+        head.className = 'chord-stage-head';
+        const left = document.createElement('div');
+        left.className = 'chord-title-wrap';
+        info.parentNode.insertBefore(head, info);
+        left.appendChild(info);
+        const badge = document.createElement('span');
+        badge.id = 'chord-pos-badge';
+        badge.className = 'chord-pos-badge';
+        badge.hidden = true;
+        left.appendChild(badge);
+        const toggle = document.createElement('div');
+        toggle.id = 'chord-label-toggle';
+        toggle.className = 'chord-label-toggle';
+        toggle.setAttribute('role', 'group');
+        toggle.setAttribute('aria-label', '和弦点位标识');
+        toggle.innerHTML = '<button type="button" data-mode="note" aria-pressed="true" onclick="ChordLib.setLabelMode(\'note\')">音名</button><button type="button" data-mode="interval" aria-pressed="false" onclick="ChordLib.setLabelMode(\'interval\')">音程</button>';
+        head.append(left, toggle);
+      }
+      this.syncLabelToggleUI();
+    };
+    ChordLib.setLabelMode = function (mode) {
+      this.labelMode = mode === 'interval' ? 'interval' : 'note';
+      try { localStorage.setItem(LABEL_MODE_KEY, this.labelMode); } catch {}
+      this.syncLabelToggleUI();
+      this.renderChord();
+      if (document.getElementById('voicing-gallery')) this.openVoicingGallery();
+    };
+
+    ChordLib.intervalLabel = function (notePC, root = this.root, type = this.type) {
+      const raw = MusicTheory.chordTemplates[type] || [0, 4, 7];
+      const has = v => raw.includes(v);
+      const semi = (((Number(notePC) - Number(root)) % 12) + 12) % 12;
+      const has3 = has(3) || has(4);
+      const has7 = has(10) || has(11);
+      switch (semi) {
+        case 0: return 'R';
+        case 1: return (has(13) || has3 || has7) ? 'b9' : 'b2';
+        case 2: return type === 'sus2' ? '2' : ((has(14) || has3 || has7) ? '9' : '2');
+        case 3: return (has(15) || has(4)) ? '#9' : 'b3';
+        case 4: return '3';
+        case 5: return (type === 'sus4' || type === '7sus4' || type === '9sus4') ? '4' : ((has(17) || has3 || has7) ? '11' : '4');
+        case 6: return (has(18) || has(7)) ? '#11' : 'b5';
+        case 7: return '5';
+        case 8: return (has(20) || has(7)) ? 'b13' : '#5';
+        case 9: return type === 'dim7' ? 'bb7' : ((has(21) || has7) ? '13' : '6');
+        case 10: return 'b7';
+        case 11: return '7';
+        default: return 'R';
+      }
+    };
+
+    ChordLib.noteLabel = function (notePC, root = this.root, type = this.type, acc = this.rootAccidental) {
+      const pc = ((Number(notePC) % 12) + 12) % 12;
+      if (NOTE_NAMES[pc] === NOTE_NAMES_FLAT[pc]) return NOTE_NAMES[pc];
+      const r = ((Number(root) % 12) + 12) % 12;
+      const lbl = this.intervalLabel(pc, r, type);
+      const rootIsFlat = acc === 'flat' || (acc !== 'sharp' && [1, 3, 5, 8, 10].includes(r));
+      const rootIsSharp = acc === 'sharp' && [1, 3, 6, 8, 10].includes(r);
+      if (lbl.startsWith('#')) return NOTE_NAMES[pc];
+      if (lbl.startsWith('b')) return rootIsSharp ? NOTE_NAMES[pc] : NOTE_NAMES_FLAT[pc];
+      return rootIsFlat ? NOTE_NAMES_FLAT[pc] : NOTE_NAMES[pc];
+    };
+
+    ChordLib.voicingPosition = function (rawFrets) {
+      const frets = this.handFrets ? this.handFrets(rawFrets || []) : (rawFrets || []);
+      const held = frets.filter(f => f > 0);
+      const hasOpen = frets.some(f => f === 0);
+      const capoFloor = this.capoMode === 'full' ? (Number(this.capoFret) || 0) : 0;
+      if (!held.length) return { fret: capoFloor, label: '开放把位', isOpen: true, minFret: 0, maxFret: 0 };
+      const minFret = Math.min(...held);
+      const maxFret = Math.max(...held);
+      const openMinLimit = capoFloor > 0 ? capoFloor + 3 : 3;
+      const openMaxLimit = capoFloor > 0 ? capoFloor + 4 : 4;
+      if (hasOpen && minFret <= openMinLimit && maxFret <= openMaxLimit) {
+        return { fret: capoFloor, label: '开放把位', isOpen: true, minFret, maxFret };
+      }
+      return { fret: minFret, label: `第 ${minFret} 把位`, isOpen: false, minFret, maxFret };
+    };
+
+    ChordLib._renderChordSVG = function (rawFrets) {
+      const frets = this.handFrets(rawFrets);
+      const tuningNotes = this.getTuningNotes();
+      const numStrings = tuningNotes.length;
+      const openMidis = tuningNotes.map(n => noteToMidi(n));
+      const rootPc = ((Number(this.root) % 12) + 12) % 12;
+      const mode = this.labelMode === 'interval' ? 'interval' : 'note';
+      const held = frets.filter(f => f > 0);
+      const hasOpen = frets.some(f => f === 0);
+      const rawMin = held.length ? Math.min(...held) : 1;
+      const rawMax = held.length ? Math.max(...held) : 1;
+      const startFret = !held.length ? 1 : (hasOpen && rawMax <= 4 && !(this.capoMode === 'full' && this.capoFret > 0) ? 1 : rawMin);
+      const showFretNum = startFret > 1;
+      const numFrets = Math.max(5, held.length ? (rawMax - startFret + 1) : 5);
+      const w = 144, h = 184, margin = 26;
+      const stringSpacing = numStrings > 1 ? (w - margin * 2) / (numStrings - 1) : 0;
+      const fretSpacing = (h - margin * 2 - 16) / numFrets;
+      const dotR = Math.min(8.3, Math.max(5.8, stringSpacing * 0.45));
+      const dotText = pc => mode === 'interval' ? this.intervalLabel(pc, rootPc, this.type) : this.noteLabel(pc, rootPc, this.type);
+      const fontSizeFor = txt => txt.length >= 3 ? Math.min(6.1, dotR * 0.74) : txt.length === 2 ? Math.min(7.1, dotR * 0.87) : Math.min(8.2, dotR * 1.0);
+
+      let html = `<svg class="chord-voicing-svg" data-label-mode="${mode}" viewBox="0 0 ${w} ${h}" style="max-width:168px">`;
+      if (showFretNum) {
+        html += `<text x="${margin - 7}" y="${(margin + fretSpacing * 0.68).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--text-sub)" font-weight="700">${startFret}fr</text>`;
+      }
+      for (let i = 0; i <= numFrets; i++) {
+        const y = margin + i * fretSpacing;
+        html += `<line x1="${margin}" y1="${y.toFixed(1)}" x2="${w - margin}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="${i === 0 && !showFretNum ? 3 : 1}"/>`;
+      }
+      for (let i = 0; i < numStrings; i++) {
+        const x = margin + i * stringSpacing;
+        html += `<line x1="${x.toFixed(1)}" y1="${margin}" x2="${x.toFixed(1)}" y2="${(margin + numFrets * fretSpacing).toFixed(1)}" stroke="var(--text-sub)" stroke-width="1"/>`;
+      }
+      for (let i = 0; i < numStrings; i++) {
+        const x = margin + i * stringSpacing;
+        const f = frets[i];
+        if (f === -1) {
+          html += `<text x="${x.toFixed(1)}" y="${margin - 6}" text-anchor="middle" font-size="11.5" fill="var(--text-sub)" font-weight="700">×</text>`;
+          continue;
+        }
+        const effMidi = this.effectiveMidi(openMidis[i], f, i);
+        const notePC = ((effMidi % 12) + 12) % 12;
+        const isRoot = notePC === rootPc;
+        const txt = dotText(notePC);
+        if (f === 0) {
+          const cfg = this.capoMode === 'spider' ? this.spider[i] : null;
+          const tag = cfg?.mode === 'harmonic' ? `H${cfg.fret}` : cfg?.mode === 'press' ? `S${cfg.fret}` : (this.capoMode === 'full' && this.capoFret ? `C${this.capoFret}` : '');
+          if (isRoot) {
+            html += `<circle class="chord-open chord-open-root" data-root="true" cx="${x.toFixed(1)}" cy="${margin - 10}" r="5.6" fill="var(--chord-root-soft, rgba(255,159,10,.2))" stroke="var(--chord-root, var(--orange))" stroke-width="2.1"/>`;
+          } else {
+            html += `<circle class="chord-open" cx="${x.toFixed(1)}" cy="${margin - 10}" r="5" fill="none" stroke="var(--text)" stroke-width="1.5"/>`;
+          }
+          if (tag) {
+            html += `<text x="${x.toFixed(1)}" y="${margin - 7.8}" text-anchor="middle" font-size="5.3" fill="${isRoot ? 'var(--chord-root, var(--orange))' : 'var(--prim)'}" font-weight="800">${esc34(tag)}</text>`;
+          }
+        } else {
+          const fretIdx = f - startFret + 1;
+          if (fretIdx >= 1 && fretIdx <= numFrets) {
+            const y = margin + (fretIdx - 0.5) * fretSpacing;
+            const fs = fontSizeFor(txt);
+            if (isRoot) {
+              html += `<circle class="chord-root-ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(dotR + 2.1).toFixed(1)}" fill="none" stroke="var(--chord-root, var(--orange))" stroke-width="1.2" opacity="0.65"/>`;
+              html += `<circle class="chord-dot chord-dot-root" data-root="true" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dotR.toFixed(1)}" fill="var(--chord-root, var(--orange))" stroke="var(--surf)" stroke-width="1.15"/>`;
+            } else {
+              html += `<circle class="chord-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dotR.toFixed(1)}" fill="var(--prim)"/>`;
+            }
+            html += `<text class="chord-dot-label" data-root="${isRoot ? 'true' : 'false'}" x="${x.toFixed(1)}" y="${(y + fs * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" fill="#fff" font-weight="${isRoot ? 800 : 700}">${esc34(txt)}</text>`;
+          }
+        }
+      }
+      for (let i = 0; i < numStrings; i++) {
+        const x = margin + i * stringSpacing;
+        const f = frets[i];
+        if (f >= 0) {
+          const effMidi = this.effectiveMidi(openMidis[i], f, i);
+          const notePC = ((effMidi % 12) + 12) % 12;
+          const isRoot = notePC === rootPc;
+          const txt = dotText(notePC);
+          const bfs = txt.length >= 3 ? 6.6 : 7.8;
+          html += `<text class="chord-bottom-label" data-root="${isRoot ? 'true' : 'false'}" x="${x.toFixed(1)}" y="${h - 4}" text-anchor="middle" font-size="${bfs}" fill="${isRoot ? 'var(--chord-root, var(--orange))' : 'var(--text-sub)'}" font-weight="${isRoot ? 800 : 600}">${esc34(txt)}</text>`;
+        }
+      }
+      html += '</svg>';
+      const info = this.capoMode === 'spider' ? this.spider.slice(0, numStrings).map((c, i) => {
+        if (c.mode === 'off') return '';
+        const midi = this.effectiveMidi(openMidis[i], 0, i);
+        const name = NOTE_NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+        return `${numStrings - i}弦 ${c.mode === 'press' ? '实按' : '泛音'}${c.fret}品 → 空弦 ${name}${c.mode === 'harmonic' ? '；按品恢复原调弦' : '；夹位为新空弦'}`;
+      }).filter(Boolean) : [];
+      return html + (info.length ? `<div class="capo-voicing-notes">${info.map(esc34).join('<br>')}</div>` : '');
+    };
+
+    const normalizeMatchTarget = opts => {
+      if (!opts || typeof opts !== 'object') return null;
+      const tf = (opts.targetFret !== null && opts.targetFret !== undefined && opts.targetFret !== '' && Number.isFinite(Number(opts.targetFret)))
+        ? Math.max(0, Math.min(24, Math.round(Number(opts.targetFret))))
+        : null;
+      const mn = Array.isArray(opts.midiNotes)
+        ? opts.midiNotes.map(Number).filter(n => Number.isFinite(n) && n >= 0 && n <= 127).sort((a, b) => a - b)
+        : null;
+      if (tf === null && (!mn || !mn.length)) return null;
+      return { targetFret: tf, midiNotes: mn && mn.length ? mn : null };
+    };
+
+    const relaxedIntervalSets = raw => {
+      const sets = [];
+      const without5 = raw.filter(iv => ((iv % 12) + 12) % 12 !== 7);
+      if (without5.length < raw.length && without5.length >= 3) sets.push(without5);
+      const without59 = without5.filter(iv => iv !== 14);
+      if (without59.length < without5.length && without59.length >= 3) sets.push(without59);
+      const without5911 = without59.filter(iv => iv !== 17);
+      if (without5911.length < without59.length && without5911.length >= 3) sets.push(without5911);
+      return sets;
+    };
+
+    ChordLib._findWindowVoicings = function (openMidis, reqPCs, allowedPCs, startFret, maxFret, cap) {
+      const numStrings = openMidis.length;
+      const cur = new Array(numStrings).fill(-1);
+      const out = [];
+      const requiredBass = this._requiredBassPc();
+      const openInfo = openMidis.map((m, i) => {
+        const eff = this.effectiveMidi(m, 0, i);
+        return eff !== null && allowedPCs.includes(((eff % 12) + 12) % 12) ? eff : null;
+      });
+      const fretChoices = openMidis.map((m, i) => {
+        const arr = [];
+        for (let f = Math.max(1, startFret); f <= maxFret; f++) {
+          const eff = this.effectiveMidi(m, f, i);
+          if (eff !== null && allowedPCs.includes(((eff % 12) + 12) % 12)) arr.push(f);
+        }
+        return arr;
+      });
+      const checkShape = shape => {
+        const hand = this.handFrets(shape);
+        const midis = this._shapeMidis(hand, openMidis);
+        if (midis.length < Math.min(3, numStrings)) return false;
+        const pcs = new Set(midis.map(m => ((m % 12) + 12) % 12));
+        if (reqPCs.some(pc => !pcs.has(pc))) return false;
+        if (requiredBass !== null && ((midis[0] % 12) + 12) % 12 !== requiredBass) return false;
+        const held = hand.filter(f => f > 0);
+        if (held.length && Math.max(...held) - Math.min(...held) > 4) return false;
+        return this.fingerCount(shape) <= 4;
+      };
+      const dfs = idx => {
+        if (out.length >= cap) return;
+        if (idx === numStrings) {
+          if (checkShape(cur)) out.push([...cur]);
+          return;
+        }
+        if (openInfo[idx] !== null) {
+          cur[idx] = 0;
+          dfs(idx + 1);
+          if (out.length >= cap) return;
+        }
+        const opts = fretChoices[idx];
+        for (let j = 0; j < opts.length; j++) {
+          cur[idx] = opts[j];
+          dfs(idx + 1);
+          if (out.length >= cap) return;
+        }
+        cur[idx] = -1;
+        dfs(idx + 1);
+      };
+      dfs(0);
+      return out;
+    };
+
+    ChordLib._annotateVoicings = function () {
+      (this.voicings || []).forEach(v => {
+        const pos = this.voicingPosition(v.frets);
+        v.position = pos;
+        v.baseFret = pos.fret;
+        v.positionLabel = pos.label;
+      });
+    };
+
+    ChordLib._generateSmartMatched = function (target) {
+      const tuningNotes = this.getTuningNotes();
+      const openMidis = tuningNotes.map(n => noteToMidi(n));
+      const rawIntervals = MusicTheory.chordTemplates[this.type];
+      if (!rawIntervals) return;
+      const rootPc = ((Number(this.root) % 12) + 12) % 12;
+      const fullPCs = [...new Set(rawIntervals.map(iv => (rootPc + iv) % 12))];
+      const allowedPCs = this._allowedPcs(fullPCs);
+      const library = this.isStandardTuning()
+        ? (MusicTheory.chordShapeLibrary[NOTE_NAMES[rootPc] + '_' + this.type] || [])
+        : (this.isUkeTuning() ? (MusicTheory.ukeChordShapes[NOTE_NAMES[rootPc] + '_' + this.type] || []) : []);
+
+      const sortedOpen = [...openMidis].sort((a, b) => a - b);
+      const medOpen = median34(sortedOpen);
+      const mn = target?.midiNotes || null;
+      const medMidi = mn ? median34(mn) : null;
+      const rawTf = target?.targetFret ?? null;
+      const impliedFret = mn ? Math.round(medMidi - medOpen) : 0;
+      const anchor = clamp34(rawTf !== null ? (rawTf <= 12 ? rawTf : rawTf % 12) : impliedFret, 0, 12);
+
+      const windows = [];
+      const addW = f => { if (f >= 0 && f <= 18 && !windows.includes(f)) windows.push(f); };
+      for (let d = 0; d <= 12; d++) { addW(anchor - d); addW(anchor + d); }
+      for (let f = 13; f <= 18; f++) addW(f);
+
+      const collectFor = (reqPCs, allowLib) => {
+        const map = new Map();
+        if (allowLib) {
+          library.map(s => this._transformLibraryShape(s, openMidis, reqPCs)).filter(Boolean).forEach(f => {
+            const hand = this.handFrets(f), k = hand.join(',');
+            if (!map.has(k)) map.set(k, { frets: hand, fromLib: true });
+          });
+        }
+        for (const sf of windows) {
+          const cap = sf <= 12 ? (Math.abs(sf - anchor) <= 2 ? 520 : 280) : 120;
+          const found = this._findWindowVoicings(openMidis, reqPCs, allowedPCs, sf, Math.min(22, sf + 4), cap);
+          for (const f of found) {
+            const hand = this.handFrets(f), k = hand.join(',');
+            if (!map.has(k)) map.set(k, { frets: hand, fromLib: false });
+          }
+          if (map.size >= 4200 && sf > 12) break;
+        }
+        return [...map.values()];
+      };
+
+      let candidates = collectFor(fullPCs, true);
+      if (!candidates.length) {
+        for (const rel of relaxedIntervalSets(rawIntervals)) {
+          const reqPCs = [...new Set(rel.map(iv => (rootPc + iv) % 12))];
+          candidates = collectFor(reqPCs, false);
+          if (candidates.length) break;
+        }
+      }
+      if (!candidates.length) {
+        this.voicings = [];
+        this.voicingIdx = 0;
+        this.matchFallback = false;
+        this.renderChord();
+        return;
+      }
+
+      candidates.forEach(v => {
+        const pos = this.voicingPosition(v.frets);
+        v.position = pos;
+        v.baseFret = pos.fret;
+        v.positionLabel = pos.label;
+        v.maxFret = pos.maxFret;
+        v.midis = this._shapeMidis(v.frets, openMidis);
+      });
+
+      const hasComfortable = candidates.some(v => v.maxFret <= 12);
+      const exceeds12 = Boolean(
+        (rawTf !== null && rawTf > 12) ||
+        (rawTf === null && mn && (medMidi - medOpen > 12.5 || mn[0] - sortedOpen[sortedOpen.length - 1] > 2))
+      );
+      let refMidis = mn ? [...mn] : null;
+      if (refMidis) {
+        const desiredMed = exceeds12
+          ? medOpen + 5
+          : (rawTf !== null ? medOpen + rawTf + 1.5 : medMidi);
+        while (exceeds12 && hasComfortable && median34(refMidis) > medOpen + 8.5 && refMidis[0] >= sortedOpen[0] + 5) {
+          refMidis = refMidis.map(n => n - 12);
+        }
+        if (!exceeds12 && rawTf !== null) {
+          while (median34(refMidis) - desiredMed > 10 && refMidis[0] >= sortedOpen[0] + 6) {
+            refMidis = refMidis.map(n => n - 12);
+          }
+          while (desiredMed - median34(refMidis) > 10 && refMidis[refMidis.length - 1] <= sortedOpen[sortedOpen.length - 1] + 8) {
+            refMidis = refMidis.map(n => n + 12);
+          }
+        }
+      }
+
+      const scoreSmart = v => {
+        const frets = v.frets;
+        const held = frets.filter(f => f > 0);
+        const playedIdx = frets.map((f, i) => f >= 0 ? i : -1).filter(i => i >= 0);
+        const played = playedIdx.length;
+        const muted = frets.length - played;
+        let skips = 0;
+        for (let k = 1; k < playedIdx.length; k++) skips += playedIdx[k] - playedIdx[k - 1] - 1;
+        const span = held.length ? (Math.max(...held) - Math.min(...held)) : 0;
+        const avgHeld = held.length ? held.reduce((a, b) => a + b, 0) / held.length : 0;
+        const fingers = this.fingerCount(frets);
+        const counts = {};
+        held.forEach(f => { counts[f] = (counts[f] || 0) + 1; });
+        const hasBarre = Math.max(0, ...Object.values(counts)) >= 3;
+        const bassPc = v.midis.length ? ((v.midis[0] % 12) + 12) % 12 : -1;
+        const rootInBass = bassPc === rootPc;
+
+        let score = 200;
+        score += played * 4.5 - muted * 2.5 - skips * 8 - span * 13 - Math.max(0, fingers - 3) * 10;
+        if (hasBarre) score += 7;
+        if (rootInBass && this.bassMode === 'auto') score += 11;
+        if (v.fromLib) score += 16;
+
+        if (hasComfortable) {
+          if (v.baseFret > 12) score -= 340 + (v.baseFret - 12) * 20;
+          else if (v.maxFret > 12) score -= 200 + (v.maxFret - 12) * 16;
+        }
+
+        if (target) {
+          if (rawTf !== null) {
+            if (rawTf <= 12) {
+              const df = Math.abs(v.baseFret - rawTf);
+              const da = Math.abs(avgHeld - rawTf);
+              score += (df === 0 ? 52 : 0) - df * 36 - da * 7;
+              if (rawTf === 0 && v.position.isOpen) score += 28;
+            } else {
+              // 超出 12 品自动回退到最顺手的低/中把位
+              const wrap = rawTf % 12;
+              score -= v.baseFret * 4.5;
+              if (v.baseFret <= 7) score += 26;
+              if (v.position.isOpen) score += 18;
+              if (Math.abs(v.baseFret - wrap) <= 1) score += 16;
+            }
+          } else if (exceeds12 && hasComfortable) {
+            score -= v.baseFret * 6.5;
+            if (v.baseFret <= 7) score += 36;
+            if (v.position.isOpen) score += 16;
+          }
+
+          if (refMidis && v.midis.length) {
+            const d1 = refMidis.reduce((s, t) => s + Math.min(...v.midis.map(m => Math.abs(m - t))), 0) / refMidis.length;
+            const d2 = v.midis.reduce((s, m) => s + Math.min(...refMidis.map(t => Math.abs(m - t))), 0) / v.midis.length;
+            const bassDiff = Math.abs(v.midis[0] - refMidis[0]);
+            const topDiff = Math.abs(v.midis[v.midis.length - 1] - refMidis[refMidis.length - 1]);
+            const exactHits = refMidis.filter(t => v.midis.includes(t)).length;
+            const weight = rawTf !== null && rawTf <= 12 ? 0.72 : 1.15;
+            score += (-(d1 + d2) * 11 - Math.min(bassDiff, 18) * 3 - Math.min(topDiff, 18) * 1.8 + exactHits * 7) * weight;
+            if (bassPc === ((refMidis[0] % 12) + 12) % 12) score += 14;
+          }
+        } else {
+          score += this._scoreVoicing(frets, openMidis, fullPCs) * 0.5;
+        }
+        return score;
+      };
+
+      candidates.forEach(v => { v.score = scoreSmart(v); });
+      candidates.sort((a, b) => b.score - a.score);
+
+      const limit = Math.max(20, Math.min(60, candidates.length));
+      const picked = candidates.slice(0, Math.min(18, limit));
+      const used = new Set(picked.map(v => v.frets.join(',')));
+      const seenPos = new Set(picked.map(v => v.baseFret));
+      for (const v of candidates) {
+        if (picked.length >= limit) break;
+        const k = v.frets.join(',');
+        if (used.has(k) || seenPos.has(v.baseFret)) continue;
+        used.add(k);
+        seenPos.add(v.baseFret);
+        picked.push(v);
+      }
+      for (const v of candidates) {
+        if (picked.length >= limit) break;
+        const k = v.frets.join(',');
+        if (used.has(k)) continue;
+        used.add(k);
+        picked.push(v);
+      }
+      this.voicings = picked;
+      this.voicingIdx = 0;
+      this.matchFallback = Boolean(exceeds12 && hasComfortable);
+      this.renderChord();
+    };
+
+    const origStateKey34 = ChordLib.voicingStateKey.bind(ChordLib);
+    ChordLib.voicingStateKey = function () {
+      return JSON.stringify([origStateKey34(), this.matchTarget || null]);
+    };
+    const origGen34 = ChordLib.generate.bind(ChordLib);
+    ChordLib.generate = function (options) {
+      if (options !== undefined) {
+        this.matchTarget = normalizeMatchTarget(options);
+      }
+      this.cancelAudition();
+      this._voicingStateKey = this.voicingStateKey();
+      if (this.matchTarget) {
+        this._generateSmartMatched(this.matchTarget);
+        return;
+      }
+      this.matchFallback = false;
+      const res = origGen34();
+      if (!this.voicings.length) {
+        this._generateSmartMatched(null);
+      } else {
+        this._annotateVoicings();
+        this.renderChord();
+      }
+      return res;
+    };
+
+    const origRender34 = ChordLib.renderChord.bind(ChordLib);
+    ChordLib.renderChord = function () {
+      this.ensureStageHead();
+      const res = origRender34();
+      const badge = document.getElementById('chord-pos-badge');
+      const cur = this.voicings?.[this.voicingIdx];
+      if (badge) {
+        if (cur) {
+          const pos = cur.position || this.voicingPosition(cur.frets);
+          cur.position = pos;
+          cur.baseFret = pos.fret;
+          cur.positionLabel = pos.label;
+          badge.hidden = false;
+          badge.textContent = pos.label;
+          badge.classList.toggle('is-matched', Boolean(this.matchTarget && this.voicingIdx === 0));
+          badge.classList.toggle('is-fallback', Boolean(this.matchFallback && this.voicingIdx === 0));
+          badge.title = this.matchFallback && this.voicingIdx === 0
+            ? '目标音高超出 12 品，已自动回退到顺手低/中把位'
+            : (this.matchTarget && this.voicingIdx === 0 ? '已按目标把位/音高智能匹配' : pos.label);
+        } else {
+          badge.hidden = true;
+          badge.textContent = '';
+        }
+      }
+      this.syncLabelToggleUI();
+      return res;
+    };
+
+    ChordLib.openVoicingGallery = function () {
+      if (!this.voicings.length) { toast('当前没有可展开的指型'); return; }
+      document.getElementById('voicing-gallery')?.remove();
+      const modal = document.createElement('section');
+      modal.id = 'voicing-gallery';
+      modal.className = 'voicing-gallery';
+      const current = this.voicings[this.voicingIdx];
+      const midis = current ? this._shapeMidis(current.frets, this.getTuningNotes().map(noteToMidi)) : [];
+      const bass = midis.length ? ((midis[0] % 12) + 12) % 12 : this.root;
+      const title = enharmonic(this.root) + (MusicTheory.chordDisplayNames[this.type] || this.type) + (bass !== this.root ? '/' + enharmonic(bass) : '');
+      modal.innerHTML = `<div class="voicing-gallery-head"><div><h2>${esc34(title)} · 全部指型</h2><div class="sample-license-note">单击任意和弦图即可试听 · 共 ${this.voicings.length} 个</div></div><div class="voicing-gallery-actions"><div class="chord-label-toggle" role="group" aria-label="和弦点位标识"><button type="button" data-mode="note" aria-pressed="${this.labelMode === 'note'}" class="${this.labelMode === 'note' ? 'active' : ''}" onclick="ChordLib.setLabelMode('note')">音名</button><button type="button" data-mode="interval" aria-pressed="${this.labelMode === 'interval'}" class="${this.labelMode === 'interval' ? 'active' : ''}" onclick="ChordLib.setLabelMode('interval')">音程</button></div><button class="btn-ios" onclick="ChordLib.closeVoicingGallery()">完成</button></div></div><div class="voicing-gallery-grid">${this.voicings.map((v, i) => {
+        const pos = v.position || this.voicingPosition(v.frets);
+        return `<button class="voicing-card${i === this.voicingIdx ? ' selected' : ''}" onclick="ChordLib.chooseVoicingFromGallery(${i})"><span class="voicing-card-meta"><span class="voicing-card-index">${i + 1}/${this.voicings.length}</span><span class="voicing-card-pos">${esc34(pos.label)}</span></span>${this._renderChordSVG(v.frets)}</button>`;
+      }).join('')}</div>`;
+      document.body.appendChild(modal);
+    };
+
+    const clearManualTarget = fn => function (...args) {
+      this.matchTarget = null;
+      this.matchFallback = false;
+      return fn.apply(this, args);
+    };
+    const origCommitRoot = ChordLib._commitRootRuler?.bind(ChordLib);
+    if (origCommitRoot) ChordLib._commitRootRuler = function (...args) { this.rootAccidental = null; this.matchTarget = null; this.matchFallback = false; return origCommitRoot(...args); };
+    const origConfirmRoot = ChordLib.confirmRootWheel?.bind(ChordLib);
+    if (origConfirmRoot) ChordLib.confirmRootWheel = function (...args) { this.rootAccidental = null; this.matchTarget = null; this.matchFallback = false; return origConfirmRoot(...args); };
+    if (ChordLib.selectCompactType) ChordLib.selectCompactType = clearManualTarget(ChordLib.selectCompactType);
+    if (ChordLib.chooseMoreType) ChordLib.chooseMoreType = clearManualTarget(ChordLib.chooseMoreType);
+    if (ChordLib.setBass) ChordLib.setBass = clearManualTarget(ChordLib.setBass);
+
+    /* ---------- 任务 6：和弦符号解析与跨窗口 SYNC_CHORD 联动 ---------- */
+    const ROOT_PC_MAP = {
+      C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, Fb: 4, 'E#': 5,
+      F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11, Cb: 11, 'B#': 0,
+    };
+    const QUALITY_CASE_MAP = {
+      '': 'Maj', M: 'Maj', M7: 'Maj7', M9: 'Maj9', M13: 'Maj13', 'M7#11': 'Maj7#11', 'M7#5': 'Maj7#5',
+      m: 'Min', m7: 'Min7', m9: 'Min9', m11: 'Min11', m13: 'Min13', mM7: 'mMaj7', mM9: 'mMaj7',
+    };
+    const QUALITY_LOWER_MAP = {
+      '': 'Maj', maj: 'Maj', major: 'Maj',
+      min: 'Min', minor: 'Min', '-': 'Min',
+      '5': '5', power: '5',
+      '7': '7', dom7: '7',
+      maj7: 'Maj7', ma7: 'Maj7', major7: 'Maj7',
+      m7: 'Min7', min7: 'Min7', mi7: 'Min7', '-7': 'Min7', minor7: 'Min7',
+      m7b5: 'm7b5', min7b5: 'm7b5', mi7b5: 'm7b5', '-7b5': 'm7b5', 'm7-5': 'm7b5', halfdim: 'm7b5', halfdim7: 'm7b5', m9b5: 'm7b5',
+      dim: 'dim', mb5: 'dim', 'm-5': 'dim',
+      dim7: 'dim7',
+      aug: 'aug', '+': 'aug', '#5': 'aug', majb6: 'aug',
+      aug7: '7#5', '+7': '7#5', '7#5': '7#5', '7+5': '7#5', '7+': '7#5', '7b13': '7#5',
+      augmaj7: 'Maj7#5', maj7aug: 'Maj7#5', 'maj7#5': 'Maj7#5', '+maj7': 'Maj7#5',
+      '7b5': '7b5', '7-5': '7b5',
+      sus: 'sus4', sus4: 'sus4', '4': 'sus4',
+      sus2: 'sus2', '2': 'sus2',
+      '7sus': '7sus4', '7sus4': '7sus4', sus47: '7sus4',
+      '9sus': '9sus4', '9sus4': '9sus4', '11sus': '9sus4',
+      add9: 'add9', add2: 'add9', majadd9: 'add9',
+      madd9: 'madd9', minadd9: 'madd9', madd2: 'madd9', '-add9': 'madd9',
+      add11: 'add11', add4: 'add11',
+      '6': '6', maj6: '6', add6: '6', add13: '6',
+      m6: 'm6', min6: 'm6', '-6': 'm6',
+      '6/9': '6/9', '69': '6/9', maj69: '6/9',
+      'm6/9': 'm6/9', m69: 'm6/9', 'min6/9': 'm6/9', '-6/9': 'm6/9',
+      '9': '9', dom9: '9',
+      maj9: 'Maj9', ma9: 'Maj9', major9: 'Maj9',
+      m9: 'Min9', min9: 'Min9', mi9: 'Min9', '-9': 'Min9',
+      mmaj7: 'mMaj7', minmaj7: 'mMaj7', '-maj7': 'mMaj7', 'm/maj7': 'mMaj7', mmaj9: 'mMaj7',
+      m11: 'Min11', min11: 'Min11', '-11': 'Min11',
+      '11': '11', dom11: '11',
+      '13': '13', dom13: '13',
+      maj13: 'Maj13', ma13: 'Maj13',
+      m13: 'Min13', min13: 'Min13', '-13': 'Min13',
+      'maj7#11': 'Maj7#11', 'maj9#11': 'Maj7#11', lyd: 'Maj7#11',
+      '7#11': '7#11', '9#11': '7#11', '13#11': '7#11',
+      '7#9': '7#9', '7+9': '7#9',
+      '7b9': '7b9', '7-9': '7b9', '7alt': '7b9', alt: '7b9', '13b9': '7b9',
+    };
+
+    ChordLib.parseChordSymbol = function (raw) {
+      if (typeof raw !== 'string') return null;
+      let s = raw.trim();
+      if (!s) return null;
+      s = s
+        .replace(/♯/g, '#').replace(/♭/g, 'b')
+        .replace(/[−–—]/g, '-').replace(/／/g, '/')
+        .replace(/[△Δ]/g, 'maj').replace(/[øØ]7?/g, 'm7b5')
+        .replace(/[°º]/g, 'dim').replace(/\s+/g, '');
+
+      let bassMode = 'auto';
+      const slashMatch = s.match(/^(.*)\/([A-Ga-g][#b]?)$/);
+      if (slashMatch) {
+        const bKey = slashMatch[2][0].toUpperCase() + (slashMatch[2][1] || '');
+        if (Object.hasOwn(ROOT_PC_MAP, bKey)) {
+          bassMode = ROOT_PC_MAP[bKey];
+          s = slashMatch[1];
+        }
+      }
+
+      const rm = s.match(/^([A-Ga-g])([#b]?)(.*)$/);
+      if (!rm) return null;
+      const rootKey = rm[1].toUpperCase() + (rm[2] || '');
+      if (!Object.hasOwn(ROOT_PC_MAP, rootKey)) return null;
+      const root = ROOT_PC_MAP[rootKey];
+      const rootAccidental = rm[2] === 'b' ? 'flat' : rm[2] === '#' ? 'sharp' : null;
+
+      let q = rm[3] || '';
+      q = q.replace(/\(9\)$/i, 'add9').replace(/\(11\)$/i, 'add11').replace(/[()]/g, '');
+      if (/^o7?$/.test(q)) q = q === 'o7' ? 'dim7' : 'dim';
+
+      let type = QUALITY_CASE_MAP[q] || QUALITY_LOWER_MAP[q.toLowerCase()] || null;
+      if (!type) {
+        const ql = q.toLowerCase();
+        if (ql.includes('m7b5') || ql.includes('halfdim')) type = 'm7b5';
+        else if (ql.includes('dim7')) type = 'dim7';
+        else if (ql.includes('dim')) type = 'dim';
+        else if (ql.includes('maj7') && ql.includes('#11')) type = 'Maj7#11';
+        else if (ql.includes('maj9')) type = 'Maj9';
+        else if (ql.includes('maj13')) type = 'Maj13';
+        else if (ql.includes('maj7')) type = 'Maj7';
+        else if ((q.startsWith('m') || q.startsWith('-')) && ql.includes('maj7')) type = 'mMaj7';
+        else if ((q.startsWith('m') || q.startsWith('-')) && ql.includes('add9')) type = 'madd9';
+        else if ((q.startsWith('m') || q.startsWith('-')) && ql.includes('13')) type = 'Min13';
+        else if ((q.startsWith('m') || q.startsWith('-')) && ql.includes('11')) type = 'Min11';
+        else if ((q.startsWith('m') || q.startsWith('-')) && ql.includes('9')) type = 'Min9';
+        else if ((q.startsWith('m') || q.startsWith('-')) && ql.includes('7')) type = 'Min7';
+        else if ((q.startsWith('m') || q.startsWith('-')) && ql.includes('6')) type = 'm6';
+        else if (q.startsWith('m') || q.startsWith('-')) type = 'Min';
+        else if (ql.includes('7#9')) type = '7#9';
+        else if (ql.includes('7b9')) type = '7b9';
+        else if (ql.includes('#11')) type = '7#11';
+        else if (ql.includes('7#5') || ql.includes('+7')) type = '7#5';
+        else if (ql.includes('7b5')) type = '7b5';
+        else if (ql.includes('sus2')) type = 'sus2';
+        else if (ql.includes('7sus') || ql.includes('sus47')) type = '7sus4';
+        else if (ql.includes('sus')) type = 'sus4';
+        else if (ql.includes('aug') || ql.includes('+')) type = 'aug';
+        else if (ql.includes('add9')) type = 'add9';
+        else if (ql.includes('add11')) type = 'add11';
+        else if (ql.includes('13')) type = '13';
+        else if (ql.includes('11')) type = '11';
+        else if (ql.includes('9')) type = '9';
+        else if (ql.includes('6/9')) type = '6/9';
+        else if (ql.includes('6')) type = '6';
+        else if (ql.includes('7')) type = '7';
+        else type = 'Maj';
+      }
+      if (!MusicTheory.chordTemplates[type]) type = 'Maj';
+      return { root, type, bassMode, rootAccidental };
+    };
+
+    const ensureQuietInit = () => {
+      if (App._readyV34) return;
+      App._readyV34 = true;
+      const mask = document.getElementById('start-mask');
+      if (mask) mask.style.display = 'none';
+      const prevSuppress = App._suppressSaveV34;
+      App._suppressSaveV34 = true;
+      try {
+        try { typeof LayoutEngine !== 'undefined' && LayoutEngine.init?.(); } catch {}
+        try { App.detectSystemTheme?.(); } catch {}
+        try { typeof Tuner !== 'undefined' && !Tuner.targetStrings?.length && Tuner.init?.(); } catch {}
+        try { typeof Practice !== 'undefined' && Practice.init?.(); } catch {}
+        try { typeof Metro !== 'undefined' && Metro.init?.(); } catch {}
+        try { ChordLib.init?.(); } catch {}
+        try { typeof CirclePage !== 'undefined' && CirclePage.init?.(); } catch {}
+        try { typeof EarTraining !== 'undefined' && EarTraining.init?.(); } catch {}
+        try { typeof TheoryPage !== 'undefined' && TheoryPage.init?.(); } catch {}
+        try { typeof InstrumentPage !== 'undefined' && InstrumentPage.init?.(); } catch {}
+        try { typeof Settings !== 'undefined' && Settings.init?.(); } catch {}
+        try { App.load?.(); } catch {}
+      } finally {
+        App._suppressSaveV34 = prevSuppress;
+      }
+    };
+
+    const adoptTunerTuningIfUntouched = () => {
+      if (ChordLib._manualTuningSet || ChordLib.customTuning) return;
+      if (ChordLib.tuningName && ChordLib.tuningName.toLowerCase() !== 'standard') return;
+      if (typeof Tuner === 'undefined') return;
+      if (Tuner.presetName === '__custom__' && Array.isArray(Tuner.customTuning) && Tuner.customTuning.length >= 4) {
+        ChordLib.customTuning = [...Tuner.customTuning];
+        ChordLib.customTuningName = Tuner.customTuningName || '自定义调弦';
+        ChordLib.customTuningId = Tuner.customTuningId || null;
+        ChordLib.customStringCount = Tuner.customTuning.length;
+        ChordLib.tuningName = '__custom__';
+        ChordLib.spider = CapoEngine.ensure(ChordLib.spider, ChordLib.customTuning.length);
+        ChordLib.renderTuningVisual?.();
+      } else if (Tuner.presetName && Tuner.presetName !== 'Standard' && TUNINGS[Tuner.presetName]) {
+        ChordLib.tuningName = Tuner.presetName;
+        ChordLib.customTuning = null;
+        ChordLib.customTuningName = '';
+        ChordLib.customTuningId = null;
+        ChordLib.spider = CapoEngine.ensure(ChordLib.spider, ChordLib.getTuningNotes().length);
+        ChordLib.renderTuningVisual?.();
+      }
+    };
+
+    ChordLib.syncExternalChord = function (payload) {
+      if (!payload || typeof payload !== 'object') return { ok: false, reason: 'invalid_payload' };
+      const parsed = this.parseChordSymbol(payload.chord);
+      if (!parsed) return { ok: false, reason: 'invalid_chord' };
+      const mask = document.getElementById('start-mask');
+      if (!App._readyV34 && mask && mask.style.display !== 'none') ensureQuietInit();
+      else if (!document.getElementById('chord-root-ruler')) { try { this.init?.(); } catch {} }
+
+      adoptTunerTuningIfUntouched();
+
+      if (payload.autoSwitchTab === true) {
+        const nav = document.querySelector('.nav-item[data-page="chord"]');
+        App.goPage('chord', nav);
+        const lookupBtn = document.querySelector('.chord-page-tabs button');
+        this.switchTab('lookup', lookupBtn);
+      }
+
+      this.root = parsed.root;
+      this.rootRulerStep = parsed.root;
+      this.rootAccidental = parsed.rootAccidental;
+      this.type = parsed.type;
+      this.bassMode = parsed.bassMode;
+      const target = normalizeMatchTarget({ targetFret: payload.targetFret, midiNotes: payload.midiNotes });
+      this.matchTarget = target;
+      this.buildRootRow();
+      this.buildTypeRow();
+      this.buildBassOptions();
+      this.generate(target);
+      const cur = this.voicings[this.voicingIdx] || null;
+      return {
+        ok: true,
+        chord: payload.chord,
+        parsed,
+        tuningName: this.customTuning ? (this.customTuningName || '自定义调弦') : this.tuningName,
+        tuning: [...this.getTuningNotes()],
+        voicingIndex: this.voicingIdx,
+        voicingCount: this.voicings.length,
+        frets: cur ? [...cur.frets] : null,
+        position: cur ? cur.positionLabel : null,
+        fallbackFromHigh: Boolean(this.matchFallback),
+      };
+    };
+
+    if (!window.__mtuSyncChordBound) {
+      window.__mtuSyncChordBound = true;
+      window.addEventListener('message', event => {
+        const data = event?.data;
+        if (!data || typeof data !== 'object' || data.type !== 'SYNC_CHORD') return;
+        const result = ChordLib.syncExternalChord(data);
+        try {
+          if (event.source && typeof event.source.postMessage === 'function' && event.source !== window) {
+            const targetOrigin = event.origin && event.origin !== 'null' ? event.origin : '*';
+            event.source.postMessage({ type: 'SYNC_CHORD_ACK', ...result }, targetOrigin);
+          }
+        } catch {}
+      });
+    }
+  }
+
+  /* ---------- 任务 3 & 任务 4：调音器最近琴弦智能提示 + 钢琴键音高指针炫光 DOM ---------- */
+  if (typeof TunerAssist !== 'undefined' && typeof Tuner !== 'undefined') {
+    const ensurePointerGlow = pointer => {
+      if (!pointer) return;
+      if (!pointer.firstChild || pointer.firstChild.nodeName !== 'B') {
+        const b = pointer.querySelector('b') || document.createElement('b');
+        pointer.prepend(b);
+      }
+      if (!pointer.querySelector('.ptr-flare')) {
+        const flare = document.createElement('span');
+        flare.className = 'ptr-flare';
+        flare.setAttribute('aria-hidden', 'true');
+        pointer.appendChild(flare);
+      }
+      if (!pointer.querySelector('.ptr-beam')) {
+        const beam = document.createElement('span');
+        beam.className = 'ptr-beam';
+        beam.setAttribute('aria-hidden', 'true');
+        pointer.appendChild(beam);
+      }
+    };
+
+    const ensureSmartHint = () => {
+      const display = document.querySelector('#page-tuner .tuner-display');
+      if (!display) return null;
+      let el = document.getElementById('tuner-smart-hint');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'tuner-smart-hint';
+        el.className = 'tuner-smart-hint';
+        el.dataset.tuneState = 'idle';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        el.innerHTML = '<span class="tsh-lead">等待单音输入</span><span class="tsh-state">弹奏琴弦自动锁定最近弦</span>';
+        display.appendChild(el);
+      }
+      return el;
+    };
+
+    TunerAssist.analyze = function (midi, targets = Tuner.targetStrings, locked = Tuner.lockedString) {
+      if (!Number.isFinite(midi)) {
+        return {
+          state: 'idle',
+          lead: '等待单音输入',
+          action: '弹奏琴弦自动提示最近弦与高低',
+          warning: '',
+          text: '等待单音输入 · 弹奏琴弦自动提示最近弦与高低',
+          diff: 0,
+          stringNo: null,
+          targetName: '',
+        };
+      }
+      const current = midiLabel(Math.round(midi));
+      const outside = midi < 21 ? ' · 低于 A0' : midi > 108 ? ' · 高于 C8' : '';
+      if (!Array.isArray(targets) || !targets.length) {
+        return {
+          state: 'chrom',
+          lead: `${current}${outside}`,
+          action: '半音阶模式',
+          warning: '',
+          text: `${current}${outside} · 半音阶模式`,
+          diff: 0,
+          stringNo: null,
+          targetName: current,
+        };
+      }
+      const nearestIdx = targets.reduce((best, s, i) => (Math.abs(midi - s.midi) < Math.abs(midi - targets[best].midi) ? i : best), 0);
+      const isLocked = locked >= 0 && locked < targets.length;
+      const idx = isLocked ? locked : nearestIdx;
+      const stringNo = targets.length - idx;
+      const targetName = midiLabel(targets[idx].midi);
+      const nearestNo = targets.length - nearestIdx;
+      const nearestName = midiLabel(targets[nearestIdx].midi);
+      const diff = (midi - targets[idx].midi) * 100;
+      const absDiff = Math.abs(diff);
+      const centsStr = absDiff < 10 ? absDiff.toFixed(1) : String(Math.round(absDiff));
+
+      const lead = isLocked
+        ? (idx === nearestIdx ? `锁定 第 ${stringNo} 弦（${targetName}）` : `锁定 第 ${stringNo} 弦（${targetName}）· 最接近 第 ${nearestNo} 弦（${nearestName}）`)
+        : `最接近 第 ${stringNo} 弦（${targetName}）`;
+
+      let state, action;
+      if (absDiff <= 5) {
+        state = 'in-tune';
+        action = `第 ${stringNo} 弦已准`;
+      } else if (diff < -5) {
+        state = 'flat';
+        action = `相对于第 ${stringNo} 弦偏低（-${centsStr} 音分，需拧紧）`;
+      } else {
+        state = 'sharp';
+        action = `相对于第 ${stringNo} 弦偏高（+${centsStr} 音分，需拧松）`;
+      }
+      const warning = isLocked && diff >= 300 ? '；先核对弦与八度，勿继续盲目拧紧' : '';
+      const text = `${lead}${outside} · ${action}${warning}`;
+      return { state, lead: `${lead}${outside}`, action, warning, text, diff, stringNo, targetName, nearestNo, nearestName };
+    };
+
+    TunerAssist.describe = function (midi, targets = Tuner.targetStrings, locked = Tuner.lockedString) {
+      return this.analyze(midi, targets, locked).text;
+    };
+
+    const origAssistInit34 = TunerAssist.init.bind(TunerAssist);
+    TunerAssist.init = function () {
+      const res = origAssistInit34();
+      ensurePointerGlow(document.getElementById('tuner-range-pointer'));
+      ensureSmartHint();
+      return res;
+    };
+
+    const origAssistReading34 = TunerAssist.renderReading.bind(TunerAssist);
+    TunerAssist.renderReading = function () {
+      const res = origAssistReading34();
+      const pointer = document.getElementById('tuner-range-pointer');
+      const reading = document.getElementById('tuner-range-reading');
+      const m = Tuner.displayFreq > 0 ? freqToMidi(Tuner.displayFreq, Tuner.a4) : NaN;
+      const info = this.analyze(m, Tuner.targetStrings, Tuner.lockedString);
+      if (pointer) {
+        ensurePointerGlow(pointer);
+        pointer.dataset.tuneState = info.state;
+        pointer.dataset.far = Math.abs(info.diff) > 25 ? 'true' : 'false';
+      }
+      if (reading) {
+        reading.dataset.tuneState = info.state;
+        if (info.state === 'idle') {
+          reading.innerHTML = `<span class="tr-lead">${esc34(info.lead)}</span>`;
+        } else {
+          reading.innerHTML = `<span class="tr-lead">${esc34(info.lead)}</span><span class="tr-sep" aria-hidden="true"> · </span><span class="tr-state">${esc34(info.action + info.warning)}</span>`;
+        }
+      }
+      const hint = ensureSmartHint();
+      if (hint) {
+        hint.dataset.tuneState = info.state;
+        hint.innerHTML = info.state === 'idle'
+          ? '<span class="tsh-lead">等待单音输入</span><span class="tsh-state">自动匹配最近琴弦</span>'
+          : `<span class="tsh-lead">${esc34(info.lead)}</span><span class="tsh-state">${esc34(info.action + info.warning)}</span>`;
+      }
+      return res;
+    };
+
+    if (TunerAssist.ready) {
+      ensurePointerGlow(document.getElementById('tuner-range-pointer'));
+      ensureSmartHint();
+    }
+  }
+
+  /* ---------- 任务 5：自定义调弦预设命名保存、持久化与独立分组管理 ---------- */
+  if (typeof CustomTuningLibrary !== 'undefined' && typeof CustomTuningEditor !== 'undefined') {
+    const normalizeRecord = item => {
+      if (!item || typeof item !== 'object') return null;
+      const rawNotes = Array.isArray(item.tuning) && item.tuning.length >= 4
+        ? item.tuning
+        : (Array.isArray(item.notes) && item.notes.length >= 4 ? item.notes : null);
+      if (!rawNotes) return null;
+      const cleanNotes = rawNotes.map(n => String(n));
+      const now = Date.now();
+      return {
+        id: String(item.id || `ct-${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`),
+        name: String(item.name || '').trim() || '自定义调弦',
+        tuning: [...cleanNotes],
+        notes: [...cleanNotes],
+        uses: Number(item.uses) || 0,
+        lastUsed: Number(item.lastUsed) || Number(item.updatedAt) || Number(item.createdAt) || now,
+        createdAt: Number(item.createdAt) || now,
+        updatedAt: Number(item.updatedAt) || Number(item.createdAt) || now,
+      };
+    };
+
+    CustomTuningLibrary.list = function () {
+      try {
+        const raw = JSON.parse(localStorage.getItem(this.key));
+        return Array.isArray(raw) ? raw.map(normalizeRecord).filter(Boolean) : [];
+      } catch {
+        return [];
+      }
+    };
+    CustomTuningLibrary.write = function (records) {
+      const clean = (Array.isArray(records) ? records : []).map(normalizeRecord).filter(Boolean);
+      try { localStorage.setItem(this.key, JSON.stringify(clean)); } catch {}
+      return clean;
+    };
+    CustomTuningLibrary.upsert = function (name, notes, id = null) {
+      const records = this.list();
+      const now = Date.now();
+      const cleanName = String(name || '').trim() || `自定义调弦 ${records.length + 1}`;
+      const cleanNotes = notes.map(n => String(n));
+      let index = id ? records.findIndex(item => item.id === id) : -1;
+      if (index < 0) index = records.findIndex(item => item.name === cleanName && JSON.stringify(item.tuning) === JSON.stringify(cleanNotes));
+      const prev = records[index];
+      const record = {
+        id: prev?.id || `ct-${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+        name: cleanName,
+        tuning: [...cleanNotes],
+        notes: [...cleanNotes],
+        uses: (Number(prev?.uses) || 0) + 1,
+        lastUsed: now,
+        createdAt: prev?.createdAt || now,
+        updatedAt: now,
+      };
+      if (index < 0) records.push(record);
+      else records[index] = record;
+      this.write(records);
+      return record;
+    };
+    CustomTuningLibrary.create = function (name, notes) {
+      const records = this.list();
+      const now = Date.now();
+      const cleanName = String(name || '').trim() || `自定义调弦 ${records.length + 1}`;
+      const cleanNotes = notes.map(n => String(n));
+      const record = {
+        id: `ct-${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+        name: cleanName,
+        tuning: [...cleanNotes],
+        notes: [...cleanNotes],
+        uses: 1,
+        lastUsed: now,
+        createdAt: now,
+        updatedAt: now,
+      };
+      records.push(record);
+      this.write(records);
+      return record;
+    };
+    CustomTuningLibrary.rename = function (id, newName) {
+      const cleanName = String(newName || '').trim();
+      if (!cleanName) return null;
+      const records = this.list();
+      const idx = records.findIndex(item => item.id === id);
+      if (idx < 0) return null;
+      records[idx] = { ...records[idx], name: cleanName, updatedAt: Date.now() };
+      this.write(records);
+      return records[idx];
+    };
+    CustomTuningLibrary.touch = function (id) {
+      const records = this.list();
+      const idx = records.findIndex(item => item.id === id);
+      if (idx < 0) return null;
+      records[idx] = { ...records[idx], uses: (Number(records[idx].uses) || 0) + 1, lastUsed: Date.now() };
+      this.write(records);
+      return records[idx];
+    };
+
+    const buildCustomSectionHtml = (target, activeId, activeNotes) => {
+      const saved = CustomTuningLibrary.sorted();
+      if (!saved.length) return '';
+      const activeKey = Array.isArray(activeNotes) ? activeNotes.join(',') : '';
+      const cards = saved.map(item => {
+        const isActive = Boolean((activeId && item.id === activeId) || (!activeId && activeKey && item.tuning.join(',') === activeKey));
+        const safeId = esc34(item.id);
+        const safeTarget = esc34(target);
+        const stringsHtml = item.tuning.map((n, i) => `<span class="tc-note-name"><strong>${item.tuning.length - i}</strong>弦 ${esc34(fmtNote(n))}</span>`).join('');
+        return `<div class="tuning-card custom-preset-card${isActive ? ' active' : ''}" data-custom-id="${safeId}" role="button" tabindex="0" onclick="CustomTuningEditor.applySaved('${safeId}','${safeTarget}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();CustomTuningEditor.applySaved('${safeId}','${safeTarget}');}">`
+          + `<div class="tc-top"><div class="tc-icon">★</div><div class="tc-name-row"><span class="tc-zh">${esc34(item.name)}</span><span class="tc-sep">·</span><span class="tc-en">${item.tuning.length}弦</span></div>`
+          + `<span class="custom-preset-actions"><button type="button" class="cp-btn" aria-label="重命名 ${esc34(item.name)}" onclick="event.stopPropagation();CustomTuningEditor.openRenameModal('${safeId}','${safeTarget}')">重命名</button><button type="button" class="cp-btn danger" aria-label="删除 ${esc34(item.name)}" onclick="event.stopPropagation();CustomTuningEditor.confirmDelete('${safeId}','${safeTarget}')">删除</button></span></div>`
+          + `<div class="tc-strings">${stringsHtml}</div></div>`;
+      }).join('');
+      return `<div class="tuning-cat tuning-cat-custom">我的自定义预设</div><div class="tuning-grid tuning-grid-custom">${cards}</div>`;
+    };
+
+    const injectCustomOptgroup = (sel, activeId) => {
+      if (!sel) return;
+      const prevVal = sel.value;
+      sel.querySelector('optgroup[data-custom-group="true"]')?.remove();
+      const saved = CustomTuningLibrary.sorted();
+      if (!saved.length) return;
+      const og = document.createElement('optgroup');
+      og.label = '我的自定义预设';
+      og.dataset.customGroup = 'true';
+      saved.forEach(item => {
+        const o = document.createElement('option');
+        o.value = `custom:${item.id}`;
+        o.textContent = `${item.name} · ${item.tuning.map(fmtNote).join(' ')}`;
+        og.appendChild(o);
+      });
+      sel.prepend(og);
+      if (activeId) sel.value = `custom:${activeId}`;
+      else if (prevVal && [...sel.options].some(o => o.value === prevVal)) sel.value = prevVal;
+    };
+
+    const refreshAllTuningUIs = () => {
+      if (typeof Tuner !== 'undefined' && document.getElementById('preset-sel')) {
+        Tuner.loadPresets();
+        Tuner.updateTuningBar();
+      }
+      if (typeof ChordLib !== 'undefined' && document.getElementById('chord-tuning-sel')) {
+        injectCustomOptgroup(document.getElementById('chord-tuning-sel'), ChordLib.customTuning ? ChordLib.customTuningId : null);
+        injectCustomOptgroup(document.getElementById('explore-tuning-sel'), ChordExplore?.customTuning ? ChordExplore.customTuningId : null);
+        ChordLib.renderTuningVisual();
+      }
+      if (typeof ChordExplore !== 'undefined' && document.getElementById('explore-tuning-visual')) {
+        ChordExplore.renderTuningVisual();
+      }
+      if (typeof InstrumentPage !== 'undefined' && document.getElementById('instrument-tuning-visual')) {
+        InstrumentPage.renderTuningVisual();
+      }
+    };
+    CustomTuningEditor.refreshAll = refreshAllTuningUIs;
+
+    const insertCustomSection = (panel, target, activeId, activeNotes) => {
+      if (!panel) return;
+      panel.querySelector('.tuning-cat-custom')?.remove();
+      panel.querySelector('.tuning-grid-custom')?.remove();
+      const html = buildCustomSectionHtml(target, activeId, activeNotes);
+      if (!html) return;
+      const firstGrid = panel.querySelector('.tuning-grid');
+      if (firstGrid) firstGrid.insertAdjacentHTML('afterend', html);
+      else panel.insertAdjacentHTML('beforeend', html);
+    };
+
+    const origTunerLoad = Tuner.loadPresets.bind(Tuner);
+    Tuner.loadPresets = function () {
+      const r = origTunerLoad();
+      if (this.mode !== 'chrom') {
+        injectCustomOptgroup(document.getElementById('preset-sel'), this.presetName === '__custom__' ? this.customTuningId : null);
+      }
+      return r;
+    };
+    const origTunerPanel = Tuner.renderTuningPanel.bind(Tuner);
+    Tuner.renderTuningPanel = function (cats, showCats) {
+      const r = origTunerPanel(cats, showCats);
+      const panel = document.getElementById('tuning-panel');
+      if (panel && this.mode !== 'chrom') {
+        const html = buildCustomSectionHtml('tuner', this.presetName === '__custom__' ? this.customTuningId : null, this.presetName === '__custom__' ? this.customTuning : null);
+        if (html) {
+          const filter = panel.querySelector('.tuner-class-filter');
+          if (filter) filter.insertAdjacentHTML('afterend', html);
+          else panel.insertAdjacentHTML('afterbegin', html);
+        }
+      }
+      return r;
+    };
+    const origTunerSetPreset = Tuner.setPreset.bind(Tuner);
+    Tuner._rawSetPresetV34 = origTunerSetPreset;
+    Tuner.setPreset = function (name) {
+      if (String(name).startsWith('custom:')) {
+        CustomTuningEditor.applySaved(String(name).slice(7), 'tuner');
+        return;
+      }
+      if (name !== '__custom__') {
+        this.customTuningName = '';
+        this.customTuningId = null;
+      }
+      return origTunerSetPreset(name);
+    };
+    const origTunerSelect = Tuner.selectFromPicker.bind(Tuner);
+    Tuner.selectFromPicker = function (name) {
+      if (String(name).startsWith('custom:')) {
+        CustomTuningEditor.applySaved(String(name).slice(7), 'tuner');
+        return;
+      }
+      return origTunerSelect(name);
+    };
+
+    const origChordBuildSel = ChordLib.buildTuningSelect.bind(ChordLib);
+    ChordLib.buildTuningSelect = function () {
+      const r = origChordBuildSel();
+      injectCustomOptgroup(document.getElementById('chord-tuning-sel'), this.customTuning ? this.customTuningId : null);
+      injectCustomOptgroup(document.getElementById('explore-tuning-sel'), ChordExplore?.customTuning ? ChordExplore.customTuningId : null);
+      return r;
+    };
+    const origChordVisual = ChordLib.renderTuningVisual.bind(ChordLib);
+    ChordLib.renderTuningVisual = function () {
+      const r = origChordVisual();
+      insertCustomSection(document.getElementById('chord-tuning-visual'), 'chord', this.customTuning ? this.customTuningId : null, this.customTuning);
+      return r;
+    };
+    const origChordBar = ChordLib.updateTuningBar.bind(ChordLib);
+    ChordLib.updateTuningBar = function () {
+      const r = origChordBar();
+      if (this.customTuning) {
+        const badge = document.getElementById('chord-tb-badge');
+        const name = document.getElementById('chord-tb-name');
+        const en = document.getElementById('chord-tb-en');
+        if (badge) badge.textContent = this.customTuningId ? '★' : '＋';
+        if (name) name.textContent = this.customTuningName || '自定义调弦';
+        if (en) en.textContent = this.customTuning.map(fmtNote).join(' ');
+      }
+      return r;
+    };
+    const origChordSetTuning = ChordLib.setTuning.bind(ChordLib);
+    ChordLib.setTuning = function (name) {
+      if (String(name).startsWith('custom:')) {
+        CustomTuningEditor.applySaved(String(name).slice(7), 'chord');
+        return;
+      }
+      if (name !== '__custom__') {
+        this._manualTuningSet = true;
+        this.customTuningName = '';
+        this.customTuningId = null;
+      }
+      const r = origChordSetTuning(name);
+      if (name !== '__custom__') App.save?.();
+      return r;
+    };
+
+    const origExploreVisual = ChordExplore.renderTuningVisual.bind(ChordExplore);
+    ChordExplore.renderTuningVisual = function () {
+      const r = origExploreVisual();
+      insertCustomSection(document.getElementById('explore-tuning-visual'), 'explore', this.customTuning ? this.customTuningId : null, this.customTuning);
+      return r;
+    };
+    const origExploreBar = ChordExplore.updateTuningBar.bind(ChordExplore);
+    ChordExplore.updateTuningBar = function () {
+      const r = origExploreBar();
+      if (this.customTuning) {
+        const badge = document.getElementById('explore-tb-badge');
+        const name = document.getElementById('explore-tb-name');
+        const en = document.getElementById('explore-tb-en');
+        if (badge) badge.textContent = this.customTuningId ? '★' : '＋';
+        if (name) name.textContent = this.customTuningName || '自定义调弦';
+        if (en) en.textContent = this.customTuning.map(fmtNote).join(' ');
+      }
+      return r;
+    };
+    const origExploreSetTuning = ChordExplore.setTuning.bind(ChordExplore);
+    ChordExplore.setTuning = function (name) {
+      if (String(name).startsWith('custom:')) {
+        CustomTuningEditor.applySaved(String(name).slice(7), 'explore');
+        return;
+      }
+      if (name !== '__custom__') {
+        this.customTuningName = '';
+        this.customTuningId = null;
+      }
+      return origExploreSetTuning(name);
+    };
+
+    const origInstVisual = InstrumentPage.renderTuningVisual.bind(InstrumentPage);
+    InstrumentPage.renderTuningVisual = function () {
+      const r = origInstVisual();
+      if (this.instrument !== 'piano') {
+        insertCustomSection(document.getElementById('instrument-tuning-visual'), 'instrument', this.customTuning ? this.customTuningId : null, this.customTuning);
+        if (this.customTuning) {
+          const badge = document.getElementById('instrument-tb-badge');
+          const name = document.getElementById('instrument-tb-name');
+          const en = document.getElementById('instrument-tb-en');
+          if (badge) badge.textContent = this.customTuningId ? '★' : '＋';
+          if (name) name.textContent = this.customTuningName || '自定义调弦';
+          if (en) en.textContent = this.customTuning.map(fmtNote).join(' ');
+        }
+      }
+      return r;
+    };
+    const origInstSetTuning = InstrumentPage.setTuning.bind(InstrumentPage);
+    InstrumentPage.setTuning = function (name) {
+      if (String(name).startsWith('custom:')) {
+        CustomTuningEditor.applySaved(String(name).slice(7), 'instrument');
+        return;
+      }
+      if (name !== '__custom__') {
+        this.customTuningName = '';
+        this.customTuningId = null;
+      }
+      return origInstSetTuning(name);
+    };
+
+    CustomTuningEditor._applyNotes = function (notes, name, target = this.target, id = null) {
+      const clean = [...notes];
+      SharedCustomTuning.save(clean);
+      if (target === 'tuner') {
+        Tuner.customTuning = clean;
+        Tuner.customTuningName = name;
+        Tuner.customTuningId = id;
+        Tuner.customStringCount = clean.length;
+        origTunerSetPreset('__custom__');
+        Tuner.closePicker?.();
+      } else if (target === 'chord') {
+        ChordLib._manualTuningSet = true;
+        ChordLib.customTuning = clean;
+        ChordLib.customTuningName = name;
+        ChordLib.customTuningId = id;
+        ChordLib.customStringCount = clean.length;
+        ChordLib.tuningName = '__custom__';
+        ChordLib.spider = CapoEngine.ensure(ChordLib.spider, clean.length);
+        ChordLib.generate();
+        document.getElementById('chord-tuning-bar')?.classList.remove('open');
+        document.getElementById('chord-tuning-visual')?.classList.remove('open');
+      } else if (target === 'explore') {
+        ChordExplore.customTuning = clean;
+        ChordExplore.customTuningName = name;
+        ChordExplore.customTuningId = id;
+        ChordExplore.customStringCount = clean.length;
+        ChordExplore.tuningName = '__custom__';
+        ChordExplore.spider = CapoEngine.ensure(ChordExplore.spider, clean.length);
+        ChordExplore.selectedNotes = [];
+        ChordExplore.disabledStrings?.clear?.();
+        ChordExplore.renderFretboard();
+        ChordExplore.updateGuess();
+        ChordExplore.closeTuningPicker();
+      } else {
+        InstrumentPage.customTuning = clean;
+        InstrumentPage.customTuningName = name;
+        InstrumentPage.customTuningId = id;
+        InstrumentPage.customStringCount = clean.length;
+        InstrumentPage.tuningName = '__custom__';
+        InstrumentPage.heldFrets = {};
+        InstrumentPage.mutedStrings = new Set();
+        InstrumentPage.resetChordLabel();
+        InstrumentPage.closeTuningPicker();
+        InstrumentPage.render();
+      }
+      GlobalCapo.ensure(clean.length);
+      GlobalCapo.apply(false);
+      refreshAllTuningUIs();
+      App.save?.();
+    };
+
+    const origEditorOpen34 = CustomTuningEditor.open.bind(CustomTuningEditor);
+    CustomTuningEditor.open = function (target = 'tuner', forceCount = null, preset = null) {
+      const r = origEditorOpen34(target, forceCount, preset);
+      const modal = document.getElementById('release-custom-tuning-modal');
+      if (!modal) return r;
+      const nameInput = modal.querySelector('#release-tuning-name');
+      if (nameInput) nameInput.placeholder = '例如：押尾桑特殊调弦、自用 Open D';
+      const savedBox = modal.querySelector('.custom-tuning-saved');
+      const saved = CustomTuningLibrary.sorted().slice(0, 20);
+      if (savedBox && saved.length) {
+        savedBox.innerHTML = `<strong>我的自定义预设（${saved.length}）</strong>` + saved.map(item => {
+          const sid = esc34(item.id), st = esc34(target);
+          return `<div class="custom-tuning-saved-row" data-custom-id="${sid}"><span><b>${esc34(item.name)}</b><small>${item.tuning.map(fmtNote).join(' ')} · 使用 ${item.uses} 次</small></span><button type="button" onclick="CustomTuningEditor.applySaved('${sid}','${st}');CustomTuningEditor.close()">应用</button><button type="button" onclick="CustomTuningEditor.openSaved('${sid}','${st}')">编辑</button><button type="button" class="danger" onclick="CustomTuningEditor.confirmDelete('${sid}','${st}')">删除</button></div>`;
+        }).join('');
+      }
+      const actions = modal.querySelector('.release-actions');
+      if (actions) {
+        actions.classList.add('custom-tuning-actions-v34');
+        actions.innerHTML = this.editingId
+          ? `<button type="button" onclick="CustomTuningEditor.close()">取消</button><button type="button" class="secondary-save-new" onclick="CustomTuningEditor.saveAsNew()">保存为新预设</button><button type="button" class="primary" onclick="CustomTuningEditor.apply()">保存更新</button>`
+          : `<button type="button" onclick="CustomTuningEditor.close()">取消</button><button type="button" class="primary" onclick="CustomTuningEditor.saveAsNew()">保存为新预设</button>`;
+      }
+      modal.onclick = e => { if (e.target === modal) this.close(); };
+      return r;
+    };
+
+    CustomTuningEditor.saveAsNew = function () {
+      const captured = this.capture();
+      if (!captured?.notes?.length) return;
+      const record = CustomTuningLibrary.create(captured.name, captured.notes);
+      this.editingId = record.id;
+      this.pendingName = record.name;
+      this.pendingNotes = [...record.tuning];
+      this._applyNotes(record.tuning, record.name, this.target, record.id);
+      this.close();
+      toast(`已保存新预设：${record.name}`);
+    };
+
+    CustomTuningEditor.apply = function () {
+      const captured = this.capture();
+      if (!captured?.notes?.length) return;
+      const record = CustomTuningLibrary.upsert(captured.name, captured.notes, this.editingId);
+      this.editingId = record.id;
+      this.pendingName = record.name;
+      this.pendingNotes = [...record.tuning];
+      this._applyNotes(record.tuning, record.name, this.target, record.id);
+      this.close();
+      toast(`已保存并应用：${record.name}`);
+    };
+
+    CustomTuningEditor.applySaved = function (id, target = this.target || 'tuner') {
+      const item = CustomTuningLibrary.touch(id);
+      if (!item) return;
+      this._applyNotes(item.tuning, item.name, target, item.id);
+      toast(`已切换到：${item.name}`);
+    };
+
+    CustomTuningEditor.openRenameModal = function (id, target = 'tuner') {
+      const item = CustomTuningLibrary.get(id);
+      if (!item) return;
+      document.getElementById('custom-tuning-rename-modal')?.remove();
+      const modal = document.createElement('div');
+      modal.id = 'custom-tuning-rename-modal';
+      modal.className = 'practice-modal release-modal';
+      modal.innerHTML = `<div class="practice-modal-card"><h3>重命名自定义预设</h3><label class="release-form-row"><span>名称</span><input id="custom-tuning-rename-input" type="text" maxlength="36" value="${esc34(item.name)}" placeholder="输入新名称"></label><div class="release-actions"><button type="button" id="ctr-cancel">取消</button><button type="button" class="primary" id="ctr-save">保存名称</button></div></div>`;
+      const close = () => modal.remove();
+      const commit = () => {
+        const nextName = modal.querySelector('#custom-tuning-rename-input')?.value?.trim();
+        if (!nextName) { toast('请输入预设名称'); return; }
+        const updated = CustomTuningLibrary.rename(id, nextName);
+        if (!updated) { close(); return; }
+        [Tuner, ChordLib, ChordExplore, InstrumentPage].forEach(mod => {
+          if (mod && mod.customTuningId === id) mod.customTuningName = updated.name;
+        });
+        if (this.editingId === id) this.pendingName = updated.name;
+        refreshAllTuningUIs();
+        if (document.getElementById('release-custom-tuning-modal')) this.open(this.target || target, this.count);
+        App.save?.();
+        close();
+        toast(`已重命名为：${updated.name}`);
+      };
+      modal.querySelector('#ctr-cancel').onclick = close;
+      modal.querySelector('#ctr-save').onclick = commit;
+      modal.onclick = e => { if (e.target === modal) close(); };
+      const input = modal.querySelector('#custom-tuning-rename-input');
+      input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } else if (e.key === 'Escape') close(); };
+      document.body.appendChild(modal);
+      setTimeout(() => { input.focus(); input.select(); }, 20);
+    };
+
+    CustomTuningEditor.confirmDelete = function (id, target = 'tuner') {
+      const item = CustomTuningLibrary.get(id);
+      if (!item) return;
+      document.getElementById('custom-tuning-delete-modal')?.remove();
+      const modal = document.createElement('div');
+      modal.id = 'custom-tuning-delete-modal';
+      modal.className = 'practice-modal release-modal';
+      modal.innerHTML = `<div class="practice-modal-card"><h3>删除自定义预设</h3><p class="release-modal-note">确定删除“${esc34(item.name)}”（${esc34(item.tuning.map(fmtNote).join(' '))}）吗？此操作无法撤销。</p><div class="release-actions"><button type="button" id="ctd-cancel">取消</button><button type="button" class="danger-solid" id="ctd-confirm">删除预设</button></div></div>`;
+      const close = () => modal.remove();
+      const commit = () => {
+        CustomTuningLibrary.remove(id);
+        [Tuner, ChordLib, ChordExplore, InstrumentPage].forEach(mod => {
+          if (mod && mod.customTuningId === id) mod.customTuningId = null;
+        });
+        if (this.editingId === id) { this.editingId = null; this.pendingName = ''; this.pendingNotes = null; }
+        refreshAllTuningUIs();
+        if (document.getElementById('release-custom-tuning-modal')) this.open(this.target || target, this.count);
+        App.save?.();
+        close();
+        toast(`已删除：${item.name}`);
+      };
+      modal.querySelector('#ctd-cancel').onclick = close;
+      modal.querySelector('#ctd-confirm').onclick = commit;
+      modal.onclick = e => { if (e.target === modal) close(); };
+      document.body.appendChild(modal);
+    };
+
+    CustomTuningEditor.deleteSaved = function (id) {
+      this.confirmDelete(id, this.target || 'tuner');
+    };
+
+    const origSpecialApply34 = SpecialTuningSearch.apply?.bind(SpecialTuningSearch);
+    if (origSpecialApply34) {
+      SpecialTuningSearch.apply = function (id) {
+        if (String(id).startsWith('custom:')) {
+          const cid = String(id).slice(7), item = CustomTuningLibrary.touch(cid);
+          if (!item) return;
+          const guitarBtn = document.querySelector('#top-mode-switch button');
+          if (Tuner.mode !== 'guitar') Tuner.setMode('guitar', guitarBtn);
+          CustomTuningEditor._applyNotes(item.tuning, item.name, 'tuner', item.id);
+          document.getElementById('special-tuning-modal')?.remove();
+          toast(`已应用 ${item.name}：${item.tuning.map(fmtNote).join(' ')}`, 2800);
+          return;
+        }
+        return origSpecialApply34(id);
+      };
+    }
+
+    const origTunerBar34 = Tuner.updateTuningBar.bind(Tuner);
+    Tuner.updateTuningBar = function () {
+      const r = origTunerBar34();
+      if (this.presetName === '__custom__' && this.customTuning) {
+        const b = document.getElementById('tb-badge');
+        if (b) b.textContent = this.customTuningId ? '★' : '＋';
+      }
+      return r;
+    };
+  }
+
+  /* ---------- 持久化自定义调弦激活状态 & 初始化标记 ---------- */
+  if (typeof App !== 'undefined') {
+    const origInit34 = App.init.bind(App);
+    App.init = async function () {
+      this._readyV34 = true;
+      const prevSuppress = this._suppressSaveV34;
+      this._suppressSaveV34 = true;
+      try {
+        return await origInit34();
+      } finally {
+        this._suppressSaveV34 = prevSuppress;
+      }
+    };
+    const origSave34 = App.save.bind(App);
+    App.save = function () {
+      if (this._suppressSaveV34) return;
+      origSave34();
+      try {
+        const data = JSON.parse(localStorage.getItem('protuner_app') || '{}');
+        if (Tuner.presetName === '__custom__' && Array.isArray(Tuner.customTuning)) {
+          data.customTuning = [...Tuner.customTuning];
+          data.customTuningName = Tuner.customTuningName || '';
+          data.customTuningId = Tuner.customTuningId || null;
+        } else {
+          delete data.customTuning;
+          delete data.customTuningName;
+          delete data.customTuningId;
+        }
+        if (typeof ChordLib !== 'undefined') {
+          data.chordTuningName = ChordLib.tuningName || 'Standard';
+          if (ChordLib.customTuning) {
+            data.chordCustomTuning = [...ChordLib.customTuning];
+            data.chordCustomTuningName = ChordLib.customTuningName || '';
+            data.chordCustomTuningId = ChordLib.customTuningId || null;
+          } else {
+            delete data.chordCustomTuning;
+            delete data.chordCustomTuningName;
+            delete data.chordCustomTuningId;
+          }
+          data.chordManualTuning = Boolean(ChordLib._manualTuningSet);
+        }
+        localStorage.setItem('protuner_app', JSON.stringify(data));
+      } catch {}
+    };
+    const origLoad34 = App.load.bind(App);
+    App.load = function () {
+      const prevSuppress = this._suppressSaveV34;
+      this._suppressSaveV34 = true;
+      let data = null;
+      try { data = JSON.parse(localStorage.getItem('protuner_app') || 'null'); } catch {}
+      try {
+        origLoad34();
+        if (data && data.preset === '__custom__' && Array.isArray(data.customTuning) && data.customTuning.length >= 4) {
+          const linked = data.customTuningId ? CustomTuningLibrary?.get?.(data.customTuningId) : null;
+          Tuner.customTuning = linked ? [...linked.tuning] : [...data.customTuning];
+          Tuner.customTuningName = linked ? linked.name : (data.customTuningName || '自定义调弦');
+          Tuner.customTuningId = linked ? linked.id : null;
+          Tuner.customStringCount = Tuner.customTuning.length;
+          if (Tuner._rawSetPresetV34) Tuner._rawSetPresetV34('__custom__');
+          else Tuner.setPreset('__custom__');
+          Tuner.updateTuningBar();
+        }
+        if (data && typeof ChordLib !== 'undefined') {
+          if (data.chordTuningName === '__custom__' && Array.isArray(data.chordCustomTuning) && data.chordCustomTuning.length >= 4) {
+            const linked = data.chordCustomTuningId ? CustomTuningLibrary?.get?.(data.chordCustomTuningId) : null;
+            ChordLib.customTuning = linked ? [...linked.tuning] : [...data.chordCustomTuning];
+            ChordLib.customTuningName = linked ? linked.name : (data.chordCustomTuningName || '自定义调弦');
+            ChordLib.customTuningId = linked ? linked.id : null;
+            ChordLib.customStringCount = ChordLib.customTuning.length;
+            ChordLib.tuningName = '__custom__';
+            ChordLib._manualTuningSet = Boolean(data.chordManualTuning);
+            ChordLib.spider = CapoEngine.ensure(ChordLib.spider, ChordLib.customTuning.length);
+            ChordLib.generate();
+            ChordLib.renderTuningVisual();
+          } else if (data.chordTuningName && data.chordTuningName !== 'Standard' && TUNINGS[data.chordTuningName]) {
+            ChordLib.tuningName = data.chordTuningName;
+            ChordLib.customTuning = null;
+            ChordLib.customTuningName = '';
+            ChordLib.customTuningId = null;
+            ChordLib._manualTuningSet = Boolean(data.chordManualTuning);
+            ChordLib.spider = CapoEngine.ensure(ChordLib.spider, ChordLib.getTuningNotes().length);
+            ChordLib.generate();
+            ChordLib.renderTuningVisual();
+          } else if (data.chordManualTuning) {
+            ChordLib._manualTuningSet = true;
+          }
+        }
+        CustomTuningEditor?.refreshAll?.();
+      } finally {
+        this._suppressSaveV34 = prevSuppress;
+      }
+    };
+  }
 })();

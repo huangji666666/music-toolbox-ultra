@@ -1,6 +1,6 @@
 # 音乐工具箱 Ultra
 
-开发者 黄鸡 / BY 黄鸡。版本 **13.5.33**，构建号 **2026.11.19.12**。 [打开本版离线单文件](./Music-Toolbox-Ultra-v13.5.33-Standalone.html)。
+开发者 黄鸡 / BY 黄鸡。版本 **13.5.34**，构建号 **2026.12.08.1**。 [打开本版离线单文件](./Music-Toolbox-Ultra-v13.5.34-Standalone.html)。
 
 Safari 提示离线首页有重定向时，请在原来的普通浏览窗口联网访问 [修复离线缓存](./repair.html?reset=1)，无需清空浏览器或重新登录。新版完整下载后可自动接管损坏的离线首页；正常会话仍可稍后更新。详见 [CHANGELOG.md](./CHANGELOG.md)。
 
