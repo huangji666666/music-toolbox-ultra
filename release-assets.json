@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "13.5.34",
-  "build": "2026.12.08.1",
-  "cache": "music-toolbox-ultra-v13.5.34-20261208-1",
-  "generatedAt": "2026-12-08T00:00:00.000Z",
+  "version": "13.5.35",
+  "build": "2026.12.11.1",
+  "cache": "music-toolbox-ultra-v13.5.35-20261211-1",
+  "generatedAt": "2026-12-11T00:00:00.000Z",
   "assets": [
     {
       "url": "./app-final.css",
@@ -12,13 +12,13 @@
     },
     {
       "url": "./app-final.js",
-      "bytes": 547397,
-      "sha256": "65f08764219bda6bce22d5bb3edc271d78c9de5628991e0f0137ac093c6788c2"
+      "bytes": 548494,
+      "sha256": "e53ffd676a7d6d775ad1e5e7021376b8940e62fa276f3171a0854fa824f6d9e5"
     },
     {
       "url": "./app-shell.css",
-      "bytes": 87859,
-      "sha256": "042476195bf21a7adc2e790aa97e7736699a47d1ba679dd14469dbc8c1e374a8"
+      "bytes": 87953,
+      "sha256": "2f0dbd9217bdeaf2d4a9459a28474d07493337f9a3f1e374321c20bec1f88dc3"
     },
     {
       "url": "./app-shell.js",
@@ -702,8 +702,8 @@
     },
     {
       "url": "./index.html",
-      "bytes": 4574397,
-      "sha256": "08b6d5e90c850072fe964b26c89a696d58a329e019089079d1559edbb3cbebfa"
+      "bytes": 4575045,
+      "sha256": "112d60c567a1ea025b7ed873340708fd5c182fb7a35f0075171ec3a56fc36ae0"
     },
     {
       "url": "./learning-tips.js",
@@ -783,7 +783,7 @@
     {
       "url": "./version.json",
       "bytes": 108,
-      "sha256": "76e4171ef05c32d56315276674ba4eeb9115ee9972d5d71800108f7c69fc8207"
+      "sha256": "e0a41ced6dee647f3133a3234154878d2b991419a6f71d1dfeb97e61392ac5f0"
     }
   ]
 }

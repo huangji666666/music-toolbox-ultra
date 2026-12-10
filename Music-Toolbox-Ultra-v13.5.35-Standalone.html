@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<!-- 音乐工具箱 Ultra v13.5.34 最终单文件版；与 PWA 最终版同源生成。
+<!-- 音乐工具箱 Ultra v13.5.35 最终单文件版；与 PWA 最终版同源生成。
 Lucide 0.468.0
 ISC License
 
@@ -2236,9 +2236,9 @@ body #music-tip-stream .music-tip-danmaku{animation-name:mtu-stage-drift!importa
 body #music-tip-stream .context-flight{pointer-events:none!important;max-width:min(220px,59vw)!important;height:auto;white-space:normal!important;font-size:12px;line-height:1.4;text-align:left}html[data-motion=reduced] body #music-tip-stream .context-flight{animation:none!important;opacity:.9}@media(prefers-reduced-motion:reduce){body #music-tip-stream .context-flight{animation:none!important;opacity:.9}}
 #page-instrument .game-picks[hidden],#page-instrument .board-feedback[hidden]{display:none!important}#page-instrument[data-tab=game] .instrument-toolbar{display:flex;align-items:center;gap:6px;overflow:visible!important;flex-wrap:nowrap}#page-instrument .instrument-toolbar .game-picks{display:flex;align-items:center;gap:6px;min-width:0}#page-instrument .game-picks select,.game-options summary,.game-options button,.board-feedback button{min-height:44px;padding:4px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surf);color:var(--text);font:inherit;font-size:13px}.game-options{position:relative}.game-options summary{display:grid;place-items:center;cursor:pointer}.game-options>div{position:absolute;right:0;top:100%;min-width:142px;z-index:12;display:grid;gap:4px;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--surf);box-shadow:0 4px 16px #14213622}.board-feedback{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:44px;font-size:13px}.board-feedback button{margin-left:auto;white-space:nowrap}.piano-key.game-anchor{box-shadow:inset 0 -9px var(--orange,#de871e)!important}#page-instrument[data-tab=game] #fret-game .game-question{min-height:32px}#page-instrument[data-tab=game] #fret-game small{font-size:11px}
 
-/* 13.5.34：和弦音名/音程切换、把位徽章、调音器智能提示、指针炫光置顶、自定义调弦预设分组 */
+/* 13.5.35：和弦音名/音程切换、把位徽章、调音器智能提示、指针炫光置顶、自定义调弦预设分组 */
 :root{--chord-root:#d46300;--chord-root-soft:rgba(212,99,0,.16)}
-[data-theme="dark"]{--chord-root:#ff9f0a;--chord-root-soft:rgba(255,159,10,.22)}
+body[data-theme="dark"]{--chord-root:#ff9f0a;--chord-root-soft:rgba(255,159,10,.22)}
 .chord-stage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:2px 0 4px;padding:0 2px;box-sizing:border-box;flex:0 0 auto}
 .chord-title-wrap{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 auto;flex-wrap:wrap}
 .chord-stage-head .chord-info-bar{width:auto!important;flex:0 1 auto!important;margin:0!important;padding:0!important;text-align:left!important;min-height:0!important;line-height:1.15;white-space:nowrap}
@@ -2258,22 +2258,22 @@ body #music-tip-stream .context-flight{pointer-events:none!important;max-width:m
 #page-tuner .tuner-smart-hint .tsh-lead{color:var(--text);font-weight:750}
 #page-tuner .tuner-smart-hint[data-tune-state="idle"] .tsh-lead{color:var(--text-sub);font-weight:600}
 #page-tuner .tuner-smart-hint[data-tune-state="in-tune"]{border-color:color-mix(in srgb,var(--green) 58%,transparent);background:color-mix(in srgb,var(--green) 14%,var(--surf));color:#12803a}
-[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="in-tune"]{color:var(--green)}
+body[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="in-tune"]{color:var(--green)}
 #page-tuner .tuner-smart-hint[data-tune-state="in-tune"] .tsh-state{font-weight:800}
 #page-tuner .tuner-smart-hint[data-tune-state="flat"]{border-color:color-mix(in srgb,var(--orange) 52%,transparent);background:color-mix(in srgb,var(--orange) 13%,var(--surf));color:#b45309}
-[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="flat"]{color:#ffb340}
+body[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="flat"]{color:#ffb340}
 #page-tuner .tuner-smart-hint[data-tune-state="sharp"]{border-color:color-mix(in srgb,var(--red) 48%,transparent);background:color-mix(in srgb,var(--red) 12%,var(--surf));color:#c81e2c}
-[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="sharp"]{color:#ff6961}
+body[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="sharp"]{color:#ff6961}
 #tuner-range-reading{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 4px;padding:3px 8px;border-radius:8px;font-size:11px;line-height:1.35;font-weight:650;text-align:center;color:var(--text-sub);transition:background .16s ease,color .16s ease}
 #tuner-range-reading .tr-lead{color:var(--text);font-weight:700}
 #tuner-range-reading[data-tune-state="idle"] .tr-lead{color:var(--text-sub);font-weight:500}
 #tuner-range-reading[data-tune-state="in-tune"]{background:color-mix(in srgb,var(--green) 14%,transparent);color:#12803a}
-[data-theme="dark"] #tuner-range-reading[data-tune-state="in-tune"]{color:var(--green)}
+body[data-theme="dark"] #tuner-range-reading[data-tune-state="in-tune"]{color:var(--green)}
 #tuner-range-reading[data-tune-state="in-tune"] .tr-state{font-weight:800}
 #tuner-range-reading[data-tune-state="flat"]{background:color-mix(in srgb,var(--orange) 12%,transparent);color:#b45309}
-[data-theme="dark"] #tuner-range-reading[data-tune-state="flat"]{color:#ffb340}
+body[data-theme="dark"] #tuner-range-reading[data-tune-state="flat"]{color:#ffb340}
 #tuner-range-reading[data-tune-state="sharp"]{background:color-mix(in srgb,var(--red) 11%,transparent);color:#c81e2c}
-[data-theme="dark"] #tuner-range-reading[data-tune-state="sharp"]{color:#ff6961}
+body[data-theme="dark"] #tuner-range-reading[data-tune-state="sharp"]{color:#ff6961}
 
 /* 钢琴键音高指针图层置顶 + 镂空炫光不遮挡下方弦号 */
 #page-tuner #tuner-range .tuner-range-track{overflow:visible}
@@ -2301,7 +2301,7 @@ body #music-tip-stream .context-flight{pointer-events:none!important;max-width:m
   overflow:visible;
   animation:mtu-ptr-breathe 1.6s ease-in-out infinite;
 }
-[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer{
+body[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer{
   --ptr-core:#ffb300;
   --ptr-rim:rgba(255,248,220,.78);
   --ptr-glow:rgba(255,159,10,.95);
@@ -2312,7 +2312,7 @@ body #music-tip-stream .context-flight{pointer-events:none!important;max-width:m
   --ptr-glow:rgba(22,163,74,.86);
   --ptr-flare:rgba(74,222,128,.5);
 }
-[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer[data-tune-state="in-tune"]{
+body[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer[data-tune-state="in-tune"]{
   --ptr-core:#32d74b;
   --ptr-glow:rgba(50,215,75,.98);
   --ptr-flare:rgba(134,239,172,.58);
@@ -2322,7 +2322,7 @@ body #music-tip-stream .context-flight{pointer-events:none!important;max-width:m
   --ptr-glow:rgba(225,29,72,.84);
   --ptr-flare:rgba(251,113,133,.46);
 }
-[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer[data-tune-state="sharp"]{
+body[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer[data-tune-state="sharp"]{
   --ptr-core:#ff5e57;
   --ptr-glow:rgba(255,69,58,.96);
   --ptr-flare:rgba(255,138,128,.52);
@@ -2337,13 +2337,14 @@ body #music-tip-stream .context-flight{pointer-events:none!important;max-width:m
 /* 镂空径向炫光光晕：中心完全透明，确保弦号 100% 锐利 */
 #page-tuner #tuner-range #tuner-range-pointer .ptr-flare{
   position:absolute;
-  inset:-12px;
+  inset:-10px;
   border-radius:50%;
-  background:radial-gradient(circle,transparent 0 40%,color-mix(in srgb,var(--ptr-core) 46%,transparent) 52%,var(--ptr-flare) 66%,transparent 100%);
+  background:radial-gradient(circle,transparent 0 44%,color-mix(in srgb,var(--ptr-core) 30%,transparent) 55%,color-mix(in srgb,var(--ptr-flare) 62%,transparent) 70%,transparent 100%);
   mix-blend-mode:normal;
 }
-[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer .ptr-flare{
-  background:radial-gradient(circle,transparent 0 38%,color-mix(in srgb,var(--ptr-core) 64%,transparent) 50%,var(--ptr-flare) 68%,transparent 100%);
+body[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer .ptr-flare{
+  inset:-12px;
+  background:radial-gradient(circle,transparent 0 42%,color-mix(in srgb,var(--ptr-core) 58%,transparent) 53%,var(--ptr-flare) 70%,transparent 100%);
   mix-blend-mode:screen;
 }
 /* 上下锐利高亮光针（不穿过圆环内部数字区） */
@@ -2662,10 +2663,16 @@ html[data-motion=reduced] #page-tuner #tuner-range #tuner-range-pointer{animatio
             </ul>
         </div>
         <section class="release-notice" aria-label="本次更新公告">
-            <div><strong>本次更新</strong><small>v13.5.34</small></div>
-            <p>和弦音程与智能把位 · 调音最近弦提示与炫光指针 · 跨窗联动</p>
-            <details><summary>展开全部更新 · 13.5.14 至 13.5.34</summary><div class="release-list">
-                <section><h3>本轮新增 · 13.5.34</h3><ul>
+            <div><strong>本次更新</strong><small>v13.5.35</small></div>
+            <p>和弦图高把位排布与深色指针调优 · 跨窗回执对齐与斜杠回退</p>
+            <details><summary>展开全部更新 · 13.5.14 至 13.5.35</summary><div class="release-list">
+                <section><h3>本轮新增 · 13.5.35</h3><ul>
+                    <li>加宽和弦图左侧留白，5fr–15fr 把位标注与 6 弦根音外圈彻底分离不重叠。</li>
+                    <li>统一夜间主题选择器与 88 键音高指针浅/深色炫光晕染，邻近弦号更清晰。</li>
+                    <li>SYNC_CHORD_ACK 回执补齐 matchedFret、mappedType、totalVoicings 与调弦名称字段，斜杠和弦在受限调弦下自动回退低音。</li>
+                    <li>特殊调弦搜索内删除自定义预设接入统一确认弹窗，同步刷新全局选择器状态。</li>
+                </ul></section>
+                <section><h3>13.5.34</h3><ul>
                     <li>和弦图新增「音名／音程」切换开关，结合和弦性质区分 b3/#9、b5/#11、6/13/bb7，高亮根音点位。</li>
                     <li>每个和弦指型标注把位（开放把位／第 X 把位），支持按目标把位与目标 MIDI 音高智能排序，超 12 品自动回退低中把位。</li>
                     <li>调音器实时锁定最近琴弦，直观提示偏低需拧紧、偏高需拧松或已准（±5 音分绿色高亮）。</li>
@@ -2776,7 +2783,7 @@ html[data-motion=reduced] #page-tuner #tuner-range #tuner-range-pointer{animatio
             </div></details>
         </section>
         <div class="start-update-check" id="start-update-check" data-state="checking" aria-live="polite">
-            <div class="start-update-head"><i class="start-update-dot"></i><strong id="start-update-status">检查更新 · 自检中</strong><small id="start-update-version">v13.5.34</small></div>
+            <div class="start-update-head"><i class="start-update-dot"></i><strong id="start-update-status">检查更新 · 自检中</strong><small id="start-update-version">v13.5.35</small></div>
             <div class="start-update-progress" role="progressbar" aria-label="离线素材与版本检查进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12"><i id="start-update-progress"></i></div>
             <div class="start-update-detail" id="start-update-detail">正在核对离线素材与版本信息；可直接进入，不必等待。</div>
             <button class="start-update-action" id="start-update-action" onclick="PWAUpdate.apply()">更新本地素材</button>
@@ -3287,7 +3294,7 @@ html[data-motion=reduced] #page-tuner #tuner-range #tuner-range-pointer{animatio
                 <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>关于
             </div>
             <div class="setting-row">
-                <span class="setting-label">音乐工具箱 Ultra v13.5.34</span>
+                <span class="setting-label">音乐工具箱 Ultra v13.5.35</span>
                 <span class="setting-val" style="color:var(--text-sub)">BY 黄鸡</span>
             </div>
             <div class="setting-row"><span class="setting-label">内嵌采样许可</span><span class="setting-val" style="color:var(--text-sub);max-width:62%;text-align:right">FreePats · Sonic Pi · VCSL · Virtuosity Drums · C01 自然制音 · CC0 1.0</span></div>
@@ -22506,8 +22513,8 @@ window.MTU_ACCENT_INLINE_URLS={"accent_cc0_01":"data:audio/wav;base64,UklGRmhbAQ
 (() => {
 'use strict';
 
-const V13_VERSION='13.5.34';
-const PAGE_CACHE='music-toolbox-ultra-v13.5.34-20261208-1';
+const V13_VERSION='13.5.35';
+const PAGE_CACHE='music-toolbox-ultra-v13.5.35-20261211-1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
@@ -23317,7 +23324,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (() => {
 'use strict';
 
-const RELEASE_VERSION='13.5.34';
+const RELEASE_VERSION='13.5.35';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const pageIsActive=name=>document.getElementById(`page-${name}`)?.classList.contains('active');
@@ -23975,7 +23982,7 @@ App.init=async function(){
 (() => {
 'use strict';
 
-const RELEASE_VERSION='13.5.34';
+const RELEASE_VERSION='13.5.35';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const meterQuarterBeatsLocal=meter=>{const [numerator='4',denominator='4']=String(meter||'4/4').split('/');return Math.max(.25,(Number(numerator)||4)*4/(Number(denominator)||4));};
@@ -24399,7 +24406,7 @@ window.MTU_RELEASE_VERSION=RELEASE_VERSION;
 (() => {
 'use strict';
 
-const FINAL_BUILD='2026.12.08.1';
+const FINAL_BUILD='2026.12.11.1';
 const finalClamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
 const finalEscape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const finalIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
@@ -25698,7 +25705,7 @@ CirclePage.queueHarmony=function(cadence){
   if(go)App.goPage=function(name,...args){const result=go(name,...args);if(name==='metro')queueMicrotask(()=>Metro.mountVisualMetronome?.());return result;};
 })();
 
-/* 13.5.34：和弦音程/根音高亮、把位标注与智能匹配、调音器最近弦提示、指针炫光置顶、自定义调弦预设分组、iframe 跨窗联动 */
+/* 13.5.35：和弦音程/根音高亮、把位标注与智能匹配、调音器最近弦提示、指针炫光置顶、自定义调弦预设分组、iframe 跨窗联动 */
 (() => {
   'use strict';
   const esc34 = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -25887,30 +25894,31 @@ CirclePage.queueHarmony=function(cadence){
       const startFret = !held.length ? 1 : (hasOpen && rawMax <= 4 && !(this.capoMode === 'full' && this.capoFret > 0) ? 1 : rawMin);
       const showFretNum = startFret > 1;
       const numFrets = Math.max(5, held.length ? (rawMax - startFret + 1) : 5);
-      const w = 144, h = 184, margin = 26;
-      const stringSpacing = numStrings > 1 ? (w - margin * 2) / (numStrings - 1) : 0;
-      const fretSpacing = (h - margin * 2 - 16) / numFrets;
+      const w = 160, h = 184, marginX = 34, marginY = 26;
+      const stringSpacing = numStrings > 1 ? (w - marginX * 2) / (numStrings - 1) : 0;
+      const fretSpacing = (h - marginY * 2 - 16) / numFrets;
       const dotR = Math.min(8.3, Math.max(5.8, stringSpacing * 0.45));
       const dotText = pc => mode === 'interval' ? this.intervalLabel(pc, rootPc, this.type) : this.noteLabel(pc, rootPc, this.type);
       const fontSizeFor = txt => txt.length >= 3 ? Math.min(6.1, dotR * 0.74) : txt.length === 2 ? Math.min(7.1, dotR * 0.87) : Math.min(8.2, dotR * 1.0);
 
-      let html = `<svg class="chord-voicing-svg" data-label-mode="${mode}" viewBox="0 0 ${w} ${h}" style="max-width:168px">`;
+      let html = `<svg class="chord-voicing-svg" data-label-mode="${mode}" viewBox="0 0 ${w} ${h}" style="max-width:184px">`;
       if (showFretNum) {
-        html += `<text x="${margin - 7}" y="${(margin + fretSpacing * 0.68).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--text-sub)" font-weight="700">${startFret}fr</text>`;
+        const fretLabelX = Math.max(19, marginX - dotR - 5.2);
+        html += `<text class="chord-fret-label" x="${fretLabelX.toFixed(1)}" y="${(marginY + fretSpacing * 0.5 + 3.2).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--text-sub)" font-weight="700">${startFret}fr</text>`;
       }
       for (let i = 0; i <= numFrets; i++) {
-        const y = margin + i * fretSpacing;
-        html += `<line x1="${margin}" y1="${y.toFixed(1)}" x2="${w - margin}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="${i === 0 && !showFretNum ? 3 : 1}"/>`;
+        const y = marginY + i * fretSpacing;
+        html += `<line x1="${marginX}" y1="${y.toFixed(1)}" x2="${w - marginX}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="${i === 0 && !showFretNum ? 3 : 1}"/>`;
       }
       for (let i = 0; i < numStrings; i++) {
-        const x = margin + i * stringSpacing;
-        html += `<line x1="${x.toFixed(1)}" y1="${margin}" x2="${x.toFixed(1)}" y2="${(margin + numFrets * fretSpacing).toFixed(1)}" stroke="var(--text-sub)" stroke-width="1"/>`;
+        const x = marginX + i * stringSpacing;
+        html += `<line x1="${x.toFixed(1)}" y1="${marginY}" x2="${x.toFixed(1)}" y2="${(marginY + numFrets * fretSpacing).toFixed(1)}" stroke="var(--text-sub)" stroke-width="1"/>`;
       }
       for (let i = 0; i < numStrings; i++) {
-        const x = margin + i * stringSpacing;
+        const x = marginX + i * stringSpacing;
         const f = frets[i];
         if (f === -1) {
-          html += `<text x="${x.toFixed(1)}" y="${margin - 6}" text-anchor="middle" font-size="11.5" fill="var(--text-sub)" font-weight="700">×</text>`;
+          html += `<text x="${x.toFixed(1)}" y="${marginY - 6}" text-anchor="middle" font-size="11.5" fill="var(--text-sub)" font-weight="700">×</text>`;
           continue;
         }
         const effMidi = this.effectiveMidi(openMidis[i], f, i);
@@ -25921,17 +25929,17 @@ CirclePage.queueHarmony=function(cadence){
           const cfg = this.capoMode === 'spider' ? this.spider[i] : null;
           const tag = cfg?.mode === 'harmonic' ? `H${cfg.fret}` : cfg?.mode === 'press' ? `S${cfg.fret}` : (this.capoMode === 'full' && this.capoFret ? `C${this.capoFret}` : '');
           if (isRoot) {
-            html += `<circle class="chord-open chord-open-root" data-root="true" cx="${x.toFixed(1)}" cy="${margin - 10}" r="5.6" fill="var(--chord-root-soft, rgba(255,159,10,.2))" stroke="var(--chord-root, var(--orange))" stroke-width="2.1"/>`;
+            html += `<circle class="chord-open chord-open-root" data-root="true" cx="${x.toFixed(1)}" cy="${marginY - 10}" r="5.6" fill="var(--chord-root-soft, rgba(255,159,10,.2))" stroke="var(--chord-root, var(--orange))" stroke-width="2.1"/>`;
           } else {
-            html += `<circle class="chord-open" cx="${x.toFixed(1)}" cy="${margin - 10}" r="5" fill="none" stroke="var(--text)" stroke-width="1.5"/>`;
+            html += `<circle class="chord-open" cx="${x.toFixed(1)}" cy="${marginY - 10}" r="5" fill="none" stroke="var(--text)" stroke-width="1.5"/>`;
           }
           if (tag) {
-            html += `<text x="${x.toFixed(1)}" y="${margin - 7.8}" text-anchor="middle" font-size="5.3" fill="${isRoot ? 'var(--chord-root, var(--orange))' : 'var(--prim)'}" font-weight="800">${esc34(tag)}</text>`;
+            html += `<text x="${x.toFixed(1)}" y="${marginY - 7.8}" text-anchor="middle" font-size="5.3" fill="${isRoot ? 'var(--chord-root, var(--orange))' : 'var(--prim)'}" font-weight="800">${esc34(tag)}</text>`;
           }
         } else {
           const fretIdx = f - startFret + 1;
           if (fretIdx >= 1 && fretIdx <= numFrets) {
-            const y = margin + (fretIdx - 0.5) * fretSpacing;
+            const y = marginY + (fretIdx - 0.5) * fretSpacing;
             const fs = fontSizeFor(txt);
             if (isRoot) {
               html += `<circle class="chord-root-ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(dotR + 2.1).toFixed(1)}" fill="none" stroke="var(--chord-root, var(--orange))" stroke-width="1.2" opacity="0.65"/>`;
@@ -25944,7 +25952,7 @@ CirclePage.queueHarmony=function(cadence){
         }
       }
       for (let i = 0; i < numStrings; i++) {
-        const x = margin + i * stringSpacing;
+        const x = marginX + i * stringSpacing;
         const f = frets[i];
         if (f >= 0) {
           const effMidi = this.effectiveMidi(openMidis[i], f, i);
@@ -26515,15 +26523,26 @@ CirclePage.queueHarmony=function(cadence){
       this.buildTypeRow();
       this.buildBassOptions();
       this.generate(target);
+      if ((!this.voicings || !this.voicings.length) && this.bassMode !== 'auto') {
+        this.bassMode = 'auto';
+        this.buildBassOptions();
+        this.generate(target);
+      }
       const cur = this.voicings[this.voicingIdx] || null;
+      const resolvedTuningName = this.customTuning ? (this.customTuningName || '自定义调弦') : (this.tuningName || 'Standard');
+      const matchedFret = cur ? (Number.isFinite(cur.baseFret) ? cur.baseFret : (cur.position ? cur.position.fret : 0)) : null;
       return {
         ok: true,
         chord: payload.chord,
+        mappedType: parsed.type,
         parsed,
-        tuningName: this.customTuning ? (this.customTuningName || '自定义调弦') : this.tuningName,
-        tuning: [...this.getTuningNotes()],
+        tuning: resolvedTuningName,
+        tuningName: resolvedTuningName,
+        tuningNotes: [...this.getTuningNotes()],
         voicingIndex: this.voicingIdx,
+        totalVoicings: this.voicings.length,
         voicingCount: this.voicings.length,
+        matchedFret,
         frets: cur ? [...cur.frets] : null,
         position: cur ? cur.positionLabel : null,
         fallbackFromHigh: Boolean(this.matchFallback),
@@ -27129,6 +27148,7 @@ CirclePage.queueHarmony=function(cadence){
         if (this.editingId === id) this.pendingName = updated.name;
         refreshAllTuningUIs();
         if (document.getElementById('release-custom-tuning-modal')) this.open(this.target || target, this.count);
+        if (document.getElementById('special-tuning-modal')) SpecialTuningSearch?.render?.(document.getElementById('special-tuning-query')?.value || '');
         App.save?.();
         close();
         toast(`已重命名为：${updated.name}`);
@@ -27159,6 +27179,7 @@ CirclePage.queueHarmony=function(cadence){
         if (this.editingId === id) { this.editingId = null; this.pendingName = ''; this.pendingNotes = null; }
         refreshAllTuningUIs();
         if (document.getElementById('release-custom-tuning-modal')) this.open(this.target || target, this.count);
+        if (document.getElementById('special-tuning-modal')) SpecialTuningSearch?.render?.(document.getElementById('special-tuning-query')?.value || '');
         App.save?.();
         close();
         toast(`已删除：${item.name}`);
@@ -27189,6 +27210,9 @@ CirclePage.queueHarmony=function(cadence){
         return origSpecialApply34(id);
       };
     }
+    SpecialTuningSearch.deleteCustom = function (id) {
+      CustomTuningEditor.confirmDelete(id, 'tuner');
+    };
 
     const origTunerBar34 = Tuner.updateTuningBar.bind(Tuner);
     Tuner.updateTuningBar = function () {

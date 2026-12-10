@@ -900,10 +900,16 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             </ul>
         </div>
         <section class="release-notice" aria-label="本次更新公告">
-            <div><strong>本次更新</strong><small>v13.5.34</small></div>
-            <p>和弦音程与智能把位 · 调音最近弦提示与炫光指针 · 跨窗联动</p>
-            <details><summary>展开全部更新 · 13.5.14 至 13.5.34</summary><div class="release-list">
-                <section><h3>本轮新增 · 13.5.34</h3><ul>
+            <div><strong>本次更新</strong><small>v13.5.35</small></div>
+            <p>和弦图高把位排布与深色指针调优 · 跨窗回执对齐与斜杠回退</p>
+            <details><summary>展开全部更新 · 13.5.14 至 13.5.35</summary><div class="release-list">
+                <section><h3>本轮新增 · 13.5.35</h3><ul>
+                    <li>加宽和弦图左侧留白，5fr–15fr 把位标注与 6 弦根音外圈彻底分离不重叠。</li>
+                    <li>统一夜间主题选择器与 88 键音高指针浅/深色炫光晕染，邻近弦号更清晰。</li>
+                    <li>SYNC_CHORD_ACK 回执补齐 matchedFret、mappedType、totalVoicings 与调弦名称字段，斜杠和弦在受限调弦下自动回退低音。</li>
+                    <li>特殊调弦搜索内删除自定义预设接入统一确认弹窗，同步刷新全局选择器状态。</li>
+                </ul></section>
+                <section><h3>13.5.34</h3><ul>
                     <li>和弦图新增「音名／音程」切换开关，结合和弦性质区分 b3/#9、b5/#11、6/13/bb7，高亮根音点位。</li>
                     <li>每个和弦指型标注把位（开放把位／第 X 把位），支持按目标把位与目标 MIDI 音高智能排序，超 12 品自动回退低中把位。</li>
                     <li>调音器实时锁定最近琴弦，直观提示偏低需拧紧、偏高需拧松或已准（±5 音分绿色高亮）。</li>
@@ -1014,7 +1020,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             </div></details>
         </section>
         <div class="start-update-check" id="start-update-check" data-state="checking" aria-live="polite">
-            <div class="start-update-head"><i class="start-update-dot"></i><strong id="start-update-status">检查更新 · 自检中</strong><small id="start-update-version">v13.5.34</small></div>
+            <div class="start-update-head"><i class="start-update-dot"></i><strong id="start-update-status">检查更新 · 自检中</strong><small id="start-update-version">v13.5.35</small></div>
             <div class="start-update-progress" role="progressbar" aria-label="离线素材与版本检查进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12"><i id="start-update-progress"></i></div>
             <div class="start-update-detail" id="start-update-detail">正在核对离线素材与版本信息；可直接进入，不必等待。</div>
             <button class="start-update-action" id="start-update-action" onclick="PWAUpdate.apply()">更新本地素材</button>
@@ -1525,7 +1531,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
                 <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>关于
             </div>
             <div class="setting-row">
-                <span class="setting-label">音乐工具箱 Ultra v13.5.34</span>
+                <span class="setting-label">音乐工具箱 Ultra v13.5.35</span>
                 <span class="setting-val" style="color:var(--text-sub)">BY 黄鸡</span>
             </div>
             <div class="setting-row"><span class="setting-label">内嵌采样许可</span><span class="setting-val" style="color:var(--text-sub);max-width:62%;text-align:right">FreePats · Sonic Pi · VCSL · Virtuosity Drums · C01 自然制音 · CC0 1.0</span></div>

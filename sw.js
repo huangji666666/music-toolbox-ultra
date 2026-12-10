@@ -1,4 +1,4 @@
-const CACHE_NAME='music-toolbox-ultra-v13.5.34-20261208-1';
+const CACHE_NAME='music-toolbox-ultra-v13.5.35-20261211-1';
 const SCOPE_TAG='::'+encodeURIComponent(new URL(self.registration.scope).pathname);
 const ACTIVE_CACHE=CACHE_NAME+SCOPE_TAG;
 const STAGING_CACHE=`${ACTIVE_CACHE}-staging`;

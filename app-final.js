@@ -3,8 +3,8 @@
 (() => {
 'use strict';
 
-const V13_VERSION='13.5.34';
-const PAGE_CACHE='music-toolbox-ultra-v13.5.34-20261208-1';
+const V13_VERSION='13.5.35';
+const PAGE_CACHE='music-toolbox-ultra-v13.5.35-20261211-1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
@@ -814,7 +814,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (() => {
 'use strict';
 
-const RELEASE_VERSION='13.5.34';
+const RELEASE_VERSION='13.5.35';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const pageIsActive=name=>document.getElementById(`page-${name}`)?.classList.contains('active');
@@ -1472,7 +1472,7 @@ App.init=async function(){
 (() => {
 'use strict';
 
-const RELEASE_VERSION='13.5.34';
+const RELEASE_VERSION='13.5.35';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const meterQuarterBeatsLocal=meter=>{const [numerator='4',denominator='4']=String(meter||'4/4').split('/');return Math.max(.25,(Number(numerator)||4)*4/(Number(denominator)||4));};
@@ -1896,7 +1896,7 @@ window.MTU_RELEASE_VERSION=RELEASE_VERSION;
 (() => {
 'use strict';
 
-const FINAL_BUILD='2026.12.08.1';
+const FINAL_BUILD='2026.12.11.1';
 const finalClamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
 const finalEscape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const finalIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
@@ -3195,7 +3195,7 @@ CirclePage.queueHarmony=function(cadence){
   if(go)App.goPage=function(name,...args){const result=go(name,...args);if(name==='metro')queueMicrotask(()=>Metro.mountVisualMetronome?.());return result;};
 })();
 
-/* 13.5.34：和弦音程/根音高亮、把位标注与智能匹配、调音器最近弦提示、指针炫光置顶、自定义调弦预设分组、iframe 跨窗联动 */
+/* 13.5.35：和弦音程/根音高亮、把位标注与智能匹配、调音器最近弦提示、指针炫光置顶、自定义调弦预设分组、iframe 跨窗联动 */
 (() => {
   'use strict';
   const esc34 = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -3384,30 +3384,31 @@ CirclePage.queueHarmony=function(cadence){
       const startFret = !held.length ? 1 : (hasOpen && rawMax <= 4 && !(this.capoMode === 'full' && this.capoFret > 0) ? 1 : rawMin);
       const showFretNum = startFret > 1;
       const numFrets = Math.max(5, held.length ? (rawMax - startFret + 1) : 5);
-      const w = 144, h = 184, margin = 26;
-      const stringSpacing = numStrings > 1 ? (w - margin * 2) / (numStrings - 1) : 0;
-      const fretSpacing = (h - margin * 2 - 16) / numFrets;
+      const w = 160, h = 184, marginX = 34, marginY = 26;
+      const stringSpacing = numStrings > 1 ? (w - marginX * 2) / (numStrings - 1) : 0;
+      const fretSpacing = (h - marginY * 2 - 16) / numFrets;
       const dotR = Math.min(8.3, Math.max(5.8, stringSpacing * 0.45));
       const dotText = pc => mode === 'interval' ? this.intervalLabel(pc, rootPc, this.type) : this.noteLabel(pc, rootPc, this.type);
       const fontSizeFor = txt => txt.length >= 3 ? Math.min(6.1, dotR * 0.74) : txt.length === 2 ? Math.min(7.1, dotR * 0.87) : Math.min(8.2, dotR * 1.0);
 
-      let html = `<svg class="chord-voicing-svg" data-label-mode="${mode}" viewBox="0 0 ${w} ${h}" style="max-width:168px">`;
+      let html = `<svg class="chord-voicing-svg" data-label-mode="${mode}" viewBox="0 0 ${w} ${h}" style="max-width:184px">`;
       if (showFretNum) {
-        html += `<text x="${margin - 7}" y="${(margin + fretSpacing * 0.68).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--text-sub)" font-weight="700">${startFret}fr</text>`;
+        const fretLabelX = Math.max(19, marginX - dotR - 5.2);
+        html += `<text class="chord-fret-label" x="${fretLabelX.toFixed(1)}" y="${(marginY + fretSpacing * 0.5 + 3.2).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--text-sub)" font-weight="700">${startFret}fr</text>`;
       }
       for (let i = 0; i <= numFrets; i++) {
-        const y = margin + i * fretSpacing;
-        html += `<line x1="${margin}" y1="${y.toFixed(1)}" x2="${w - margin}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="${i === 0 && !showFretNum ? 3 : 1}"/>`;
+        const y = marginY + i * fretSpacing;
+        html += `<line x1="${marginX}" y1="${y.toFixed(1)}" x2="${w - marginX}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="${i === 0 && !showFretNum ? 3 : 1}"/>`;
       }
       for (let i = 0; i < numStrings; i++) {
-        const x = margin + i * stringSpacing;
-        html += `<line x1="${x.toFixed(1)}" y1="${margin}" x2="${x.toFixed(1)}" y2="${(margin + numFrets * fretSpacing).toFixed(1)}" stroke="var(--text-sub)" stroke-width="1"/>`;
+        const x = marginX + i * stringSpacing;
+        html += `<line x1="${x.toFixed(1)}" y1="${marginY}" x2="${x.toFixed(1)}" y2="${(marginY + numFrets * fretSpacing).toFixed(1)}" stroke="var(--text-sub)" stroke-width="1"/>`;
       }
       for (let i = 0; i < numStrings; i++) {
-        const x = margin + i * stringSpacing;
+        const x = marginX + i * stringSpacing;
         const f = frets[i];
         if (f === -1) {
-          html += `<text x="${x.toFixed(1)}" y="${margin - 6}" text-anchor="middle" font-size="11.5" fill="var(--text-sub)" font-weight="700">×</text>`;
+          html += `<text x="${x.toFixed(1)}" y="${marginY - 6}" text-anchor="middle" font-size="11.5" fill="var(--text-sub)" font-weight="700">×</text>`;
           continue;
         }
         const effMidi = this.effectiveMidi(openMidis[i], f, i);
@@ -3418,17 +3419,17 @@ CirclePage.queueHarmony=function(cadence){
           const cfg = this.capoMode === 'spider' ? this.spider[i] : null;
           const tag = cfg?.mode === 'harmonic' ? `H${cfg.fret}` : cfg?.mode === 'press' ? `S${cfg.fret}` : (this.capoMode === 'full' && this.capoFret ? `C${this.capoFret}` : '');
           if (isRoot) {
-            html += `<circle class="chord-open chord-open-root" data-root="true" cx="${x.toFixed(1)}" cy="${margin - 10}" r="5.6" fill="var(--chord-root-soft, rgba(255,159,10,.2))" stroke="var(--chord-root, var(--orange))" stroke-width="2.1"/>`;
+            html += `<circle class="chord-open chord-open-root" data-root="true" cx="${x.toFixed(1)}" cy="${marginY - 10}" r="5.6" fill="var(--chord-root-soft, rgba(255,159,10,.2))" stroke="var(--chord-root, var(--orange))" stroke-width="2.1"/>`;
           } else {
-            html += `<circle class="chord-open" cx="${x.toFixed(1)}" cy="${margin - 10}" r="5" fill="none" stroke="var(--text)" stroke-width="1.5"/>`;
+            html += `<circle class="chord-open" cx="${x.toFixed(1)}" cy="${marginY - 10}" r="5" fill="none" stroke="var(--text)" stroke-width="1.5"/>`;
           }
           if (tag) {
-            html += `<text x="${x.toFixed(1)}" y="${margin - 7.8}" text-anchor="middle" font-size="5.3" fill="${isRoot ? 'var(--chord-root, var(--orange))' : 'var(--prim)'}" font-weight="800">${esc34(tag)}</text>`;
+            html += `<text x="${x.toFixed(1)}" y="${marginY - 7.8}" text-anchor="middle" font-size="5.3" fill="${isRoot ? 'var(--chord-root, var(--orange))' : 'var(--prim)'}" font-weight="800">${esc34(tag)}</text>`;
           }
         } else {
           const fretIdx = f - startFret + 1;
           if (fretIdx >= 1 && fretIdx <= numFrets) {
-            const y = margin + (fretIdx - 0.5) * fretSpacing;
+            const y = marginY + (fretIdx - 0.5) * fretSpacing;
             const fs = fontSizeFor(txt);
             if (isRoot) {
               html += `<circle class="chord-root-ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(dotR + 2.1).toFixed(1)}" fill="none" stroke="var(--chord-root, var(--orange))" stroke-width="1.2" opacity="0.65"/>`;
@@ -3441,7 +3442,7 @@ CirclePage.queueHarmony=function(cadence){
         }
       }
       for (let i = 0; i < numStrings; i++) {
-        const x = margin + i * stringSpacing;
+        const x = marginX + i * stringSpacing;
         const f = frets[i];
         if (f >= 0) {
           const effMidi = this.effectiveMidi(openMidis[i], f, i);
@@ -4012,15 +4013,26 @@ CirclePage.queueHarmony=function(cadence){
       this.buildTypeRow();
       this.buildBassOptions();
       this.generate(target);
+      if ((!this.voicings || !this.voicings.length) && this.bassMode !== 'auto') {
+        this.bassMode = 'auto';
+        this.buildBassOptions();
+        this.generate(target);
+      }
       const cur = this.voicings[this.voicingIdx] || null;
+      const resolvedTuningName = this.customTuning ? (this.customTuningName || '自定义调弦') : (this.tuningName || 'Standard');
+      const matchedFret = cur ? (Number.isFinite(cur.baseFret) ? cur.baseFret : (cur.position ? cur.position.fret : 0)) : null;
       return {
         ok: true,
         chord: payload.chord,
+        mappedType: parsed.type,
         parsed,
-        tuningName: this.customTuning ? (this.customTuningName || '自定义调弦') : this.tuningName,
-        tuning: [...this.getTuningNotes()],
+        tuning: resolvedTuningName,
+        tuningName: resolvedTuningName,
+        tuningNotes: [...this.getTuningNotes()],
         voicingIndex: this.voicingIdx,
+        totalVoicings: this.voicings.length,
         voicingCount: this.voicings.length,
+        matchedFret,
         frets: cur ? [...cur.frets] : null,
         position: cur ? cur.positionLabel : null,
         fallbackFromHigh: Boolean(this.matchFallback),
@@ -4626,6 +4638,7 @@ CirclePage.queueHarmony=function(cadence){
         if (this.editingId === id) this.pendingName = updated.name;
         refreshAllTuningUIs();
         if (document.getElementById('release-custom-tuning-modal')) this.open(this.target || target, this.count);
+        if (document.getElementById('special-tuning-modal')) SpecialTuningSearch?.render?.(document.getElementById('special-tuning-query')?.value || '');
         App.save?.();
         close();
         toast(`已重命名为：${updated.name}`);
@@ -4656,6 +4669,7 @@ CirclePage.queueHarmony=function(cadence){
         if (this.editingId === id) { this.editingId = null; this.pendingName = ''; this.pendingNotes = null; }
         refreshAllTuningUIs();
         if (document.getElementById('release-custom-tuning-modal')) this.open(this.target || target, this.count);
+        if (document.getElementById('special-tuning-modal')) SpecialTuningSearch?.render?.(document.getElementById('special-tuning-query')?.value || '');
         App.save?.();
         close();
         toast(`已删除：${item.name}`);
@@ -4686,6 +4700,9 @@ CirclePage.queueHarmony=function(cadence){
         return origSpecialApply34(id);
       };
     }
+    SpecialTuningSearch.deleteCustom = function (id) {
+      CustomTuningEditor.confirmDelete(id, 'tuner');
+    };
 
     const origTunerBar34 = Tuner.updateTuningBar.bind(Tuner);
     Tuner.updateTuningBar = function () {

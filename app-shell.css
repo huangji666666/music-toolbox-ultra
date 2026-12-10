@@ -484,9 +484,9 @@ body #music-tip-stream .music-tip-danmaku{animation-name:mtu-stage-drift!importa
 body #music-tip-stream .context-flight{pointer-events:none!important;max-width:min(220px,59vw)!important;height:auto;white-space:normal!important;font-size:12px;line-height:1.4;text-align:left}html[data-motion=reduced] body #music-tip-stream .context-flight{animation:none!important;opacity:.9}@media(prefers-reduced-motion:reduce){body #music-tip-stream .context-flight{animation:none!important;opacity:.9}}
 #page-instrument .game-picks[hidden],#page-instrument .board-feedback[hidden]{display:none!important}#page-instrument[data-tab=game] .instrument-toolbar{display:flex;align-items:center;gap:6px;overflow:visible!important;flex-wrap:nowrap}#page-instrument .instrument-toolbar .game-picks{display:flex;align-items:center;gap:6px;min-width:0}#page-instrument .game-picks select,.game-options summary,.game-options button,.board-feedback button{min-height:44px;padding:4px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surf);color:var(--text);font:inherit;font-size:13px}.game-options{position:relative}.game-options summary{display:grid;place-items:center;cursor:pointer}.game-options>div{position:absolute;right:0;top:100%;min-width:142px;z-index:12;display:grid;gap:4px;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--surf);box-shadow:0 4px 16px #14213622}.board-feedback{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:44px;font-size:13px}.board-feedback button{margin-left:auto;white-space:nowrap}.piano-key.game-anchor{box-shadow:inset 0 -9px var(--orange,#de871e)!important}#page-instrument[data-tab=game] #fret-game .game-question{min-height:32px}#page-instrument[data-tab=game] #fret-game small{font-size:11px}
 
-/* 13.5.34：和弦音名/音程切换、把位徽章、调音器智能提示、指针炫光置顶、自定义调弦预设分组 */
+/* 13.5.35：和弦音名/音程切换、把位徽章、调音器智能提示、指针炫光置顶、自定义调弦预设分组 */
 :root{--chord-root:#d46300;--chord-root-soft:rgba(212,99,0,.16)}
-[data-theme="dark"]{--chord-root:#ff9f0a;--chord-root-soft:rgba(255,159,10,.22)}
+body[data-theme="dark"]{--chord-root:#ff9f0a;--chord-root-soft:rgba(255,159,10,.22)}
 .chord-stage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:2px 0 4px;padding:0 2px;box-sizing:border-box;flex:0 0 auto}
 .chord-title-wrap{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 auto;flex-wrap:wrap}
 .chord-stage-head .chord-info-bar{width:auto!important;flex:0 1 auto!important;margin:0!important;padding:0!important;text-align:left!important;min-height:0!important;line-height:1.15;white-space:nowrap}
@@ -506,22 +506,22 @@ body #music-tip-stream .context-flight{pointer-events:none!important;max-width:m
 #page-tuner .tuner-smart-hint .tsh-lead{color:var(--text);font-weight:750}
 #page-tuner .tuner-smart-hint[data-tune-state="idle"] .tsh-lead{color:var(--text-sub);font-weight:600}
 #page-tuner .tuner-smart-hint[data-tune-state="in-tune"]{border-color:color-mix(in srgb,var(--green) 58%,transparent);background:color-mix(in srgb,var(--green) 14%,var(--surf));color:#12803a}
-[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="in-tune"]{color:var(--green)}
+body[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="in-tune"]{color:var(--green)}
 #page-tuner .tuner-smart-hint[data-tune-state="in-tune"] .tsh-state{font-weight:800}
 #page-tuner .tuner-smart-hint[data-tune-state="flat"]{border-color:color-mix(in srgb,var(--orange) 52%,transparent);background:color-mix(in srgb,var(--orange) 13%,var(--surf));color:#b45309}
-[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="flat"]{color:#ffb340}
+body[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="flat"]{color:#ffb340}
 #page-tuner .tuner-smart-hint[data-tune-state="sharp"]{border-color:color-mix(in srgb,var(--red) 48%,transparent);background:color-mix(in srgb,var(--red) 12%,var(--surf));color:#c81e2c}
-[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="sharp"]{color:#ff6961}
+body[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="sharp"]{color:#ff6961}
 #tuner-range-reading{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 4px;padding:3px 8px;border-radius:8px;font-size:11px;line-height:1.35;font-weight:650;text-align:center;color:var(--text-sub);transition:background .16s ease,color .16s ease}
 #tuner-range-reading .tr-lead{color:var(--text);font-weight:700}
 #tuner-range-reading[data-tune-state="idle"] .tr-lead{color:var(--text-sub);font-weight:500}
 #tuner-range-reading[data-tune-state="in-tune"]{background:color-mix(in srgb,var(--green) 14%,transparent);color:#12803a}
-[data-theme="dark"] #tuner-range-reading[data-tune-state="in-tune"]{color:var(--green)}
+body[data-theme="dark"] #tuner-range-reading[data-tune-state="in-tune"]{color:var(--green)}
 #tuner-range-reading[data-tune-state="in-tune"] .tr-state{font-weight:800}
 #tuner-range-reading[data-tune-state="flat"]{background:color-mix(in srgb,var(--orange) 12%,transparent);color:#b45309}
-[data-theme="dark"] #tuner-range-reading[data-tune-state="flat"]{color:#ffb340}
+body[data-theme="dark"] #tuner-range-reading[data-tune-state="flat"]{color:#ffb340}
 #tuner-range-reading[data-tune-state="sharp"]{background:color-mix(in srgb,var(--red) 11%,transparent);color:#c81e2c}
-[data-theme="dark"] #tuner-range-reading[data-tune-state="sharp"]{color:#ff6961}
+body[data-theme="dark"] #tuner-range-reading[data-tune-state="sharp"]{color:#ff6961}
 
 /* 钢琴键音高指针图层置顶 + 镂空炫光不遮挡下方弦号 */
 #page-tuner #tuner-range .tuner-range-track{overflow:visible}
@@ -549,7 +549,7 @@ body #music-tip-stream .context-flight{pointer-events:none!important;max-width:m
   overflow:visible;
   animation:mtu-ptr-breathe 1.6s ease-in-out infinite;
 }
-[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer{
+body[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer{
   --ptr-core:#ffb300;
   --ptr-rim:rgba(255,248,220,.78);
   --ptr-glow:rgba(255,159,10,.95);
@@ -560,7 +560,7 @@ body #music-tip-stream .context-flight{pointer-events:none!important;max-width:m
   --ptr-glow:rgba(22,163,74,.86);
   --ptr-flare:rgba(74,222,128,.5);
 }
-[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer[data-tune-state="in-tune"]{
+body[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer[data-tune-state="in-tune"]{
   --ptr-core:#32d74b;
   --ptr-glow:rgba(50,215,75,.98);
   --ptr-flare:rgba(134,239,172,.58);
@@ -570,7 +570,7 @@ body #music-tip-stream .context-flight{pointer-events:none!important;max-width:m
   --ptr-glow:rgba(225,29,72,.84);
   --ptr-flare:rgba(251,113,133,.46);
 }
-[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer[data-tune-state="sharp"]{
+body[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer[data-tune-state="sharp"]{
   --ptr-core:#ff5e57;
   --ptr-glow:rgba(255,69,58,.96);
   --ptr-flare:rgba(255,138,128,.52);
@@ -585,13 +585,14 @@ body #music-tip-stream .context-flight{pointer-events:none!important;max-width:m
 /* 镂空径向炫光光晕：中心完全透明，确保弦号 100% 锐利 */
 #page-tuner #tuner-range #tuner-range-pointer .ptr-flare{
   position:absolute;
-  inset:-12px;
+  inset:-10px;
   border-radius:50%;
-  background:radial-gradient(circle,transparent 0 40%,color-mix(in srgb,var(--ptr-core) 46%,transparent) 52%,var(--ptr-flare) 66%,transparent 100%);
+  background:radial-gradient(circle,transparent 0 44%,color-mix(in srgb,var(--ptr-core) 30%,transparent) 55%,color-mix(in srgb,var(--ptr-flare) 62%,transparent) 70%,transparent 100%);
   mix-blend-mode:normal;
 }
-[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer .ptr-flare{
-  background:radial-gradient(circle,transparent 0 38%,color-mix(in srgb,var(--ptr-core) 64%,transparent) 50%,var(--ptr-flare) 68%,transparent 100%);
+body[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer .ptr-flare{
+  inset:-12px;
+  background:radial-gradient(circle,transparent 0 42%,color-mix(in srgb,var(--ptr-core) 58%,transparent) 53%,var(--ptr-flare) 70%,transparent 100%);
   mix-blend-mode:screen;
 }
 /* 上下锐利高亮光针（不穿过圆环内部数字区） */
