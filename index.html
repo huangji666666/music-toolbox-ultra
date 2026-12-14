@@ -98,7 +98,6 @@ main{flex:1;position:relative;width:100%;overflow:hidden;display:flex;justify-co
 .main-note{font-size:clamp(48px,14vw,86px);font-weight:800;line-height:1;letter-spacing:-1px;transition:color .3s}
 .main-note.tuned{color:var(--prim);text-shadow:0 0 25px var(--prim)}
 .sub-info{color:var(--text-sub);font-size:clamp(13px,3.5vw,18px);margin-top:4px;font-weight:500;font-family:monospace}
-.warning-mask{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:50%;background:rgba(255,59,48,.15);border:4px solid #ff3b30;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:10;animation:flash .8s infinite;backdrop-filter:blur(5px)}
 @keyframes flash{0%,100%{opacity:1}50%{opacity:.5}}
 .a4-control{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surf);padding:6px 10px;border-radius:20px;border:1px solid var(--border);margin-bottom:8px;font-size:13px;color:var(--text-sub);width:min(240px,70vw)}
 .a4-wrapper{display:flex;align-items:center;justify-content:center;flex:1;gap:6px}
@@ -400,7 +399,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role="button"]:fo
 @media (orientation:landscape) and (max-height:600px){
     :root{--max-w:900px;--nav-h:48px;--page-pad:12px;--page-gap:4px}
     #page-tuner{display:none}.page.active{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(300px,1.2fr);grid-auto-rows:min-content;align-content:start}
-    #page-tuner.active{display:grid}.tuning-picker,.strings-rack{grid-column:2}.tuner-display{grid-column:1;grid-row:1/4}.a4-control{grid-column:1;grid-row:4}
+    #page-tuner.active{display:grid}.strings-rack{grid-column:2}.tuner-display{grid-column:1;grid-row:1/4}.a4-control{grid-column:1;grid-row:4}
     .cof-svg{max-width:min(230px,50vh);max-height:min(230px,50vh)}
 }
 
@@ -900,10 +899,34 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             </ul>
         </div>
         <section class="release-notice" aria-label="本次更新公告">
-            <div><strong>本次更新</strong><small>v13.5.35</small></div>
-            <p>和弦图高把位排布与深色指针调优 · 跨窗回执对齐与斜杠回退</p>
-            <details><summary>展开全部更新 · 13.5.14 至 13.5.35</summary><div class="release-list">
-                <section><h3>本轮新增 · 13.5.35</h3><ul>
+            <div><strong>本次更新</strong><small>v13.5.39</small></div>
+            <p>可视化节拍器焕新 · 鼓组起音对齐 · 高把位调音更稳</p>
+            <details><summary>展开全部更新 · 13.5.14 至 13.5.39</summary><div class="release-list">
+                <section><h3>本轮新增 · 13.5.39</h3><ul>
+                    <li>可视化节拍器强化落拍光效、强弱对比与回弹，二级菜单跟随全局主题和玻璃开关。</li>
+                    <li>对齐节拍器和节奏编排的采样起音，减少多轨同拍时的先后感。</li>
+                    <li>修复滑动变调夹后轻拨高音弦丢读数的问题。锁弦偏高时仍可看见表针。</li>
+                    <li>弦钮外框保持固定，内针指示拧紧或拧松的方向，调准后停止。</li>
+                    <li>白键流光覆盖整段键面，黑键流光独立显示。</li>
+                </ul></section>
+                <section><h3>13.5.38</h3><ul>
+                    <li>保留圆拱琴头，补齐弦轴连线，分行显示弦号和音名。锁弦时同步点亮弦钮与弦线。</li>
+                    <li>玻璃高光贴合按钮圆角，随五套主题和日夜模式切换。</li>
+                    <li>修正「更多练耳」高亮错位和小屏视唱谱面按钮被截断的问题。</li>
+                </ul></section>
+                <section><h3>13.5.37</h3><ul>
+                    <li>自动调音按当前音名判断音准，另列最近琴弦和音分差。</li>
+                    <li>九个页面、菜单与弹窗统一玻璃按钮，支持在外观与动效中关闭。</li>
+                </ul></section>
+                <section><h3>13.5.36</h3><ul>
+                    <li>改善低音、强泛音与噪声环境下的音高判断，换弦时同步更新指针和琴头。</li>
+                    <li>特殊调弦同步和弦查询、探索与变调夹，保留编排时的实际音高。</li>
+                    <li>修正和弦图的音程、把位、转位与窄屏布局。</li>
+                    <li>修正节拍器、鼓组编排、视唱和练耳中的节奏与播放问题。</li>
+                    <li>指板游戏跟随可见区域出题，钢琴认音答题后再显示音名。</li>
+                    <li>设置中新增可选液态玻璃与同屏折射对照。</li>
+                </ul></section>
+                <section><h3>13.5.35</h3><ul>
                     <li>加宽和弦图左侧留白，5fr–15fr 把位标注与 6 弦根音外圈彻底分离不重叠。</li>
                     <li>统一夜间主题选择器与 88 键音高指针浅/深色炫光晕染，邻近弦号更清晰。</li>
                     <li>SYNC_CHORD_ACK 回执补齐 matchedFret、mappedType、totalVoicings 与调弦名称字段，斜杠和弦在受限调弦下自动回退低音。</li>
@@ -1020,7 +1043,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             </div></details>
         </section>
         <div class="start-update-check" id="start-update-check" data-state="checking" aria-live="polite">
-            <div class="start-update-head"><i class="start-update-dot"></i><strong id="start-update-status">检查更新 · 自检中</strong><small id="start-update-version">v13.5.35</small></div>
+            <div class="start-update-head"><i class="start-update-dot"></i><strong id="start-update-status">检查更新 · 自检中</strong><small id="start-update-version">v13.5.39</small></div>
             <div class="start-update-progress" role="progressbar" aria-label="离线素材与版本检查进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12"><i id="start-update-progress"></i></div>
             <div class="start-update-detail" id="start-update-detail">正在核对离线素材与版本信息；可直接进入，不必等待。</div>
             <button class="start-update-action" id="start-update-action" onclick="PWAUpdate.apply()">更新本地素材</button>
@@ -1090,10 +1113,6 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
         <div class="tuner-workspace">
         <div class="tuner-display">
             <svg id="tuner-gauge-svg" class="tuner-svg" viewBox="0 0 260 260"></svg>
-            <div class="warning-mask" id="snap-warning">
-                <svg viewBox="0 0 24 24" style="width:36px;height:36px;fill:none;stroke:#ff3b30;stroke-width:2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                <div style="font-weight:800;font-size:14px;color:var(--red);margin-top:5px">明显高于锁定目标<br>请先核对琴弦与八度</div>
-            </div>
             <div class="note-center">
                 <div class="main-note" id="note-display">--</div>
                 <div class="sub-info" id="freq-display">— Hz</div>
@@ -1192,8 +1211,8 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
                 <button class="btn-ios" onclick="Practice.switchSound()" id="sound-btn">
                     <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="14" width="4" height="7" rx="1"/><rect x="10" y="10" width="4" height="11" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>钢琴
                 </button>
-                <button class="btn-ios btn-big-red active" onclick="Practice.toggleRec()" id="rec-btn">
-                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>录制中
+                <button class="btn-ios btn-big-red" onclick="Practice.toggleRec()" id="rec-btn">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>录制 · 5秒
                 </button>
             </div>
             <div class="p-row">
@@ -1228,7 +1247,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
         <div class="metro-hero"><div class="bpm-wrapper"><div class="bpm-ring"></div><div class="bpm-stepper"><button type="button" class="bpm-step" data-bpm-step="-1" onclick="Metro.adjustBpm(-1)" aria-label="BPM 减 1，长按连续减少">−</button><div><div class="bpm-val" id="bpm-val" aria-live="polite">120</div><div style="text-align:center;font-size:10px;color:var(--text-sub)">BPM</div></div><button type="button" class="bpm-step" data-bpm-step="1" onclick="Metro.adjustBpm(1)" aria-label="BPM 加 1，长按连续增加">＋</button></div><button type="button" class="metro-ramp-open" onclick="Metro.openRamp()">渐速训练</button></div><div><div id="visual-dots"></div><input type="range" min="30" max="300" value="120" id="bpm-slider" style="width:100%;margin:5px 0 10px;accent-color:var(--prim)" oninput="Metro.setBpm(this.value)"><div class="metro-actions"><button id="play-btn" onclick="Metro.toggle()" style="background:var(--prim);border:none;color:#fff;box-shadow:0 4px 15px rgba(10,132,255,.3);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:#fff;stroke:none"><polygon points="5,3 19,12 5,21"/></svg></button><button class="tap-btn" onclick="Metro.tap()">TAP</button></div></div></div>
         <div class="metro-control-grid">
             <label class="metro-field"><span>音色方案</span><select id="metro-kit-select" onchange="Metro.setKit(this.value)"></select></label>
-                        <label class="metro-field"><span>拍号 · 强弱</span><span class="metro-inline-selects"><select id="metro-ts-select" onchange="Metro.setTs(this.value)"><option value="2/2">2/2</option><option value="2/4">2/4</option><option value="3/4">3/4</option><option value="3/8">3/8</option><option value="4/4" selected>4/4</option><option value="5/4">5/4</option><option value="5/8">5/8</option><option value="6/8">6/8</option><option value="7/8">7/8</option><option value="8/8">8/8</option><option value="9/8">9/8</option><option value="10/8">10/8</option><option value="11/8">11/8</option><option value="12/8">12/8</option><option value="13/8">13/8</option></select><select id="metro-accent-mode" onchange="Metro.setAccentMode(this.value)"><option value="meter" selected>按拍号强弱</option><option value="flat">无强弱</option></select></span></label>
+                        <label class="metro-field"><span>拍号 · 强弱</span><span class="metro-inline-selects"><select id="metro-ts-select" onchange="Metro.setTs(this.value)"><option value="2/2">2/2</option><option value="2/4">2/4</option><option value="3/4">3/4</option><option value="3/8">3/8</option><option value="4/4" selected>4/4</option><option value="5/4">5/4</option><option value="5/8">5/8</option><option value="6/4">6/4</option><option value="7/4">7/4</option><option value="6/8">6/8</option><option value="7/8">7/8</option><option value="8/8">8/8</option><option value="9/8">9/8</option><option value="10/8">10/8</option><option value="11/8">11/8</option><option value="12/8">12/8</option><option value="13/8">13/8</option></select><select id="metro-accent-mode" onchange="Metro.setAccentMode(this.value)"><option value="meter" selected>按拍号强弱</option><option value="flat">无强弱</option></select></span></label>
             <label class="metro-field"><span>细分</span><select id="metro-sub-select" onchange="Metro.setSub(this.value)"><option value="1" selected>主拍</option><option value="2">八分音符</option><option value="3">三连音</option><option value="4">十六分音符</option><option value="6">六连音</option><option value="8">三十二分音符</option></select></label>
             <label class="metro-field"><span>音色</span><button id="metro-sound-editor-btn" onclick="Metro.toggleSoundPanel()">编辑每个击点 ›</button></label>
         </div>
@@ -1531,7 +1550,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
                 <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>关于
             </div>
             <div class="setting-row">
-                <span class="setting-label">音乐工具箱 Ultra v13.5.35</span>
+                <span class="setting-label">音乐工具箱 Ultra v13.5.39</span>
                 <span class="setting-val" style="color:var(--text-sub)">BY 黄鸡</span>
             </div>
             <div class="setting-row"><span class="setting-label">内嵌采样许可</span><span class="setting-val" style="color:var(--text-sub);max-width:62%;text-align:right">FreePats · Sonic Pi · VCSL · Virtuosity Drums · C01 自然制音 · CC0 1.0</span></div>
@@ -1758,7 +1777,7 @@ const PIANO_SAMPLE_ZONES = [
     [104,105,105,'piano_A7'],[106,108,107,'piano_B7']
 ].map(([lo,hi,root,asset])=>({lo,hi,root,asset}));
 const GUITAR_SAMPLE_ROOTS = [[31,'guitar_G1'],[32,'guitar_Gs1'],[33,'guitar_A1'],[34,'guitar_As1'],[35,'guitar_B1'],[36,'guitar_C2'],[37,'guitar_Cs2'],[38,'guitar_D2'],[39,'guitar_Ds2'],[40,'guitar_E2'],[41,'guitar_F2'],[43,'guitar_G2'],[45,'guitar_A2'],[47,'guitar_B2'],[48,'guitar_C3'],[50,'guitar_D3'],[52,'guitar_E3'],[53,'guitar_F3'],[54,'guitar_Fs3'],[55,'guitar_G3'],[56,'guitar_Gs3'],[57,'guitar_A3'],[58,'guitar_As3'],[59,'guitar_B3'],[60,'guitar_C4'],[61,'guitar_Cs4'],[62,'guitar_D4'],[63,'guitar_Ds4'],[64,'guitar_E4'],[65,'guitar_F4'],[66,'guitar_Fs4'],[67,'guitar_G4'],[69,'guitar_A4'],[70,'guitar_As4'],[71,'guitar_B4'],[72,'guitar_C5'],[73,'guitar_Cs5'],[74,'guitar_D5'],[75,'guitar_Ds5'],[76,'guitar_E5'],[77,'guitar_F5'],[78,'guitar_Fs5'],[79,'guitar_G5'],[80,'guitar_Gs5'],[81,'guitar_A5'],[82,'guitar_As5'],[83,'guitar_B5'],[84,'guitar_C6']].map(([root,asset])=>({root,asset}));
-const CORE_SAMPLE_NAMES=['intro_piano_glow','metro_20','metro_30','metro_32','elec_tick','elec_wood','drum_cowbell','drum_heavy_kick','drum_cymbal_closed','bd_808','elec_snare','perc_snap','hat_sci','guit_harmonics'];
+const CORE_SAMPLE_NAMES=['metro_20','metro_30','metro_32','elec_tick','elec_wood','drum_cowbell','drum_heavy_kick','drum_cymbal_closed','bd_808','elec_snare','perc_snap','hat_sci','guit_harmonics'];
 
 function enharmonic(pc) {
     const s = NOTE_NAMES[pc], f = NOTE_NAMES_FLAT[pc];
@@ -1937,7 +1956,7 @@ const AudioEngine = {
     theoryInstrument: 'guitar', globalVoice:'guitar',
     moduleVoices:{tuner:'global',practice:'global',chord:'global',explore:'global',circle:'global',ear:'global',theory:'global',instrument:'global'},
     oneShotTimes:new Map(),
-    introBuffer: null,
+    introEndsAt: 0,
     engine: 'sample',
     sampleBuffers: new Map(), samplePromises: new Map(), sampleLoadPromise: null, samplesReady: false,
 
@@ -2010,7 +2029,10 @@ const AudioEngine = {
         if(initialEpoch!==(this._micEpoch||0))return false;
         if(!this.ctx||!this.analyser||!this.inputGainNode)return false;
         const live=this.micStream?.getAudioTracks?.().some(track=>track.readyState==='live'&&!track.muted);
-        if(live&&this.micSourceNode)return true;
+        if(live&&this.micSourceNode){
+            if(App.currentPage==='tuner'&&Tuner.animId==null)Tuner.startLoop();
+            return true;
+        }
         this.releaseMicrophone(false);
         const requestEpoch=this._micEpoch;
         this._micRequestEpoch=requestEpoch;
@@ -2033,7 +2055,9 @@ const AudioEngine = {
             this.micStream=stream;this.micSourceNode=this.ctx.createMediaStreamSource(stream);this.micSourceNode.connect(this.inputGainNode);stream.getAudioTracks().forEach(track=>{try{track.contentHint='music';}catch(error){}});this.applyCaptureProfile();
             const recover=()=>{if(this.micStream!==stream||performance.now()-(this._lastMicRecovery||-Infinity)<15000||(this._micRecoveries||0)>=3)return;if(document.visibilityState==='visible'&&typeof App!=='undefined'&&(App.currentPage==='tuner'||Practice?.isRecording||SightSinging?.recording)){this._lastMicRecovery=performance.now();this._micRecoveries=(this._micRecoveries||0)+1;setTimeout(()=>{if(this.micStream===stream)this.ensureMicrophone();},120);}};
             stream.getAudioTracks().forEach(track=>{track.addEventListener('ended',recover,{once:true});track.addEventListener('mute',()=>setTimeout(()=>{if(track.muted)recover();},380));});
-            this.cachedPitch=null;this.lastDetectionAt=0;this.updateDeviceStatus();return true;
+            this.cachedPitch=null;this.lastDetectionAt=0;this.updateDeviceStatus();
+            if(App.currentPage==='tuner'){TunerAssist.sync();Tuner.startLoop();}
+            return true;
         } catch (error) {
             if(requestEpoch!==this._micEpoch)return false;
             this.micError=error.name||'Error';console.warn('麦克风访问不可用',error);this.releaseMicrophone(false);toast(error.name==='NotAllowedError'?'麦克风权限未开启，请在浏览器中允许':error.name==='NotFoundError'?'未找到麦克风，请连接输入设备':'麦克风连接失败，请检查占用或重新连接');return false;
@@ -2041,6 +2065,7 @@ const AudioEngine = {
     },
 
     releaseMicrophone(restorePlayback=true) {
+        Tuner.stopLoop();
         this._micEpoch=(this._micEpoch||0)+1;
         try{this.micSourceNode?.disconnect();}catch(error){}
         this.micSourceNode=null;
@@ -2056,7 +2081,7 @@ const AudioEngine = {
         const base = Number.isFinite(this.ctx.baseLatency) ? this.ctx.baseLatency * 1000 : null;
         const out = Number.isFinite(this.ctx.outputLatency) ? this.ctx.outputLatency * 1000 : null;
         const latency = [base, out].filter(Number.isFinite).reduce((a,b) => a+b, 0);
-        const latencyText = latency > 0 ? ` · ≈${Math.round(latency)}ms` : '';
+        const latencyText = latency > 0 ? ` · 播放延迟约 ${Math.round(latency)} ms` : '';
         const mic=this.micStream?.active?' · 麦克风已启用':' · 播放模式',profile=this.captureProfiles[this.captureProfile]?.label||'标准原声';
         el.textContent = `${this.engine === 'sample' ? 'QualitySampler' : 'SineSynth'} · ${Math.round(this.ctx.sampleRate / 100) / 10}kHz${latencyText}${mic} · ${profile}`;
     },
@@ -2078,7 +2103,14 @@ const AudioEngine = {
         if(!this.ctx||!EMBEDDED_AUDIO_ASSETS[name])return null;
         if(this.sampleBuffers.has(name))return this.sampleBuffers.get(name);
         if(this.samplePromises.has(name))return this.samplePromises.get(name);
-        const promise=(async()=>{const uri=EMBEDDED_AUDIO_ASSETS[name],b64=uri.slice(uri.indexOf(',')+1),raw=atob(b64),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const buffer=await this.ctx.decodeAudioData(bytes.buffer.slice(0));this.sampleBuffers.set(name,buffer);return buffer;})().catch(err=>{console.warn('采样解码失败',name,err);return null;}).finally(()=>this.samplePromises.delete(name));
+        const promise=(async()=>{
+            const uri=EMBEDDED_AUDIO_ASSETS[name],raw=atob(uri.slice(uri.indexOf(',')+1)),bytes=new Uint8Array(raw.length);
+            for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+            const buffer=await this.ctx.decodeAudioData(bytes.buffer);
+            if (/^(metro_|bd_|drum_|elec_|hat_|perc_)/.test(name)) this.markBeatAttack(buffer);
+            this.sampleBuffers.set(name,buffer);
+            return buffer;
+        })().catch(err=>{console.warn('采样解码失败',name,err);return null;}).finally(()=>this.samplePromises.delete(name));
         this.samplePromises.set(name,promise);return promise;
     },
 
@@ -2095,16 +2127,61 @@ const AudioEngine = {
         this.updateDeviceStatus();
     },
 
-    playSample(name, time = null, vol = .35, playbackRate = 1, duration = null) {
+    // Locate the first attack once per decoded percussion sample. Keep a quarter
+    // millisecond of its leading edge, even on a soft hit or a multi-hit shaker.
+    beatOffsets: new WeakMap(),
+    markBeatAttack(buffer, peak) {
+        const channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
+        if (peak==null) {
+            peak=0;
+            for (const data of channels) for (const value of data) peak=Math.max(peak,Math.abs(value));
+        }
+        const threshold=peak*.05;
+        let first=buffer.length;
+        for (const data of channels) {
+            for (let i=0;i<first;i++) {
+                if (Math.abs(data[i])>=threshold) { first=i; break; }
+            }
+        }
+        const lead=Math.round(buffer.sampleRate*.00025);
+        this.beatOffsets.set(buffer,Math.max(0,first-lead)/buffer.sampleRate);
+    },
+
+    startTimedSource(source, start, end, sources, offset=0) {
+        if (sources) {
+            sources.add(source);
+            source.addEventListener('ended', () => sources.delete(source), {once:true});
+        }
+        if (offset>0) source.start(start,offset);
+        else source.start(start);
+        source.stop(end);
+    },
+
+    // Use the same cue in the pattern editor, the metronome and auditions.
+    scheduleSample(source,gain,when,level,sources,{fade=0,duration=null,exponential=false}={}) {
+        const buffer=source.buffer,offset=this.beatOffsets.get(buffer)||0;
+        const natural=(buffer.duration-offset)/source.playbackRate.value;
+        const end=when+Math.min(duration||natural,natural);
+        if (offset) {
+            gain.gain.setValueAtTime(0,when);
+            gain.gain.linearRampToValueAtTime(level,when+.000125);
+        } else gain.gain.setValueAtTime(level,when);
+        if (fade) {
+            gain.gain.setValueAtTime(level,Math.max(when,end-fade));
+            if (exponential) gain.gain.exponentialRampToValueAtTime(.0001,end);
+            else gain.gain.linearRampToValueAtTime(0,end);
+        }
+        this.startTimedSource(source,when,end+.015,sources,offset);
+    },
+
+    playSample(name, time = null, vol = .35, playbackRate = 1, duration = null, sources) {
         if (!this.ctx || this.engine !== 'sample') return false;
         const buffer=this.sampleBuffers.get(name); if(!buffer) return false;
         const when=time===null?this.ctx.currentTime:Math.max(time,this.ctx.currentTime);
         const src=this.ctx.createBufferSource(), gain=this.ctx.createGain();
-        src.buffer=buffer; src.playbackRate.setValueAtTime(Math.max(.25,Math.min(4,playbackRate)),when);
-        gain.gain.setValueAtTime(Math.max(.0001,vol),when);
-        const natural=buffer.duration/Math.max(.25,playbackRate), end=when+Math.min(duration||natural,natural);
-        gain.gain.setValueAtTime(Math.max(.0001,vol),Math.max(when,end-.025)); gain.gain.exponentialRampToValueAtTime(.0001,end);
-        src.connect(gain); gain.connect(this.masterGainNode); src.start(when); src.stop(end+.015);
+        src.buffer=buffer; src.playbackRate.value=Math.max(.25,Math.min(4,playbackRate));
+        src.connect(gain); gain.connect(this.masterGainNode);
+        this.scheduleSample(src,gain,when,Math.max(.0001,vol),sources,{fade:.025,duration,exponential:true});
         return true;
     },
 
@@ -2125,31 +2202,31 @@ const AudioEngine = {
         return EMBEDDED_AUDIO_ASSETS[soundType]?soundType:(sampleMap[soundType]||'elec_tick');
     },
 
-    playClickLayer(time,accent,sounds,vol=.7){
+    playClickLayer(time,accent,sounds,vol=.7,sources){
         const list=(Array.isArray(sounds)?sounds:[sounds]).filter(Boolean);if(!list.length)return;
-        list.forEach((sound,i)=>this.playClick(time,accent,sound,vol*(i===0?1:.64)));
+        list.forEach((sound,i)=>this.playClick(time,accent,sound,vol*(i===0?1:.64),sources));
     },
 
     /* 普通拍始终保留；第一拍在其上叠加明亮音头与有力的中低频身体。 */
-    playMetronomeBeat(time,accent,beatSound,accentSounds,vol=.68){
-        this.playClick(time,false,beatSound,Math.min(.9,vol));
+    playMetronomeBeat(time,accent,beatSound,accentSounds,vol=.68,sources){
+        this.playClick(time,false,beatSound,Math.min(.9,vol),sources);
         if(!accent)return;
         const extra=(Array.isArray(accentSounds)?accentSounds:[accentSounds]).filter(Boolean).filter(s=>s!==beatSound);
-        this.playClickLayer(time,true,extra.length?extra:['metro_20'],Math.min(.96,vol*1.05));
-        this._playAccentPresence(time,Math.min(.78,vol*.88));
+        this.playClickLayer(time,true,extra.length?extra:['metro_20'],Math.min(.96,vol*1.05),sources);
+        this._playAccentPresence(time,Math.min(.78,vol*.88),sources);
     },
 
-    _playKickBody(time,vol=.22){
-        if(!this.ctx||!this.masterGainNode)return;const when=Math.max(time,this.ctx.currentTime),osc=this.ctx.createOscillator(),g=this.ctx.createGain();osc.type='triangle';osc.frequency.setValueAtTime(155,when);osc.frequency.exponentialRampToValueAtTime(72,when+.11);g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(Math.max(.002,vol),when+.003);g.gain.exponentialRampToValueAtTime(.0001,when+.145);osc.connect(g);g.connect(this.masterGainNode);osc.start(when);osc.stop(when+.16);
+    _playKickBody(time,vol=.22,sources){
+        if(!this.ctx||!this.masterGainNode)return;const when=Math.max(time,this.ctx.currentTime),osc=this.ctx.createOscillator(),g=this.ctx.createGain();osc.type='triangle';osc.frequency.setValueAtTime(155,when);osc.frequency.exponentialRampToValueAtTime(72,when+.11);g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(Math.max(.002,vol),when+.003);g.gain.exponentialRampToValueAtTime(.0001,when+.145);osc.connect(g);g.connect(this.masterGainNode);this.startTimedSource(osc,when,when+.16,sources);
     },
 
-    _playAccentPresence(time,vol=.55){
+    _playAccentPresence(time,vol=.55,sources){
         if(!this.ctx||!this.masterGainNode)return;
         const when=Math.max(time,this.ctx.currentTime),body=this.ctx.createOscillator(),bodyGain=this.ctx.createGain(),presence=this.ctx.createOscillator(),presenceGain=this.ctx.createGain();
         body.type='triangle';body.frequency.setValueAtTime(185,when);body.frequency.exponentialRampToValueAtTime(78,when+.095);
         bodyGain.gain.setValueAtTime(.0001,when);bodyGain.gain.exponentialRampToValueAtTime(Math.max(.001,vol*.42),when+.002);bodyGain.gain.exponentialRampToValueAtTime(.0001,when+.12);
         presence.type='square';presence.frequency.setValueAtTime(3100,when);presenceGain.gain.setValueAtTime(.0001,when);presenceGain.gain.exponentialRampToValueAtTime(Math.max(.001,vol*.105),when+.001);presenceGain.gain.exponentialRampToValueAtTime(.0001,when+.022);
-        body.connect(bodyGain);presence.connect(presenceGain);bodyGain.connect(this.masterGainNode);presenceGain.connect(this.masterGainNode);body.start(when);presence.start(when);body.stop(when+.13);presence.stop(when+.026);
+        body.connect(bodyGain);presence.connect(presenceGain);bodyGain.connect(this.masterGainNode);presenceGain.connect(this.masterGainNode);this.startTimedSource(body,when,when+.13,sources);this.startTimedSource(presence,when,when+.026,sources);
     },
 
     playTheoryRhythmHit(time,accent=false,vol=.58){
@@ -2197,10 +2274,6 @@ const AudioEngine = {
         if (this.analyser) this.fftSize = this.analyser.fftSize;
         this.timeBuf = this.analyser ? new Float32Array(this.analyser.fftSize) : this.timeBuf;
         this.freqBuf = this.analyser ? new Uint8Array(this.analyser.frequencyBinCount) : this.freqBuf;
-        if (this.yinDiff.length < this.fftSize + 2) {
-            this.yinDiff = new Float32Array(this.fftSize + 2);
-            this.yinCmndf = new Float32Array(this.fftSize + 2);
-        }
         this.cachedPitch = null;
     },
 
@@ -2231,130 +2304,153 @@ const AudioEngine = {
     },
 
     /* ====== 改进版音高检测：YIN + HPS 交叉验证 ====== */
-    /* 返回 { freq, confidence, rms, valid } */
-    detectPitch(sampleRate, minFreq = 50, maxFreq = 2000) {
-        const buf = this.timeBuf;
-        const n = buf.length;
-        // RMS 门限
-        let sumSq = 0;
-        for (let i = 0; i < n; i++) sumSq += buf[i] * buf[i];
-        const rms = Math.sqrt(sumSq / n),capture=this.captureProfiles[this.captureProfile]||this.captureProfiles.standard;
-        if (rms < capture.rmsFloor) return { freq: 0, confidence: 0, rms, valid: false };
-
-        // 限制检测范围对应的 tau
-        const minTau = Math.max(2, Math.floor(sampleRate / maxFreq));
-        const maxTau = Math.min(Math.floor(n / 2), Math.ceil(sampleRate / minFreq));
-        const sampleCount = Math.min(2048, n);
-
-        // ---- YIN 算法 ----
-        const yinResult = this._yinDetect(buf, sampleCount, minTau, maxTau);
-        if (!yinResult) return { freq: 0, confidence: 0, rms, valid: false };
-
-        // ---- HPS 交叉验证 ----
-        const hpsFreq = this._hpsDetect(sampleRate, minFreq, maxFreq);
-
-        // 交叉验证：如果 HPS 和 YIN 结果在同一八度内，置信度提升
-        let freq = yinResult.freq;
-        let confidence = yinResult.confidence;
-
-        if (hpsFreq > 0) {
-            // 检查是否在 2 倍频或 0.5 倍频关系内
-            const ratio = freq / hpsFreq;
-            if (ratio > 0.45 && ratio < 2.2) {
-                // 两者接近，提升置信度
-                confidence = Math.min(1, confidence + 0.15);
-            } else if (ratio > 1.8 && ratio < 4.5) {
-                // YIN 可能高了一个八度，修正
-                if (confidence < 0.7) {
-                    freq = freq / 2;
-                    confidence = Math.min(1, confidence + 0.1);
+    // Equal-length differences end at the newest sample. Search at ~24 kHz,
+    // then fit the period against the original signal to retain high-note precision.
+    // Goertzel power for one partial, with a Hann window over whole cycles.
+    partialEnergy(samples,period,span,partial) {
+        const coeff=2*Math.cos(2*Math.PI*partial/period);
+        let prev=0,prev2=0,power=0;
+        for(let i=0;i<span;i++){
+            const windowed=samples[samples.length-span+i]*(1-Math.cos(2*Math.PI*i/span));
+            power+=windowed*windowed;
+            const next=windowed+coeff*prev-prev2;
+            prev2=prev;prev=next;
+        }
+        return power ? 3*(prev*prev+prev2*prev2-coeff*prev*prev2)/(span*power) : 0;
+    },
+    isIntroEcho(hz) {
+        if(!this.introEndsAt || this.ctx.currentTime>this.introEndsAt || Math.abs(hz-110)>1)return false;
+        const period=this.ctx.sampleRate/110,span=Math.round(5*period);
+        const energy=n=>this.partialEnergy(this.timeBuf,period,span,n);
+        // The opening sound contains 220, 330, 440 and 660 Hz, but no 110 Hz fundamental.
+        return energy(1)<.003 && energy(2)>.07 && energy(3)>.04 && energy(4)>.02 && energy(6)>.008;
+    },
+    periodicPitch(samples, sr, minHz, maxHz, hybrid) {
+        const stride = Math.max(1, Math.round(sr / 24000));
+        const rate = sr / stride, n = Math.floor(samples.length / stride);
+        const last = Math.min(Math.ceil(rate / minHz), Math.floor(n / 2) - 2);
+        const first = Math.max(2, Math.floor(rate / maxHz));
+        const count = Math.min(Math.round(rate * .022), n - last - 2);
+        const size = last + count + 2;
+        if (this.yinDiff.length < size) {
+            this.yinDiff = new Float32Array(size);
+            this.yinCmndf = new Float32Array(last + 2);
+        }
+        const x = this.yinDiff, values = this.yinCmndf;
+        let power = 0, offset = samples.length;
+        for (let i = 0; i < size; i++) {
+            let sum = 0;
+            for (let j = 0; j < stride; j++) sum += samples[--offset];
+            x[i] = sum / stride;
+            if (i < count) power += x[i] * x[i];
+        }
+        const rms = Math.sqrt(power / count);
+        const capture = this.captureProfiles[this.captureProfile] || this.captureProfiles.standard;
+        const silent = {freq:0, confidence:0, rms, valid:false};
+        if (count < 64 || rms < (hybrid ? capture.rmsFloor : .0001)) return silent;
+        let total = 0, best = first;
+        for (let lag = 1; lag <= last + 1; lag++) {
+            let diff = 0;
+            for (let i = 0; i < count; i++) {
+                const d = x[i] - x[i + lag];
+                diff += d * d;
+            }
+            total += diff;
+            values[lag] = total ? diff * lag / total : 1;
+            if (lag < first) continue;
+            if (values[lag] < values[best]) best = lag;
+            if (lag > first && values[lag-1] < .18 && values[lag] >= values[lag-1] && values[lag-2] > values[lag-1]) {
+                best = lag - 1;
+                break;
+            }
+        }
+        if (values[best] > (hybrid ? .32 : .225)) return silent;
+        const length = samples.length, windowSize = Math.min(Math.round(sr * .022), length - (last + 2) * stride);
+        function difference(lag) {
+            let sum = 0;
+            for (let i = length - windowSize; i < length; i++) {
+                const d = samples[i] - samples[i - lag];
+                sum += d * d;
+            }
+            return sum / (windowSize * 2 * power / count);
+        }
+        // Check a disputed lower fundamental on complete cycles. The Hann taper limits
+        // leakage from strong adjacent harmonics. Run only for ambiguous YIN minima.
+        const supportsLower = (period, multiple) => {
+            const cycles = Math.min(6, Math.floor((length-1)/period));
+            if (cycles < 2) return false;
+            const span = Math.round(cycles * period);
+            const fundamental=this.partialEnergy(samples,period,span,1);
+            return fundamental>.008 || fundamental+this.partialEnergy(samples,period,span,multiple+1)>.012;
+        };
+        function refine(estimate, radius = stride) {
+            let center = Math.round(estimate), mid = difference(center);
+            for (let i = 0; i < radius + 1; i++) {
+                const l = difference(center - 1), r = difference(center + 1);
+                if (l < mid) { center--; mid = l; continue; }
+                if (r < mid) { center++; mid = r; continue; }
+                const curvature = l + r - 2 * mid;
+                const dx = curvature > 0 ? (l-r) / (2*curvature) : 0;
+                return {period:center + dx, error:Math.max(0, mid - .25*(l-r)*dx)};
+            }
+            return {period:center, error:mid};
+        }
+        let candidate = refine(best * stride);
+        // A strong second or third partial can pass the first YIN threshold.
+        // Require materially better waveform agreement before choosing a lower note.
+        if (candidate.error > .008) {
+            const initial = candidate;
+            for (const multiple of [2,3]) {
+                if (initial.period * multiple > sr / minHz) break;
+                const lower = refine(initial.period * multiple, stride * multiple);
+                if (lower.error >= initial.error * .42) continue;
+                if (supportsLower(lower.period, multiple)) {
+                    candidate = lower;
+                    break;
                 }
             }
         }
-
-        // 频率范围验证
-        if (freq < minFreq || freq > maxFreq) return { freq: 0, confidence: 0, rms, valid: false };
-
-        // 置信度门限
-        const valid = confidence > capture.confidence && rms > capture.rmsFloor;
-        return { freq, confidence, rms, valid };
+        if (candidate.period < 60) {
+            const cycles = Math.round(96 / candidate.period);
+            const fit = refine(candidate.period * cycles);
+            candidate.period = fit.period / cycles;
+        }
+        const freq = sr / candidate.period;
+        let confidence = 1 - candidate.error;
+        if (hybrid && confidence < .93 && this.analyser?.getByteFrequencyData) {
+            const spectral = this._hpsDetect(sr, minHz, maxHz);
+            if (spectral > 0 && Math.abs(freq - spectral) < Math.max(sr / this.fftSize, .035 * freq)) confidence += .06;
+        }
+        if (freq < minHz || freq > maxHz || confidence < (hybrid ? Math.max(.77,capture.confidence) : .85)) return silent;
+        return {freq,confidence,rms,valid:true};
+    },
+    detectPitch(sampleRate, minFreq = 50, maxFreq = 2000) {
+        return this.periodicPitch(this.timeBuf, sampleRate, minFreq, maxFreq, true);
     },
 
-    /* 同一时间片只做一次音高计算；不可见页面不会重复占用 CPU。 */
-    samplePitch(minFreq = 30, maxFreq = 3000) {
+    // The caller captures the waveform once, then reuses it for full analysis on a change.
+    pitchChanged(hz) {
+        if (!hz || !this.cachedPitch?.valid || performance.now() - this.lastDetectionAt >= 96) return true;
+        const b = this.timeBuf, lag = Math.round(this.ctx.sampleRate / hz);
+        let power = 0, error = 0;
+        for (let i = b.length - 256; i < b.length; i++) {
+            const d = b[i] - b[i-lag];
+            power += b[i] * b[i]; error += d * d;
+        }
+        return power <= .0001 || error >= power * .12;
+    },
+    samplePitch(minFreq = 30, maxFreq = 3000, captured = false) {
         if (!this.analyser || !this.ctx || !this.timeBuf) return { freq:0, confidence:0, rms:0, valid:false };
         const now = performance.now();
-        if (!this.cachedPitch || now - this.lastDetectionAt >= this.detectionInterval) {
-            this.analyser.getFloatTimeDomainData(this.timeBuf);
+        if (captured || !this.cachedPitch || this.cachedMin !== minFreq || this.cachedMax !== maxFreq || now - this.lastDetectionAt >= this.detectionInterval) {
+            if (!captured) this.analyser.getFloatTimeDomainData(this.timeBuf);
             this.cachedPitch = this.detectPitch(this.ctx.sampleRate, minFreq, maxFreq);
             this.lastDetectionAt = now;
+            this.cachedMin = minFreq; this.cachedMax = maxFreq;
         }
         const r = this.cachedPitch;
         if (!r || r.freq < minFreq || r.freq > maxFreq) return { ...(r || {}), freq:0, valid:false };
         return r;
-    },
-
-    /* YIN 差分函数检测 */
-    _yinDetect(buf, sampleCount, minTau, maxTau) {
-        const half = maxTau + 2;
-        if (this.yinDiff.length < half) {
-            this.yinDiff = new Float32Array(half);
-            this.yinCmndf = new Float32Array(half);
-        }
-        const diff = this.yinDiff;
-        const cmndf = this.yinCmndf;
-        diff.fill(0, 0, half);
-        cmndf.fill(0, 0, half);
-        // 差分函数（仅计算需要的范围）
-        for (let tau = minTau; tau < half; tau++) {
-            let sum = 0;
-            const limit = Math.min(sampleCount - tau, sampleCount);
-            for (let i = 0; i < limit; i++) {
-                const d = buf[i] - buf[i + tau];
-                sum += d * d;
-            }
-            diff[tau] = sum;
-        }
-        // 累计平均归一化差分函数
-        cmndf[0] = 1;
-        let cumsum = 0;
-        for (let tau = minTau; tau < half; tau++) {
-            cumsum += diff[tau];
-            cmndf[tau] = cumsum > 0 ? diff[tau] * tau / cumsum : 1;
-        }
-        // 搜索首个低于阈值的局部最小值
-        const threshold = 0.12;
-        let tauEstimate = -1;
-        let minVal = Infinity;
-        let minTauFound = minTau;
-        for (let tau = minTau; tau < maxTau; tau++) {
-            const v = cmndf[tau];
-            if (v < minVal) { minVal = v; minTauFound = tau; }
-            // 寻找下降穿过阈值后的第一个局部最小值
-            if (v < threshold) {
-                // 继续找局部最小
-                while (tau + 1 < maxTau && cmndf[tau + 1] < cmndf[tau]) tau++;
-                tauEstimate = tau;
-                break;
-            }
-        }
-        if (tauEstimate < 0) {
-            if (minVal > 0.5) return null; // 无周期性
-            tauEstimate = minTauFound;
-        }
-        // 抛物线插值
-        let refinedTau = tauEstimate;
-        if (tauEstimate > 1 && tauEstimate + 1 < half) {
-            const y0 = cmndf[tauEstimate - 1], y1 = cmndf[tauEstimate], y2 = cmndf[tauEstimate + 1];
-            const denom = y0 - 2 * y1 + y2;
-            if (denom !== 0) {
-                const delta = (y0 - y2) / (2 * denom);
-                if (Math.abs(delta) < 1) refinedTau = tauEstimate + delta;
-            }
-        }
-        const freq = this.ctx.sampleRate / refinedTau;
-        const confidence = Math.max(0, 1 - cmndf[tauEstimate]);
-        return { freq, confidence };
     },
 
     /* Harmonic Product Spectrum 检测（频域辅助方法） */
@@ -2539,13 +2635,13 @@ const AudioEngine = {
     },
 
     /* 节拍器：采样优先；不可用时无缝回退到合成。 */
-    playClick(time, accent, soundType = 'digit', volOverride = null) {
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    playClick(time, accent, soundType = 'digit', volOverride = null, sources) {
+        if (this.ctx?.state === 'suspended' && !this.ctx.startRendering) this.ctx.resume();
         if (!this.ctx) return;
         const vol = (volOverride !== null ? volOverride : (accent ? 0.8 : 0.4));
         const asset=this._clickAsset(soundType);
         const sampleBoost=['808kick','bd_808','drum_heavy_kick'].includes(soundType)?1.28:1;
-        if (this.playSample(asset,time,Math.min(1.15,vol*(accent?1:.82)*sampleBoost),accent?1.025:1)){if(['808kick','bd_808','drum_heavy_kick','metro_19','metro_20','metro_21','metro_22','metro_23'].includes(soundType))this._playKickBody(time,Math.min(.3,vol*.27));return;}
+        if (this.playSample(asset,time,Math.min(1.15,vol*(accent?1:.82)*sampleBoost),accent?1.025:1,null,sources)){if(['808kick','bd_808','drum_heavy_kick','metro_19','metro_20','metro_21','metro_22','metro_23'].includes(soundType))this._playKickBody(time,Math.min(.3,vol*.27),sources);return;}
         if(EMBEDDED_AUDIO_ASSETS[asset]&&!this.samplePromises.has(asset))this.decodeEmbeddedSample(asset);
         if(String(soundType).startsWith('metro_')||EMBEDDED_AUDIO_ASSETS[soundType])soundType='digit';
         const g = this.ctx.createGain();
@@ -2558,7 +2654,7 @@ const AudioEngine = {
             osc.type = 'square'; osc.frequency.value = accent ? 1200 : 800;
             osc.connect(g);
             g.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
-            osc.start(time); osc.stop(time + 0.05);
+            this.startTimedSource(osc,time,time + 0.05,sources);
         } else if (soundType === 'wood') {
             const osc = this.ctx.createOscillator();
             osc.type = 'sine';
@@ -2566,13 +2662,13 @@ const AudioEngine = {
             osc.frequency.exponentialRampToValueAtTime(200, time + 0.03);
             osc.connect(g);
             g.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
-            osc.start(time); osc.stop(time + 0.07);
+            this.startTimedSource(osc,time,time + 0.07,sources);
         } else if (soundType === 'mech') {
             const osc = this.ctx.createOscillator();
             osc.type = 'sawtooth'; osc.frequency.value = accent ? 2000 : 1500;
             osc.connect(g);
             g.gain.exponentialRampToValueAtTime(0.001, time + 0.02);
-            osc.start(time); osc.stop(time + 0.03);
+            this.startTimedSource(osc,time,time + 0.03,sources);
         } else if (soundType === 'kick') {
             const osc = this.ctx.createOscillator();
             osc.type = 'sine';
@@ -2580,7 +2676,7 @@ const AudioEngine = {
             osc.frequency.exponentialRampToValueAtTime(40, time + 0.12);
             osc.connect(g);
             g.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
-            osc.start(time); osc.stop(time + 0.2);
+            this.startTimedSource(osc,time,time + 0.2,sources);
         } else if (soundType === 'hihat') {
             const bufSize = this.ctx.sampleRate * 0.05;
             const noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
@@ -2592,7 +2688,7 @@ const AudioEngine = {
             hp.type = 'highpass'; hp.frequency.value = 7000;
             src.connect(hp); hp.connect(g);
             g.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
-            src.start(time); src.stop(time + 0.06);
+            this.startTimedSource(src,time,time + 0.06,sources);
         } else if (soundType === '808kick') {
             const osc = this.ctx.createOscillator();
             osc.type = 'sine';
@@ -2610,8 +2706,8 @@ const AudioEngine = {
             nGain.gain.linearRampToValueAtTime(vol * 0.6, time + atk);
             nGain.gain.exponentialRampToValueAtTime(0.001, time + noiseDur);
             nSrc.connect(nGain); nGain.connect(g);
-            nSrc.start(time); nSrc.stop(time + noiseDur);
-            osc.start(time); osc.stop(time + 0.5);
+            this.startTimedSource(nSrc,time,time + noiseDur,sources);
+            this.startTimedSource(osc,time,time + 0.5,sources);
         } else if (soundType === '808snare') {
             const dur = 0.25;
             const nBuf = this.ctx.createBuffer(1, this.ctx.sampleRate * dur, this.ctx.sampleRate);
@@ -2624,7 +2720,7 @@ const AudioEngine = {
             g.gain.setValueAtTime(0, time);
             g.gain.linearRampToValueAtTime(vol * (accent ? 0.9 : 0.7), time + atk);
             g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-            nSrc.start(time); nSrc.stop(time + dur);
+            this.startTimedSource(nSrc,time,time + dur,sources);
             const osc = this.ctx.createOscillator();
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(accent ? 500 : 400, time);
@@ -2634,7 +2730,7 @@ const AudioEngine = {
             oGain.gain.linearRampToValueAtTime(vol * 0.4, time + atk);
             oGain.gain.exponentialRampToValueAtTime(0.001, time + dur);
             osc.connect(oGain); oGain.connect(g);
-            osc.start(time); osc.stop(time + dur + 0.02);
+            this.startTimedSource(osc,time,time + dur + 0.02,sources);
         } else if (soundType === 'clap') {
             const dur = 0.15;
             const nBuf = this.ctx.createBuffer(1, this.ctx.sampleRate * dur, this.ctx.sampleRate);
@@ -2645,20 +2741,20 @@ const AudioEngine = {
             bp.type = 'bandpass'; bp.frequency.value = accent ? 2000 : 1800;
             nSrc.connect(bp); bp.connect(g);
             g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-            nSrc.start(time); nSrc.stop(time + dur);
+            this.startTimedSource(nSrc,time,time + dur,sources);
         } else if (soundType === 'rim') {
             const osc = this.ctx.createOscillator();
             osc.type = 'square'; osc.frequency.value = accent ? 1700 : 1300;
             osc.connect(g);
             g.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
-            osc.start(time); osc.stop(time + 0.04);
+            this.startTimedSource(osc,time,time + 0.04,sources);
         } else if (soundType === 'cowbell') {
             const f1 = accent ? 560 : 480, f2 = accent ? 845 : 720;
             [f1, f2].forEach(f => {
                 const osc = this.ctx.createOscillator();
                 osc.type = 'square'; osc.frequency.value = f;
                 osc.connect(g);
-                osc.start(time); osc.stop(time + 0.08);
+                this.startTimedSource(osc,time,time + 0.08,sources);
             });
             g.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
         } else if (soundType === 'shaker') {
@@ -2671,7 +2767,7 @@ const AudioEngine = {
             hp.type = 'highpass'; hp.frequency.value = 5000;
             src.connect(hp); hp.connect(g);
             g.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
-            src.start(time); src.stop(time + 0.1);
+            this.startTimedSource(src,time,time + 0.1,sources);
         } else if (soundType === 'snap') {
             const bufSize = this.ctx.sampleRate * 0.03;
             const noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
@@ -2682,49 +2778,11 @@ const AudioEngine = {
             bp.type = 'bandpass'; bp.frequency.value = 3000;
             src.connect(bp); bp.connect(g);
             g.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
-            src.start(time); src.stop(time + 0.04);
+            this.startTimedSource(src,time,time + 0.04,sources);
         }
     },
 
     /* 启动音效：预渲染成单个轻量 Buffer，避免多振荡器/卷积器在手机首帧撕裂。 */
-    playIntro() {
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        if (this.engine === 'sample' && this.sampleBuffers.has('intro_piano_glow')) {
-            this.playSample('intro_piano_glow',now,.72,1.0,1.1);
-            return;
-        }
-        if (!this.introBuffer) {
-            const rate = this.ctx.sampleRate, seconds = 3.15, len = Math.floor(rate * seconds);
-            this.introBuffer = this.ctx.createBuffer(2, len, rate);
-            const chord = [146.83, 220, 293.66, 349.23, 440];
-            for (let ch = 0; ch < 2; ch++) {
-                const data = this.introBuffer.getChannelData(ch);
-                for (let i = 0; i < len; i++) {
-                    const t = i / rate;
-                    const env = Math.min(1, t / .34) * Math.min(1, (seconds - t) / .72);
-                    let s = 0;
-                    chord.forEach((f, j) => {
-                        const detune = ch ? 1.002 : .998;
-                        s += Math.sin(2 * Math.PI * f * detune * t + j * .24) * (j === 0 ? .8 : .42);
-                        s += Math.sin(2 * Math.PI * f * 2 * detune * t + j * .4) * .08;
-                    });
-                    // 很低电平的泛音垫底，避免首帧峰值过高造成削波
-                    data[i] = (s / chord.length) * env * .11;
-                }
-            }
-        }
-        const src = this.ctx.createBufferSource();
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(.0001, now);
-        gain.gain.linearRampToValueAtTime(.72, now + .08);
-        gain.gain.setValueAtTime(.72, now + 1.9);
-        gain.gain.exponentialRampToValueAtTime(.0001, now + 3.12);
-        src.buffer = this.introBuffer;
-        src.connect(gain); gain.connect(this.masterGainNode);
-        src.start(now); src.stop(now + 3.2);
-    },
-
     _generateReverbImpulse() {
         if (!this.ctx) return;
         const rate = this.ctx.sampleRate;
@@ -2784,6 +2842,14 @@ const MusicTheory = {
         '7sus4':[0,5,7,10], 'add11':[0,4,7,17],
         'Maj7#11':[0,4,7,11,18], 'Min7b5':[0,3,6,10],
         '7#9':[0,4,7,10,15], '7b9':[0,4,7,10,13],
+        '5':[0,7], 'madd9':[0,3,7,14], '7b5':[0,4,6,10], '7#5':[0,4,8,10],
+        'Maj7#5':[0,4,8,11], '7#11':[0,4,7,10,18], '9sus4':[0,5,7,10,14],
+        'm6/9':[0,3,7,9,14], '11':[0,4,7,10,14,17], '13':[0,4,7,10,14,21],
+        'Maj13':[0,4,7,11,14,21], 'Min13':[0,3,7,10,14,21], '7b13':[0,4,7,10,20],
+        '9#11':[0,4,7,10,14,18], 'Maj9#11':[0,4,7,11,14,18], '13#11':[0,4,7,10,14,18,21],
+        'm9b5':[0,3,6,10,14], 'mMaj9':[0,3,7,11,14], '13b9':[0,4,7,10,13,21],
+        '13sus4':[0,5,7,10,14,21], '7#9#5':[0,4,8,10,15], '7b9#5':[0,4,8,10,13],
+        '7#9b13':[0,4,7,10,15,20], '7b9b13':[0,4,7,10,13,20],
         '6/9':[0,4,7,9,14], 'Min11':[0,3,7,10,14,17],
     },
 
@@ -2794,6 +2860,11 @@ const MusicTheory = {
         'dim':'°', 'aug':'+', 'dim7':'°7', 'm7b5':'m7♭5',
         '9':'9', '6':'6', 'm6':'m6', 'Maj9':'maj9', 'Min9':'m9', 'mMaj7':'mMaj7',
         '7sus4':'7sus4', 'add11':'add11', 'Maj7#11':'maj7#11',
+        '5':'5','madd9':'m(add9)','7b5':'7♭5','7#5':'7♯5','Maj7#5':'maj7♯5','7#11':'7♯11',
+        '9sus4':'9sus4','m6/9':'m6/9','11':'11','13':'13','Maj13':'maj13','Min13':'m13',
+        '7b13':'7♭13','9#11':'9♯11','Maj9#11':'maj9♯11','13#11':'13♯11','m9b5':'m9♭5',
+        'mMaj9':'mMaj9','13b9':'13♭9','13sus4':'13sus4','7#9#5':'7♯9♯5','7b9#5':'7♭9♯5',
+        '7#9b13':'7♯9♭13','7b9b13':'7♭9♭13','Min7b5':'m7♭5',
         '7#9':'7#9', '7b9':'7b9', '6/9':'6/9', 'Min11':'m11',
     },
 
@@ -3076,43 +3147,75 @@ const MusicTheory = {
         return { sharps, flats };
     },
 
-    guessChords(pcArr) {
+    // 保留音程的字母级数。同一音高在不同和弦里可以是 b3 或 #9。
+    chordInterval(pc,root,type) {
+        const distance=((pc-root)%12+12)%12;
+        const iv=this.chordTemplates[type]?.find(n=>n%12===distance);
+        if(iv===undefined)return ['R','b9','9','#9','3','11','#11','5','b13','13','b7','7'][distance];
+        if(type==='dim7'&&iv===9)return 'bb7';
+        return ['R','b2','2','b3','3','4','b5','5','#5','6','b7','7','8','b9','9','#9','10','11','#11','12','b13','13'][iv];
+    },
+    chordRootName(root,accidental) {
+        if(accidental==='flat')return ({4:'Fb',11:'Cb'})[root]||NOTE_NAMES_FLAT[root];
+        if(accidental==='sharp')return ({0:'B#',5:'E#'})[root]||NOTE_NAMES[root];
+        return [1,3,8,10].includes(root)?NOTE_NAMES_FLAT[root]:NOTE_NAMES[root];
+    },
+    chordToneName(pc,root,type,accidental) {
+        const name=this.chordRootName(root,accidental),label=this.chordInterval(pc,root,type);
+        if(label==='R')return name;
+        const letters='CDEFGAB',degree=Number(label.replace(/[b#]/g,''));
+        const letter=letters[(letters.indexOf(name[0])+degree-1)%7];
+        const shift=(pc-NOTE_NAMES.indexOf(letter)+18)%12-6;
+        return letter+(shift<0?'b':'#').repeat(Math.abs(shift));
+    },
+    chordName(root,type,bass=root,accidental=null,bassName=null) {
+        const name=this.chordRootName(root,accidental)+(this.chordDisplayNames[type]??type);
+        return bass===root?name:name+'/'+(bassName||this.chordToneName(bass,root,type,accidental));
+    },
+    guessChords(pcArr,{bass,preferredRoot,keyNotes=[],previousRoot}={}) {
         const clean=[...new Set(pcArr.map(p=>((p%12)+12)%12))],results = [];
         for (let root = 0; root < 12; root++) {
             for (const [typeName, template] of Object.entries(this.chordTemplates)) {
+                if(typeName==='Min7b5')continue; // m7b5 的兼容别名
                 const chordPCs = template.map(t => (t + root) % 12);
                 let matched = 0;
                 clean.forEach(p => { if (chordPCs.includes(p)) matched++; });
                 if (matched < 2) continue;
                 const coverage = matched / clean.length;
                 const fit = matched / chordPCs.length;
-                let score = Math.round((coverage * 0.5 + fit * 0.5) * 100);
-                const isPerfect = (clean.length === new Set(chordPCs).size) && clean.every(p => chordPCs.includes(p));
-                if (isPerfect) score += 50;
-                const symbols={Maj:'',Min:'m',Maj7:'maj7',Min7:'m7','7':'7',dim:'dim',aug:'aug',m7b5:'m7♭5',mMaj7:'m(maj7)'};
-                results.push({ name: enharmonic(root) + (symbols[typeName]??typeName), root, typeName, score, matched, chordPCs });
+                const score = Math.round((coverage * 0.5 + fit * 0.5) * 100);
+                const isPerfect = matched === clean.length && matched === chordPCs.length;
+                const priority=(root===preferredRoot?8:0)+(root===bass?4:0)+(keyNotes.includes(root)?2:0)+(root===previousRoot?1:0);
+                results.push({ name:this.chordName(root,typeName), root, typeName, score, matched, chordPCs, isPerfect, priority });
             }
         }
-        results.sort((a, b) => b.score - a.score || b.matched - a.matched);
+        results.sort((a, b) => b.score - a.score || b.matched - a.matched || b.priority - a.priority);
         return results.slice(0, 5);
     },
 
-    guessChordsMidi(midiArr){
+    guessChordsMidi(midiArr,context={}){
         const midis=midiArr.filter(Number.isFinite).map(Math.round).sort((a,b)=>a-b);if(!midis.length)return[];
         const bass=((midis[0]%12)+12)%12,pcs=midis.map(m=>((m%12)+12)%12);
-        return this.guessChords(pcs).map(g=>{const inversion=bass!==g.root&&g.chordPCs.includes(bass);return {...g,bassPc:bass,inversion,name:g.name+(inversion?'/'+enharmonic(bass):''),inversionLabel:inversion?`最低音 ${enharmonic(bass)}`:'原位'};});
+        return this.guessChords(pcs,{...context,bass}).map(g=>{
+            const inversion=bass!==g.root&&g.chordPCs.includes(bass);
+            const bassName=g.chordPCs.includes(bass)?this.chordToneName(bass,g.root,g.typeName):this.chordRootName(bass);
+            return {...g,bassPc:bass,inversion,name:this.chordName(g.root,g.typeName,bass,null,bassName),
+                inversionLabel:bass===g.root?'原位':`最低音 ${bassName}`};
+        });
     },
 
     getDiatonicChords(root, scaleName) {
         const template = this.scaleTemplates[scaleName];
         if (!template) return [];
         const majorQualities = ['Maj', 'Min', 'Min', 'Maj', '7', 'Min', 'dim'];
-        const majorNumerals = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
+        const majorNumerals = ['I', 'ii', 'iii', 'IV', 'V7', 'vi', 'vii°'];
         const minorQualities = ['Min', 'dim', 'Maj', 'Min', 'Min', 'Maj', '7'];
-        const minorNumerals = ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII'];
+        const minorNumerals = ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII7'];
         const isMinor = scaleName.includes('Minor');
         const qualities = isMinor ? minorQualities : majorQualities;
         const numerals = isMinor ? minorNumerals : majorNumerals;
+        const tonic=CirclePage.noteName(root,isMinor);
+        const names=template.map((iv,index)=>CirclePage.degreeLabel(tonic,index+1,iv));
         const chords = [];
         for (let i = 0; i < Math.min(template.length, 7); i++) {
             const chordRoot = (root + template[i]) % 12;
@@ -3120,7 +3223,7 @@ const MusicTheory = {
             const numeral = numerals[i] || '';
             const intervals = this.chordTemplates[quality];
             const notes = intervals ? intervals.map(iv => (chordRoot + iv) % 12) : [];
-            chords.push({ numeral, name: enharmonic(chordRoot) + ' ' + quality, root: chordRoot, type: quality, notes: notes.map(n => enharmonic(n)) });
+            chords.push({ numeral, name: names[i]+(this.chordDisplayNames[quality]??quality), root: chordRoot, type: quality, notes: notes.map(pc => names[template.indexOf((pc-root+12)%12)]??enharmonic(pc)) });
         }
         return chords;
     },
@@ -3129,7 +3232,7 @@ const MusicTheory = {
     getChordNotes(root, type) {
         const intervals = this.chordTemplates[type];
         if (!intervals) return [];
-        return intervals.map(iv => enharmonic((root + iv) % 12));
+        return intervals.map(iv => this.chordToneName((root+iv)%12,root,type));
     },
 };
 
@@ -3216,25 +3319,19 @@ const Tuner = {
     a4: 440, mode: 'guitar', presetName: 'Standard',
     customTuning: null, customStringCount: 6,
     targetStrings: [], lockedString: -1,
-    gateThreshold: 0.015, minFreq: 30, maxFreq: 3000,
+    gateThreshold: 0.006, minFreq: 30, maxFreq: 3000,
     displayCents: 0, displayFreq: 0, displayNote: '--', isTuned: false,
     animId: null, snapWarnNote: null,
-    // 滞回防抖缓冲
-    freqBuffer: [], freqBufferSize: 9,
-    // 琴弦确认
-    confirmedStringIdx: -1, pendingStringIdx: -1, pendingStringTime: 0, stringConfirmMs: 400,
-    // 稳定性跟踪：连续帧计数
-    stableNote: -1, stableCount: 0, lastNote: -1,
+    confirmedStringIdx: -1, pendingMidi: null, lastValidAt: 0,
     // 指针动画
     needleAngle: 0, targetAngle: 0, lastFrameTime: 0,
-    useLinearNeedle: true, linearSmoothing: 0.15,
+    useLinearNeedle: true, linearSmoothing: 0.28,
 
     init() {
         this.loadPresets();
         this.setPreset('Standard');
         this.updateTuningBar();
         this.lastFrameTime = performance.now();
-        this.startLoop();
         this.drawGauge();
     },
 
@@ -3354,34 +3451,34 @@ const Tuner = {
         else if (mode === 'bass') { this.minFreq = 30; this.maxFreq = 600; this.gateThreshold = 0.008; }
         else if (mode === 'uke') { this.minFreq = 60; this.maxFreq = 2000; this.gateThreshold = 0.006; }
         else { this.minFreq = 30; this.maxFreq = 3000; this.gateThreshold = 0.006; }
+        this.gateThreshold=Number(document.getElementById('set-tuner-gate').value)/1000||this.gateThreshold;
         document.querySelectorAll('#top-mode-switch button').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
         this.loadPresets();
         const sel = document.getElementById('preset-sel');
         if (mode === 'chrom') {
             this.presetName = '__chrom__'; this.targetStrings = []; this.renderStrings(); this.updateTuningBar();
-        } else { this.setPreset(sel.value); }
-        this.lockedString = -1; this.confirmedStringIdx = -1; this.pendingStringIdx = -1;
-        this.freqBuffer = []; this.stableNote = -1; this.stableCount = 0;
+        } else { this.setPreset(({guitar:'Standard',bass:'Bass 4-String',uke:'Uke High G'})[mode]||sel.value); }
+        this.lockedString = -1; this.pendingMidi = null;
+        this.clearReading();
         App.save();
     },
 
     setPreset(name) {
         if (name === '__chrom__') { this.presetName = name; this.targetStrings = []; this.renderStrings(); this.updateTuningBar(); return; }
-        if(name==='__custom__'&&this.customTuning){this.presetName=name;this.targetStrings=this.customTuning.map(n=>({name:n,midi:noteToMidi(n),freq:midiToFreq(noteToMidi(n),this.a4)}));this.renderStrings();this.updateTuningBar();App.save();return;}
+        if(name==='__custom__'&&this.customTuning){this.lockedString=-1;this.clearReading();this.presetName=name;this.renderStrings();this.updateTuningBar();return;}
         const t = TUNINGS[name];
         if (!t) return;
         this.presetName = name;
-        this.targetStrings = t.notes.map(n => ({ name: n, midi: noteToMidi(n), freq: midiToFreq(noteToMidi(n), this.a4) }));
-        this.lockedString = -1; this.confirmedStringIdx = -1; this.pendingStringIdx = -1;
-        this.freqBuffer = []; this.renderStrings();
+        this.customTuning=null;
+        this.lockedString = -1; this.pendingMidi = null;
+        this.clearReading(); this.renderStrings();
         document.getElementById('preset-sel').value = name;
         this.updateTuningBar();
         // 更新卡片选中
         document.querySelectorAll('.tuning-card').forEach(c => {
             c.classList.toggle('active', c.getAttribute('onclick') === `Tuner.selectFromPicker('${name}')`);
         });
-        App.save();
     },
 
     showCustomTuningDialog(forceCount=null){
@@ -3421,135 +3518,33 @@ const Tuner = {
     },
 
     setA4(v) {
-        this.a4 = parseInt(v);
+        this.a4 = Math.max(430, Math.min(450, parseInt(v) || 440));
         document.getElementById('a4-display').textContent = this.a4;
         document.getElementById('a4-slider').value = this.a4;
-        this.targetStrings.forEach(s => { s.freq = midiToFreq(s.midi, this.a4); });
+        if(this.targetStrings.length)this.renderStrings();
+        else if(this.displayFreq)TunerAssist.renderReading();
         App.save();
     },
     adjustA4(d) { this.setA4(this.a4 + d); },
 
-    getMedianFreq() {
-        if (this.freqBuffer.length === 0) return 0;
-        const sorted = [...this.freqBuffer].sort((a, b) => a - b);
-        const mid = Math.floor(sorted.length / 2);
-        return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
-    },
-
-    /* 核心检测循环 */
-    startLoop() {
-        const loop = (timestamp) => {
-            this.animId = requestAnimationFrame(loop);
-            if (!AudioEngine.analyser || (typeof App !== 'undefined' && App.currentPage !== 'tuner')) return;
-            const dt = Math.min((timestamp - this.lastFrameTime) / 1000, 0.05);
-            this.lastFrameTime = timestamp;
-            const result = AudioEngine.samplePitch(this.minFreq, this.maxFreq);
-
-            if (!result.valid || result.freq === 0 || result.rms < this.gateThreshold) {
-                if (this.displayNote !== '--') {
-                    this.displayNote = '--'; this.displayFreq = 0; this.displayCents = 0; this.isTuned = false;
-                    this.updateDisplay();
-                }
-                this.updateNeedle(0, dt);
-                if (this.confirmedStringIdx !== -1 || this.pendingStringIdx !== -1) {
-                    this.confirmedStringIdx = -1; this.pendingStringIdx = -1; this.renderStrings();
-                }
-                return;
-            }
-
-            // 缓冲频率取中位数（防抖）
-            this.freqBuffer.push(result.freq);
-            if (this.freqBuffer.length > this.freqBufferSize) this.freqBuffer.shift();
-            const medianFreq = this.getMedianFreq();
-
-            // 计算音名和 cents
-            const midi = freqToMidi(medianFreq, this.a4);
-            const roundedMidi = Math.round(midi);
-            const cents = (midi - roundedMidi) * 100;
-            const pc = ((roundedMidi % 12) + 12) % 12;
-            const noteName = NOTE_NAMES[pc];
-            const freq = medianFreq;
-
-            // 滞回防抖：如果音符变化，需要连续几帧稳定才更新
-            if (pc !== this.stableNote) {
-                if (pc === this.lastNote) {
-                    this.stableCount++;
-                    if (this.stableCount >= 3) {
-                        this.stableNote = pc; this.stableCount = 0;
-                    }
-                } else {
-                    this.stableCount = 0;
-                }
-                this.lastNote = pc;
-            }
-
-            // 只有稳定后才更新显示
-            if (this.stableNote >= 0) {
-                this.displayNote = noteName;
-                this.displayFreq = freq;
-                this.displayCents = cents;
-                this.isTuned = Math.abs(cents) < 5;
-            }
-
-            this.updateDisplay();
-            this.updateNeedle(cents, dt);
-            this.detectString(roundedMidi, result.confidence);
-
-            // 断弦警告
-            if (this.lockedString >= 0 && this.targetStrings[this.lockedString]) {
-                const targetMidi = this.targetStrings[this.lockedString].midi;
-                if (Math.abs(roundedMidi - targetMidi) >= 3) {
-                    this.showSnapWarning(noteName);
-                } else {
-                    this.hideSnapWarning();
-                }
-            } else {
-                this.hideSnapWarning();
-            }
-        };
-        this.animId = requestAnimationFrame(loop);
-    },
-
-    /* 琴弦自动检测（带确认机制） */
-    detectString(midi, confidence) {
-        if (this.presetName === '__chrom__' || this.lockedString >= 0) return;
-        if (confidence < 0.6) return;
-        let bestIdx = -1, bestDiff = 999;
-        this.targetStrings.forEach((s, i) => {
-            const diff = Math.abs(midi - s.midi);
-            if (diff < 3 && diff < bestDiff) { bestDiff = diff; bestIdx = i; }
-        });
-        if (bestIdx < 0) {
-            this.confirmedStringIdx = -1; this.pendingStringIdx = -1;
-            this.renderStrings(); return;
-        }
-        const now = performance.now();
-        if (bestIdx === this.pendingStringIdx) {
-            if (now - this.pendingStringTime > this.stringConfirmMs) {
-                if (this.confirmedStringIdx !== bestIdx) {
-                    this.confirmedStringIdx = bestIdx;
-                    this.renderStrings();
-                }
-            }
-        } else {
-            this.pendingStringIdx = bestIdx;
-            this.pendingStringTime = now;
-        }
-    },
-
     updateDisplay() {
-        const noteEl = document.getElementById('note-display');
-        noteEl.textContent = this.displayNote;
-        noteEl.classList.toggle('tuned', this.isTuned);
-        document.getElementById('freq-display').textContent = this.displayFreq > 0 ? this.displayFreq.toFixed(1) + ' Hz' : '— Hz';
-        const centsEl = document.getElementById('cents-display');
+        const write = (el, value) => { if (el.textContent !== value) el.textContent = value; };
+        const note = document.getElementById('note-display');
         const c = this.displayCents;
-        centsEl.textContent = this.displayFreq>0 ? (c >= 0 ? '+' : '') + c.toFixed(1) : '—';
-        centsEl.style.color = this.displayFreq<=0 ? 'var(--text-sub)' : Math.abs(c) < 5 ? 'var(--prim)' : (Math.abs(c) < 15 ? 'var(--orange)' : 'var(--red)');
+        write(note, this.displayNote);
+        const octave = this.displayFreq ? String(Math.floor(this.displayMidi / 12) - 1) : '';
+        if (note.dataset.octave !== octave) note.dataset.octave = octave;
+        note.classList.toggle('tuned', this.isTuned);
+        write(document.getElementById('freq-display'), this.displayFreq ? this.displayFreq.toFixed(1) + ' Hz' : '— Hz');
+        const cents = document.getElementById('cents-display');
+        const value = Math.abs(c) < .05 ? '0.0' : (c > 0 ? '+' : '') + c.toFixed(1);
+        const status = this.isTuned ? '已准' : c < 0 ? '偏低' : '偏高';
+        write(cents, this.displayFreq ? `${status} ${value} ¢` : '—');
+        cents.style.color = !this.displayFreq ? 'var(--text-sub)' : this.isTuned ? 'var(--pitch-ok)' : Math.abs(c) < 15 ? 'var(--orange)' : 'var(--red)';
     },
 
     updateNeedle(cents, dt) {
-        this.targetAngle = Math.max(-50, Math.min(50, cents));
+        this.targetAngle = Math.max(-50, Math.min(50, cents)) * 1.8;
         if (this.useLinearNeedle) {
             this.needleAngle += (this.targetAngle - this.needleAngle) * (1 - (1 - this.linearSmoothing) ** (60 * dt));
         } else {
@@ -3562,93 +3557,13 @@ const Tuner = {
         this.drawGauge();
     },
 
-    drawGauge() {
-        const svg = document.getElementById('tuner-gauge-svg');
-        if (svg.dataset.static === 'true') {
-            const needle = svg.querySelector('#gauge-needle');
-            const color = Math.abs(this.needleAngle) < 5 ? 'var(--prim)' : 'var(--needle)';
-            if (needle) {
-                needle.setAttribute('transform', `rotate(${this.needleAngle} 130 130)`);
-                needle.querySelectorAll('[data-needle-stroke]').forEach(el => el.setAttribute('stroke', color));
-                const fill = needle.querySelector('[data-needle-fill]');
-                if (fill) fill.setAttribute('fill', color);
-            }
-            return;
-        }
-        const cx = 130, cy = 130;
-        const R = 100;
-        let html = '';
-        // defs：渐变和滤镜
-        html += `<defs>
-            <radialGradient id="gaugeGrad" cx="50%" cy="40%" r="60%">
-                <stop offset="0%" stop-color="var(--gauge-bg)"/>
-                <stop offset="70%" stop-color="var(--gauge-bg)"/>
-                <stop offset="100%" stop-color="var(--gauge-edge)"/>
-            </radialGradient>
-            <filter id="gaugeGlow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="3" result="blur"/>
-                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-        </defs>`;
-        // 弧路径辅助函数 — sweep=1 顺时针，largeArc=0 走短弧（避免半圆歧义）
-        const arcPath = (r, startDeg, endDeg) => {
-            const s = startDeg * Math.PI / 180, e = endDeg * Math.PI / 180;
-            const x1 = cx + r * Math.cos(s), y1 = cy + r * Math.sin(s);
-            const x2 = cx + r * Math.cos(e), y2 = cy + r * Math.sin(e);
-            return `M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`;
-        };
-        // cents → 角度映射：c=-50→180°(左)，c=0→270°(顶部)，c=50→360°(右)
-        // 半圆开口朝下，刻度从左到右经过顶部
-        const centsToAngle = (c) => (180 + (c + 50) * 1.8);
-        // 背景圆盘（蓝色渐变）
-        html += `<circle cx="${cx}" cy="${cy}" r="${R + 14}" fill="url(#gaugeGrad)" stroke="var(--border)" stroke-width="1"/>`;
-        html += `<circle cx="${cx}" cy="${cy}" r="${R + 7}" fill="none" stroke="var(--gauge-glow)" stroke-width="2" opacity="0.4"/>`;
-        // 底色弧（从左经顶部到右，缺口在底部）— largeArc=0 消除半圆歧义
-        html += `<path d="${arcPath(R, 180, 360)}" fill="none" stroke="var(--gauge-arc)" stroke-width="5" stroke-linecap="round"/>`;
-        // 蓝色准音区（±5 cents）— 带光晕
-        html += `<path d="${arcPath(R, centsToAngle(-5), centsToAngle(5))}" fill="none" stroke="var(--prim)" stroke-width="12" stroke-linecap="round" opacity="0.12" filter="url(#gaugeGlow)"/>`;
-        html += `<path d="${arcPath(R, centsToAngle(-5), centsToAngle(5))}" fill="none" stroke="var(--prim)" stroke-width="6" stroke-linecap="round" opacity="0.9"/>`;
-        // 刻度
-        for (let c = -50; c <= 50; c += 10) {
-            const angle = centsToAngle(c) * Math.PI / 180;
-            const r1 = R - 6, r2 = R - (c === 0 ? 18 : 12);
-            const x1 = cx + r1 * Math.cos(angle), y1 = cy + r1 * Math.sin(angle);
-            const x2 = cx + r2 * Math.cos(angle), y2 = cy + r2 * Math.sin(angle);
-            const color = c === 0 ? 'var(--prim)' : 'var(--gauge-tick)';
-            html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${c === 0 ? 3 : 1.5}" stroke-linecap="round"/>`;
-        }
-        // 刻度标签
-        [-50, -25, 0, 25, 50].forEach(c => {
-            const angle = centsToAngle(c) * Math.PI / 180;
-            const r = R - 27;
-            const x = cx + r * Math.cos(angle), y = cy + r * Math.sin(angle) + 4;
-            html += `<text x="${x}" y="${y}" text-anchor="middle" font-size="9" fill="var(--text-sub)" font-weight="600">${c > 0 ? '+' : ''}${c}</text>`;
-        });
-        // 指针：静态 SVG 只绘制一次，后续帧仅更新 transform，显著降低移动端 DOM 负载。
-        html += `<g id="gauge-needle" transform="rotate(${this.needleAngle} ${cx} ${cy})">`;
-        html += `<line x1="${cx}" y1="${cy+15}" x2="${cx}" y2="${cy-(R-20)}" data-needle-stroke="1" stroke="var(--needle)" stroke-width="2.5" stroke-linecap="round"/>`;
-        html += `<circle cx="${cx}" cy="${cy}" r="9" fill="var(--gauge-bg)" data-needle-stroke="1" stroke="var(--needle)" stroke-width="2"/>`;
-        html += `<circle cx="${cx}" cy="${cy}" r="3.5" data-needle-fill="1" fill="var(--needle)"/>`;
-        html += `</g>`;
-        svg.innerHTML = html;
-        svg.dataset.static = 'true';
-    },
-
-    showSnapWarning(note) {
-        const m = document.getElementById('snap-warning');
-        if (m) m.style.display = 'flex';
-    },
-    hideSnapWarning() {
-        const m = document.getElementById('snap-warning');
-        if (m) m.style.display = 'none';
-    },
 };
 
 /* ============================================================
    练习模块 Practice（改进版：有效/无效音判定 + 降噪防抖）
    ============================================================ */
 const Practice = {
-    isRecording: true, sound: 'guitar', profile:'auto',
+    isRecording: false, sound: 'guitar', profile:'auto',
     notes: [], selectedNotes: new Set(), selectMode: false,
     gateThreshold: 0.006, minFreq: 50, maxFreq: 1600,
     animId: null, startTime: 0,
@@ -3675,7 +3590,6 @@ const Practice = {
         this.startTime = performance.now();
         this.setSensitivity(this.sensitivity);
         this.bindSelectionEvents();
-        this.startLoop();
         if (!document.getElementById('page-practice')?.classList.contains('sight-mode')) this.renderWaterfall();
     },
 
@@ -3740,25 +3654,13 @@ const Practice = {
     setMode(m, btn) {
         // 已移除模式切换，保留方法以兼容旧调用
         this.minFreq = 30; this.maxFreq = 3000;
-        this.freqBuffer = []; this.stableNote = -1; this.stableCount = 0;
+        this.clearReading();
     },
 
     setProfile(profile){
         const ranges={auto:[50,1600],vocal:[75,1100],guitar:[70,1400],bass:[30,650]};this.profile=ranges[profile]?profile:'auto';[this.minFreq,this.maxFreq]=ranges[this.profile];this.freqBuffer=[];this.stableCount=0;this.invalidFrames=0;const el=document.getElementById('practice-profile');if(el)el.value=this.profile;toast(`识别范围：${this.minFreq}–${this.maxFreq} Hz`);
     },
 
-    toggleRec() {
-        this.isRecording = !this.isRecording;
-        if (this.isRecording) { this.startTime = performance.now(); this.notes = []; this.selectedNotes.clear(); this.currentNote = null; this.waterfallEpoch++; }
-        const btn = document.getElementById('rec-btn');
-        if (this.isRecording) {
-            btn.classList.add('active');
-            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>录制中 · 5秒';
-        } else {
-            btn.classList.remove('active');
-            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>已暂停';
-        }
-    },
 
     switchSound() {
         this.sound = this.sound === 'piano' ? 'guitar' : 'piano';
@@ -3778,95 +3680,6 @@ const Practice = {
     },
     closeAnalysis(){document.getElementById('analysis-panel')?.classList.remove('show');},
     showAnalysis(html){const p=document.getElementById('analysis-panel');if(!p)return;p.innerHTML=`<button class="analysis-close" onclick="Practice.closeAnalysis()" aria-label="关闭分析">×</button>${html}`;p.classList.add('show');},
-
-    startLoop() {
-        const loop = () => {
-            this.animId = requestAnimationFrame(loop);
-            if (!this.isRecording || !AudioEngine.analyser || (typeof App !== 'undefined' && App.currentPage !== 'practice')) return;
-            const result = AudioEngine.samplePitch(this.minFreq, this.maxFreq);
-            const now = performance.now();
-            const elapsed = (now - this.startTime) / 1000;
-            if (elapsed >= this.maxDuration) {
-                if (this.currentNote) { this.currentNote.end = elapsed; this.finalizeNote(); }
-                this.isRecording = false;
-                const btn = document.getElementById('rec-btn');
-                if (btn) { btn.classList.remove('active'); btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>5秒已完成'; }
-                toast('已完成 5 秒采样，可选择音符进行节奏/音高分析');
-            }
-
-            // 只在无效片段更新噪声地板，避免演奏越响门限越高。
-            if (!result.valid || result.rms < this.gateThreshold * 1.4) {
-                this.noiseFloor = Math.max(0.0015, Math.min(0.03, this.noiseFloor * this.noiseDecay + result.rms * (1 - this.noiseDecay)));
-            }
-
-            // 有效音判定：门限、置信度、相邻音高稳定性三重过滤。
-            const aboveNoise = result.rms > Math.max(this.gateThreshold, this.noiseFloor * 1.8);
-            const isValid = result.valid && result.confidence > this.confidenceThreshold && aboveNoise;
-
-            if (isValid && result.freq > 0) {
-                this.freqBuffer.push(result.freq);
-                if (this.freqBuffer.length > 7) this.freqBuffer.shift();
-                // 取中位数
-                const sorted = [...this.freqBuffer].sort((a, b) => a - b);
-                const medianFreq = sorted[Math.floor(sorted.length / 2)];
-                const midi = freqToMidi(medianFreq, Tuner.a4);
-                const roundedMidi = Math.round(midi);
-                const pc = ((roundedMidi % 12) + 12) % 12;
-
-                // 稳定性检查：连续帧需一致
-                if (roundedMidi === this.lastStableNote) {
-                    this.stableCount++;
-                } else {
-                    this.stableCount = 0;
-                    this.lastStableNote = roundedMidi;
-                }
-
-                if (this.stableCount >= this.stableFrames) {
-                    this.stableNote = roundedMidi;this.invalidFrames=0;
-                    // 记录或延续音符
-                    if (this.currentNote && this.currentNote.midi === roundedMidi) {
-                        this.currentNote.end = elapsed;
-                        this.currentNote.confidence = Math.max(this.currentNote.confidence, result.confidence);
-                    } else {
-                        if (this.currentNote) this.finalizeNote();
-                        this.currentNote = {
-                            id: this.noteIdCounter++,
-                            pc: pc, midi: roundedMidi,
-                            note: NOTE_NAMES[pc] + (Math.floor(roundedMidi / 12) - 1),
-                            start: elapsed, end: elapsed,
-                            confidence: result.confidence,
-                            freq: medianFreq, valid: true, samples: [medianFreq]
-                        };
-                    }
-                    if (this.currentNote) {
-                        this.currentNote.samples.push(medianFreq);
-                        if (this.currentNote.samples.length > 24) this.currentNote.samples.shift();
-                        this.currentNote.freq = this.currentNote.samples.reduce((a,b)=>a+b,0)/this.currentNote.samples.length;
-                    }
-                }
-            } else {
-                // 短暂漏帧不立刻删除正在形成的音符；手机麦克风在换气和拨弦衰减时常会丢 1–3 帧。
-                this.invalidFrames++;
-                if(this.invalidFrames>this.invalidGraceFrames){if(this.currentNote)this.finalizeNote();this.stableCount=0;this.lastStableNote=-1;this.freqBuffer=[];}
-            }
-
-            if (!document.getElementById('page-practice')?.classList.contains('sight-mode')) this.renderWaterfall(elapsed);
-        };
-        this.animId = requestAnimationFrame(loop);
-    },
-
-    finalizeNote() {
-        if (!this.currentNote) return;
-        const duration = this.currentNote.end - this.currentNote.start;
-        const sampleSpread = this.currentNote.samples && this.currentNote.samples.length > 2
-            ? Math.max(...this.currentNote.samples.map(f=>Math.abs(freqToMidi(f,Tuner.a4)-this.currentNote.midi))) : 0;
-        // 噪声、误判与过快跳音不进入瀑布，避免产生“假块”。
-        if (duration >= Math.max(this.minNoteDuration, .08 + this.denoiseLevel*.025) && this.currentNote.confidence >= this.confidenceThreshold && sampleSpread < (.34+this.sensitivity*.0024)) {
-            this.notes.push(this.currentNote);
-        }
-        this.currentNote = null;
-        this.waterfallEpoch++;
-    },
 
     renderWaterfall(currentTime) {
         const container = document.getElementById('waterfall-content');
@@ -4104,11 +3917,10 @@ const Metro = {
     gridResolution:16,swingEnabled:false,swing:.665,grouping5:'3+2',grouping6:'3+3',grouping7:'2+2+3',
     nextTime:0,currentBeat:0,scheduleAhead:.12,lookAhead:25,timerId:null,tapTimes:[],
     custom:{pattern:[],patterns:{},open:false},
-    signatures:{
-        '2/2':{pulses:2,label:'2 个二分音符主拍'},'2/4':{pulses:2,label:'2 个四分音符主拍'},
-        '3/4':{pulses:3,label:'3 个四分音符主拍'},'4/4':{pulses:4,label:'4 个四分音符主拍'},
-        '5/4':{pulses:5,label:'5 个四分音符主拍'},'6/8':{pulses:2,label:'复拍子'},'7/8':{pulses:3,label:'混合拍子'}
-    },
+    signatures:Object.fromEntries(['2/2','2/4','3/4','3/8','4/4','5/4','5/8','6/4','7/4','6/8','7/8','8/8','9/8','10/8','11/8','12/8','13/8'].map(signature=>{
+        const [pulses,unit]=signature.split('/').map(Number);
+        return [signature,{pulses,quartersPerBeat:4/unit,label:`${pulses} 个${unit}分音符主拍`}];
+    })),
 
     init(){
         this.loadCustom();
@@ -4149,46 +3961,13 @@ const Metro = {
         p.classList.toggle('open',open);
     },
     saveAsDefault(){this.saveCustom();try{localStorage.setItem('protuner_metro_default',JSON.stringify({kitId:this.kitId,slots:this.slots,trackSounds:this.trackSounds}));}catch(e){}toast('已保存为默认节拍器音色');},
-    setSwingEnabled(on){this.swingEnabled=!!on;this.renderSwingControls();this.saveCustom();if(this.playing){this.stop();this.start();}},
-    setSwingRatio(value){this.swing=Math.max(.5,Math.min(.75,(parseFloat(value)||66.5)/100));const v=document.getElementById('metro-swing-value');if(v)v.textContent=(this.swing*100).toFixed(1)+'%';this.saveCustom();},
-    renderSwingControls(){
-        const e=document.getElementById('metro-swing-enabled'),c=document.getElementById('metro-swing-controls'),r=document.getElementById('metro-swing-ratio'),v=document.getElementById('metro-swing-value'),s=document.getElementById('metro-swing-sound');if(e)e.checked=this.swingEnabled;if(c)c.classList.toggle('show',this.swingEnabled);if(r)r.value=(this.swing*100).toFixed(1);if(v)v.textContent=(this.swing*100).toFixed(1)+'%';if(s){s.innerHTML=this._options(this.slots.swing);s.value=this.slots.swing;}
-    },
     _swingPosition(index,stepDur,division){if(!this.swingEnabled||division%2!==0||index%2===0)return index*stepDur;return (index-1)*stepDur+2*stepDur*this.swing;},
-    setTs(v){
-        const legacy={'2':'2/4','3':'3/4','4':'4/4','5':'5/4','6':'6/8','7':'7/8'},next=this.signatures[v]?v:(legacy[String(v)]||'4/4');this.custom.patterns[this._patternKey()]=this.custom.pattern||[];this.signature=next;this.ts=this.signatures[next].pulses;this.custom.pattern=this.custom.patterns[this._patternKey()]||this._defaultPattern();document.getElementById('metro-ts-select').value=next;this.renderDots();this.renderGroupingControls();this.renderCustomUI();this.saveCustom();if(this.playing){this.stop();this.start();}
-    },
-    renderGroupingControls(){
-        const row=document.getElementById('metro-grouping-row');if(!row)return;let html='';if(this.signature==='5/4')html=`<label class="metro-field"><span>5/4 分组</span><select onchange="Metro.setGrouping('5',this.value)"><option ${this.grouping5==='3+2'?'selected':''}>3+2</option><option ${this.grouping5==='2+3'?'selected':''}>2+3</option></select></label>`;if(this.signature==='6/8')html=`<label class="metro-field"><span>6/8 分组</span><select onchange="Metro.setGrouping('6',this.value)"><option ${this.grouping6==='3+3'?'selected':''}>3+3</option><option ${this.grouping6==='2+2+2'?'selected':''}>2+2+2</option></select></label>`;if(this.signature==='7/8')html=`<label class="metro-field"><span>7/8 分组</span><select onchange="Metro.setGrouping('7',this.value)"><option ${this.grouping7==='2+2+3'?'selected':''}>2+2+3</option><option ${this.grouping7==='3+2+2'?'selected':''}>3+2+2</option><option ${this.grouping7==='2+3+2'?'selected':''}>2+3+2</option></select></label>`;row.innerHTML=html;row.classList.toggle('show',!!html);
-    },
-    setGrouping(which,value){if(which==='5')this.grouping5=['3+2','2+3'].includes(value)?value:'3+2';if(which==='6')this.grouping6=['3+3','2+2+2'].includes(value)?value:'3+3';if(which==='7')this.grouping7=['2+2+3','3+2+2','2+3+2'].includes(value)?value:'2+2+3';this.custom.pattern=this.custom.patterns[this._patternKey()]||this._defaultPattern();this.renderGroupingControls();this.renderCustomUI();this.saveCustom();},
     setSub(v){this.sub=Math.max(1,Math.min(8,parseInt(v)||1));document.getElementById('metro-sub-select').value=String(this.sub);if(this.playing){this.stop();this.start();}},
-    setGridResolution(value){this.custom.patterns[this._patternKey()]=this.custom.pattern||[];this.gridResolution=[8,16,32].includes(parseInt(value))?parseInt(value):16;this.custom.pattern=this.custom.patterns[this._patternKey()]||this._defaultPattern();this.renderCustomUI();this.saveCustom();},
-    _patternKey(){const g=this.signature==='5/4'?this.grouping5:this.signature==='6/8'?this.grouping6:this.signature==='7/8'?this.grouping7:'';return `${this.signature}@${this.gridResolution}@${g}`;},
-    _stepsFor(){const unit=this.gridResolution/4;if(this.signature==='2/2')return [unit*2,unit*2];if(this.signature==='6/8')return this.grouping6.split('+').map(Number).map(n=>n*this.gridResolution/8);if(this.signature==='7/8')return this.grouping7.split('+').map(Number).map(n=>n*this.gridResolution/8);return Array(this.ts).fill(unit);},
-    _ensurePattern(){const total=this._stepsFor().reduce((a,b)=>a+b,0),src=this.custom.pattern||[];this.custom.pattern=Array.from({length:4},(_,r)=>Array.from({length:total},(_,i)=>!!src[r]?.[i]));return this.custom.pattern;},
-    _defaultPattern(){const steps=this._stepsFor(),total=steps.reduce((a,b)=>a+b,0),rows=Array.from({length:4},()=>Array(total).fill(false));let at=0;steps.forEach((len,i)=>{rows[0][at]=true;if(i%2===1)rows[1][at]=true;for(let s=0;s<len;s+=Math.max(1,Math.round(this.gridResolution/8)))rows[2][at+s]=true;at+=len;});return rows;},
     applyAutoPattern(kind){const p=this._ensurePattern(),total=p[0].length;p.forEach(r=>r.fill(false));if(kind!=='clear'){const steps=this._stepsFor();let at=0;steps.forEach((len,i)=>{if(kind==='rock'){if(i%2===0)p[0][at]=true;else p[1][at]=true;}else if(kind==='jazz'){p[0][at]=i===0;p[1][at]=i===steps.length-1;}else p[0][at]=true;for(let s=0;s<len;s+=Math.max(1,Math.round(this.gridResolution/8)))p[2][at+s]=true;at+=len;});if(kind==='jazz'&&total>2)p[3][Math.floor(total*.66)]=true;}this.custom.patterns[this._patternKey()]=p;this.renderCustomUI();this.saveCustom();},
     renderDots(){const c=document.getElementById('visual-dots');if(!c)return;c.innerHTML='';for(let i=0;i<this.ts;i++){const d=document.createElement('div');d.className='v-dot';d.id='v-dot-'+i;c.appendChild(d);}},
-    toggle(){if(this.playing)this.stop();else{this.customMode=false;this.start();}},toggleCustomPlayback(){if(this.playing&&this.customMode){this.stop();return;}if(this.playing)this.stop();this.customMode=true;this.start();},
-    start(){this.playing=true;this.currentBeat=0;this.nextTime=AudioEngine.ctx.currentTime+.06;this._prepareCurrentSounds().then(()=>{});this._scheduler();document.getElementById('play-btn').innerHTML='<svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:#fff"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';},
     stop(){this.playing=false;clearTimeout(this.timerId);document.querySelectorAll('.v-dot').forEach(d=>d.classList.remove('beat-1','beat-weak'));document.getElementById('play-btn').innerHTML='<svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:#fff"><polygon points="5,3 19,12 5,21"/></svg>';const b=document.querySelector('.metro-custom-play');if(b)b.textContent='▶ 播放自定义';},
-    _scheduler(){if(!this.playing)return;const now=AudioEngine.ctx.currentTime;while(this.nextTime<now+this.scheduleAhead){this._scheduleBeat(this.currentBeat,this.nextTime);this.nextTime+=60/this.bpm;this.currentBeat=(this.currentBeat+1)%this.ts;}this.timerId=setTimeout(()=>this._scheduler(),this.lookAhead);},
-    _scheduleBeat(beatIdx,time){
-        const accent=beatIdx===0,pulseDur=60/this.bpm;
-        if(this.customMode){const steps=this._stepsFor(),count=steps[beatIdx],stepDur=pulseDur/count,start=steps.slice(0,beatIdx).reduce((a,b)=>a+b,0),p=this._ensurePattern();if(accent&&p.some(row=>row[start]))AudioEngine._playAccentPresence(time,.58);for(let r=0;r<4;r++)for(let s=0;s<count;s++){const idx=start+s;if(p[r][idx])AudioEngine.playClick(time+this._swingPosition(s,stepDur,count),accent&&s===0,this.trackSounds[r],r===2?.48:.76);}}
-        else{
-            AudioEngine.playMetronomeBeat(time,accent,this.slots.beat,this.slots.accent,accent?.88:.68);
-            if(this.sub>1){const d=pulseDur/this.sub;for(let s=1;s<this.sub;s++){const isSwing=this.swingEnabled&&this.sub%2===0&&s%2===1;AudioEngine.playClick(time+this._swingPosition(s,d,this.sub),false,isSwing?this.slots.swing:this.slots.subdivision,isSwing?.45:.34);}}
-            else if(this.swingEnabled)AudioEngine.playClick(time+pulseDur*this.swing,false,this.slots.swing,.42);
-        }
-        setTimeout(()=>document.querySelectorAll('.v-dot').forEach((d,i)=>{d.classList.remove('beat-1','beat-weak');if(i===beatIdx)d.classList.add(i===0?'beat-1':'beat-weak');}),Math.max(0,(time-AudioEngine.ctx.currentTime)*1000));
-    },
     tap(){const now=performance.now();if(this.tapTimes.length&&now-this.tapTimes.at(-1)>3000)this.tapTimes=[];this.tapTimes.push(now);if(this.tapTimes.length>6)this.tapTimes.shift();if(this.tapTimes.length>1){let sum=0;for(let i=1;i<this.tapTimes.length;i++)sum+=this.tapTimes[i]-this.tapTimes[i-1];const bpm=Math.round(60000/(sum/(this.tapTimes.length-1)));if(bpm>=30&&bpm<=300)this.setBpm(bpm);}},
-    renderCustomUI(){
-        const c=document.getElementById('metro-custom-container');if(!c)return;const labels=['底鼓','军鼓','踩镲','辅助'],steps=this._stepsFor(),pattern=this._ensurePattern(),total=steps.reduce((a,b)=>a+b,0),starts=new Set();let at=0;steps.forEach(n=>{starts.add(at);at+=n;});let html='<div class="drum-grid"><table><thead><tr><th>鼓组</th>';for(let i=0;i<total;i++)html+=`<th class="${starts.has(i)?'bar-step':''}">${i+1}</th>`;html+='</tr></thead><tbody>';labels.forEach((label,r)=>{html+=`<tr><td>${label}</td>`;for(let i=0;i<total;i++)html+=`<td class="${pattern[r][i]?'on':''} ${starts.has(i)?'bar-step':''}" onclick="Metro.toggleDrum(${r},${i},this)"></td>`;html+='</tr>';});html+=`</tbody></table><div class="metro-grid-note">${this.signature} · ${this.gridResolution} 分音符网格 · ${this.swingEnabled?`Swing ${(this.swing*100).toFixed(1)}%`:'直拍'}；横向滑动编辑，点击不会回到开头。</div></div><div class="custom-groove-footer"><button class="btn-ios metro-custom-play" onclick="Metro.toggleCustomPlayback()">${this.playing&&this.customMode?'■ 停止':'▶ 播放自定义'}</button></div>`;c.innerHTML=html;c.classList.toggle('open',!!this.custom.open);const b=document.getElementById('custom-groove-toggle');if(b)b.textContent=this.custom.open?'收起鼓组':'展开鼓组';
-    },
-    toggleCustomGroove(){this.custom.open=!this.custom.open;this.renderCustomUI();this.saveCustom();},toggleDrum(r,i,cell){const p=this._ensurePattern();p[r][i]=!p[r][i];cell?.classList.toggle('on',p[r][i]);this.custom.patterns[this._patternKey()]=p;this.saveCustom();},
+    toggleCustomGroove(){this.custom.open=!this.custom.open;this.renderCustomUI();this.saveCustom();},
     saveCustom(){try{this.custom.patterns[this._patternKey()]=this.custom.pattern;localStorage.setItem('protuner_metro_v9',JSON.stringify({bpm:this.bpm,signature:this.signature,sub:this.sub,kitId:this.kitId,slots:this.slots,trackSounds:this.trackSounds,gridResolution:this.gridResolution,swingEnabled:this.swingEnabled,swing:this.swing,grouping5:this.grouping5,grouping6:this.grouping6,grouping7:this.grouping7,custom:this.custom}));}catch(e){}},
     loadCustom(){try{const saved=JSON.parse(localStorage.getItem('protuner_metro_v9')),def=JSON.parse(localStorage.getItem('protuner_metro_default'));if(saved)Object.assign(this,saved);else if(def)Object.assign(this,def);this.signature=this.signatures[this.signature]?this.signature:'4/4';this.ts=this.signatures[this.signature].pulses;const src=this.slots||{};this.slots={accent:src.accent??METRO_KITS.studio.accent,beat:src.beat??METRO_KITS.studio.beat,subdivision:src.subdivision??METRO_KITS.studio.subdivision,swing:src.swing??METRO_KITS.studio.swing};this.trackSounds=Array.isArray(this.trackSounds)&&this.trackSounds.length===4?this.trackSounds:this._clone(METRO_KITS.studio.tracks);this.custom={pattern:[],patterns:{},open:false,...(this.custom||{})};this.custom.pattern=this.custom.patterns[this._patternKey()]||this.custom.pattern||this._defaultPattern();this._ensurePattern();}catch(e){this.custom.pattern=this._defaultPattern();}}
 };
@@ -4397,47 +4176,13 @@ const ChordLib = {
         return notes.length === 4 && notes.join(',') === 'G4,C4,E4,A4';
     },
 
-    generate() {
-        const library = this.isStandardTuning() ? (MusicTheory.chordShapeLibrary[NOTE_NAMES[this.root] + '_' + this.type] || []) : (this.isUkeTuning() ? (MusicTheory.ukeChordShapes[NOTE_NAMES[this.root] + '_' + this.type] || []) : []);
-        this._generateAlgorithmic(library);
-    },
-
-    _generateAlgorithmic(library = []) {
-        const tuningNotes = this.getTuningNotes();
-        const numStrings = tuningNotes.length;
-        const openMidis = tuningNotes.map(n => noteToMidi(n));
-        const chordIntervals = MusicTheory.chordTemplates[this.type];
-        if (!chordIntervals) return;
-        const chordPCs = chordIntervals.map(i => (this.root + i) % 12);
-        const voicings = [];
-        const transformedLibrary=library.map(shape=>this._transformLibraryShape(shape,openMidis,chordPCs)).filter(Boolean);
-        for (let startFret = 0; startFret <= 20 && voicings.length < 3600; startFret++) {
-            const maxFret = Math.min(24,startFret + 4); // 五个品位范围，避免不可演奏的大跨度
-            this._findVoicings(openMidis, chordPCs, startFret, maxFret, numStrings, 0, new Array(numStrings).fill(-1), voicings);
-        }
-        const unique = [];
-        const seen = new Set();
-        voicings.forEach(v => {
-            const key = v.join(',');
-            if (seen.has(key)) return;
-            seen.add(key);
-            const score = this._scoreVoicing(v, openMidis, chordPCs);
-            unique.push({ frets: v, score });
-        });
-        unique.sort((a, b) => b.score - a.score);
-        const merged=[]; const seenMerged=new Set();
-        [...transformedLibrary.map(f=>({frets:f,score:1200+this._scoreVoicing(f,openMidis,chordPCs)})),...unique].forEach(v=>{const k=v.frets.join(',');if(!seenMerged.has(k)&&this._isValidVoicing(v.frets,openMidis,chordPCs)){seenMerged.add(k);merged.push(v);}});
-        merged.sort((a,b)=>b.score-a.score);
-        this.voicings = merged.slice(0, Math.max(20, Math.min(60, merged.length))); // CAGED + 高把位 + 蜘蛛变调夹实时指型
-        this.voicingIdx = 0;
-        this.renderChord();
-    },
-
     _requiredBassPc(){return this.bassMode==='auto'?null:Number(this.bassMode);},
     _allowedPcs(chordPCs){const required=this._requiredBassPc();return required!==null&&!chordPCs.includes(required)?[...chordPCs,required]:chordPCs;},
     _shapeMidis(frets,openMidis){return frets.map((f,i)=>f<0?null:this.effectiveMidi(openMidis[i],f,i)).filter(m=>m!==null).sort((a,b)=>a-b);},
     _isValidVoicing(frets,openMidis,chordPCs){
-        if(!Array.isArray(frets)||frets.length!==openMidis.length)return false;
+        if(!Array.isArray(frets)||frets.length!==openMidis.length||this.fingerCount(frets)>4)return false;
+        frets=this.handFrets(frets);
+        if(frets.some((f,i)=>f>=0&&!Number.isFinite(this.effectiveMidi(openMidis[i],f,i))))return false;
         const midis=this._shapeMidis(frets,openMidis);if(midis.length<3)return false;
         const pcs=new Set(midis.map(m=>((m%12)+12)%12)),allowed=this._allowedPcs(chordPCs);
         if(chordPCs.some(pc=>!pcs.has(pc))||[...pcs].some(pc=>!allowed.includes(pc)))return false;
@@ -4470,68 +4215,18 @@ const ChordLib = {
         return this._isValidVoicing(out,openMidis,chordPCs)?out:null;
     },
 
-    _findVoicings(openMidis, chordPCs, startFret, maxFret, numStrings, strIdx, current, results) {
-        if (results.length >= 3600) return;
-        if (strIdx === numStrings) {
-            if (this._isValidVoicing(current,openMidis,chordPCs)) results.push([...current]);
-            return;
-        }
-        current[strIdx] = -1;
-        this._findVoicings(openMidis, chordPCs, startFret, maxFret, numStrings, strIdx + 1, current, results);
-        const allowed=this._allowedPcs(chordPCs),openEffective=this.effectiveMidi(openMidis[strIdx],0,strIdx);
-        if (openEffective!==null&&allowed.includes(((openEffective%12)+12)%12)) {
-            current[strIdx] = 0;
-            this._findVoicings(openMidis, chordPCs, startFret, maxFret, numStrings, strIdx + 1, current, results);
-        }
-        for (let f = Math.max(1, startFret); f <= maxFret; f++) {
-            const midi=this.effectiveMidi(openMidis[strIdx],f,strIdx);
-            if (midi!==null&&allowed.includes(((midi%12)+12)%12)) {
-                current[strIdx] = f;
-                this._findVoicings(openMidis, chordPCs, startFret, maxFret, numStrings, strIdx + 1, current, results);
-            }
-        }
-    },
-
-    _scoreVoicing(frets, openMidis, chordPCs) {
-        let score = 100;
-        const played = frets.filter(f => f >= 0);
-        // 弦数越多越好
-        score += played.length * 5;
-        // 低把位优先
-        score -= frets.reduce((s, f) => s + Math.max(0, f), 0) * 2;
-        // 手指跨度小优先
-        const maxF = Math.max(...frets.filter(f => f > 0), 0);
-        const minF = Math.min(...frets.filter(f => f > 0).concat([99]));
-        score -= (maxF - minF) * 3;
-        // 包含根音优先
-        const rootMidi = openMidis.find((m, i) => {const actual=frets[i]>=0?this.effectiveMidi(m,frets[i],i):null;return actual!==null&&((actual%12)+12)%12===chordPCs[0];});
-        if (rootMidi !== undefined) score += 15;
-        // 闷弦惩罚
-        score -= (frets.length - played.length) * 4;
-        // 横按检测：如果有3根以上弦按在同一品，视为横按，加分
-        const fretCounts = {};
-        frets.forEach(f => { if (f > 0) fretCounts[f] = (fretCounts[f] || 0) + 1; });
-        const maxSameFret = Math.max(...Object.values(fretCounts), 0);
-        if (maxSameFret >= 3) score += 10; // 横按更易演奏
-        // 手指数量检查：非横按情况下，不同品数不应超过4
-        const uniqueFrets = new Set(frets.filter(f => f > 0));
-        if (uniqueFrets.size > 4 && maxSameFret < 3) score -= 20; // 不可演奏
-        // 根音在最低弦优先
-        for (let i = 0; i < frets.length; i++) {
-            const midi=frets[i]>=0?this.effectiveMidi(openMidis[i],frets[i],i):null;
-            if (midi!==null && ((midi%12)+12)%12 === chordPCs[0]) {
-                score += 5;
-                break;
-            }
-        }
-        return score;
-    },
-
     renderChord() {
-        const info = document.getElementById('chord-info-bar');
-        const current=this.voicings[this.voicingIdx],openMidis=this.getTuningNotes().map(noteToMidi),midis=current?this._shapeMidis(current.frets,openMidis):[],bassPc=midis.length?((midis[0]%12)+12)%12:this.root;
-        const displayName = enharmonic(this.root) + (MusicTheory.chordDisplayNames[this.type] || this.type)+(bassPc!==this.root?'/'+enharmonic(bassPc):'');
-        info.textContent = displayName;
+        if (this._voicingStateKey!==this.voicingStateKey()) return this.generate();
+        this.cancelAudition();
+        this.ensureStageHead();
+        this.updatePositionBadge();
+        this.syncBassNavButton();
+        const current=this.voicings[this.voicingIdx];
+        this.voicingSnapshot=current ? {
+            key:this._voicingStateKey,index:this.voicingIdx,frets:[...current.frets],
+            notes:current.frets.flatMap((fret,string)=>fret<0?[]:[{string,fret,midi:this._board.notes[string][fret]}])
+        } : null;
+        document.getElementById('chord-info-bar').textContent=this.displayChordName(this._currentBassPc());
         const area = document.getElementById('chord-svg-area');
         if (this.voicings.length === 0) {
             area.innerHTML = '<div style="color:var(--text-sub);font-size:14px">未找到可行指型</div>';
@@ -4541,74 +4236,6 @@ const ChordLib = {
         const v = this.voicings[this.voicingIdx];
         area.innerHTML = this._renderChordSVG(v.frets) + '<span class="chord-play-hint" aria-hidden="true"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff"><polygon points="7,4 19,12 7,20"/></svg></span>';
         document.getElementById('voicing-indicator').textContent = `${this.voicingIdx + 1}/${this.voicings.length}`;
-    },
-
-    /* SVG 和弦图渲染 */
-    _renderChordSVG(frets) {
-        const tuningNotes = this.getTuningNotes();
-        const numStrings = tuningNotes.length;
-        const openMidis = tuningNotes.map(n => noteToMidi(n));
-        const chordIntervals = MusicTheory.chordTemplates[this.type];
-        const chordPCs = chordIntervals.map(i => (this.root + i) % 12);
-        const startFret = frets.some(f => f > 0) ? Math.min(...frets.filter(f => f > 0)) : 1;
-        const showFretNum = startFret > 1;
-        const numFrets = 5;
-        const w = 140, h = 180;
-        const margin = 25;
-        const stringSpacing = (w - margin * 2) / (numStrings - 1);
-        const fretSpacing = (h - margin * 2 - 15) / numFrets;
-        let html = `<svg class="chord-voicing-svg" viewBox="0 0 ${w} ${h}" style="max-width:160px">`;
-        // 品位号
-        if (showFretNum) {
-            html += `<text x="${margin - 8}" y="${margin + fretSpacing * 0.7}" text-anchor="end" font-size="10" fill="var(--text-sub)" font-weight="600">${startFret}fr</text>`;
-        }
-        // 品丝
-        for (let i = 0; i <= numFrets; i++) {
-            const y = margin + i * fretSpacing;
-            html += `<line x1="${margin}" y1="${y}" x2="${w - margin}" y2="${y}" stroke="var(--border)" stroke-width="${i === 0 && !showFretNum ? 3 : 1}"/>`;
-        }
-        // 弦
-        for (let i = 0; i < numStrings; i++) {
-            const x = margin + i * stringSpacing;
-            html += `<line x1="${x}" y1="${margin}" x2="${x}" y2="${margin + numFrets * fretSpacing}" stroke="var(--text-sub)" stroke-width="1"/>`;
-        }
-        // 按弦点
-        for (let i = 0; i < numStrings; i++) {
-            const x = margin + i * stringSpacing;
-            const f = frets[i];
-            if (f === -1) {
-                // 闷弦 ×
-                html += `<text x="${x}" y="${margin - 6}" text-anchor="middle" font-size="12" fill="var(--text-sub)" font-weight="700">×</text>`;
-            } else if (f === 0) {
-                // 空弦 ○
-                html += `<circle cx="${x}" cy="${margin - 10}" r="5" fill="none" stroke="var(--text)" stroke-width="1.5"/>`;
-                const cfg=this.capoMode==='spider'?this.spider[i]:null;
-                const tag=cfg?.mode==='harmonic'?`H${cfg.fret}`:cfg?.mode==='press'?`S${cfg.fret}`:this.capoMode==='full'&&this.capoFret?`C${this.capoFret}`:'';
-                if(tag)html+=`<text x="${x}" y="${margin-7}" text-anchor="middle" font-size="5.5" fill="var(--prim)" font-weight="800">${tag}</text>`;
-            } else {
-                // 按弦
-                const fretIdx = f - startFret + 1;
-                if (fretIdx >= 1 && fretIdx <= numFrets) {
-                    const y = margin + (fretIdx - 0.5) * fretSpacing;
-                    html += `<circle cx="${x}" cy="${y}" r="8" fill="var(--prim)"/>`;
-                    // 音名
-                    const notePC = ((this.effectiveMidi(openMidis[i],f,i)%12)+12)%12;
-                    const isRoot = notePC === chordPCs[0];
-                    html += `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="8" fill="#fff" font-weight="700">${NOTE_NAMES[notePC]}</text>`;
-                }
-            }
-        }
-        // 底部音名
-        for (let i = 0; i < numStrings; i++) {
-            const x = margin + i * stringSpacing;
-            const f = frets[i];
-            if (f >= 0) {
-                const notePC = ((this.effectiveMidi(openMidis[i],f,i)%12)+12)%12;
-                html += `<text x="${x}" y="${h - 3}" text-anchor="middle" font-size="8" fill="var(--text-sub)">${NOTE_NAMES[notePC]}</text>`;
-            }
-        }
-        html += '</svg>';
-        return html;
     },
 
     prevVoicing() {
@@ -4622,31 +4249,9 @@ const ChordLib = {
         this.renderChord();
     },
 
-    openVoicingGallery() {
-        if(!this.voicings.length){toast('当前没有可展开的指型');return;}
-        document.getElementById('voicing-gallery')?.remove();
-        const modal=document.createElement('section');modal.id='voicing-gallery';modal.className='voicing-gallery';
-        const current=this.voicings[this.voicingIdx],midis=current?this._shapeMidis(current.frets,this.getTuningNotes().map(noteToMidi)):[],bass=midis.length?((midis[0]%12)+12)%12:this.root;
-        const title=enharmonic(this.root)+(MusicTheory.chordDisplayNames[this.type]||this.type)+(bass!==this.root?'/'+enharmonic(bass):'');
-        modal.innerHTML=`<div class="voicing-gallery-head"><div><h2>${title} · 全部指型</h2><div class="sample-license-note">单击任意和弦图即可试听 · 共 ${this.voicings.length} 个</div></div><button class="btn-ios" onclick="ChordLib.closeVoicingGallery()">完成</button></div><div class="voicing-gallery-grid">${this.voicings.map((v,i)=>`<button class="voicing-card${i===this.voicingIdx?' selected':''}" onclick="ChordLib.chooseVoicingFromGallery(${i})"><span class="voicing-card-index">${i+1}/${this.voicings.length}</span>${this._renderChordSVG(v.frets)}</button>`).join('')}</div>`;
-        document.body.appendChild(modal);
-    },
     chooseVoicingFromGallery(i){this.voicingIdx=Math.max(0,Math.min(this.voicings.length-1,i));this.renderChord();this.playChord();document.querySelectorAll('.voicing-card').forEach((c,idx)=>c.classList.toggle('selected',idx===this.voicingIdx));},
     closeVoicingGallery(){document.getElementById('voicing-gallery')?.remove();},
 
-    playChord() {
-        if (this.voicings.length === 0) return;
-        const v = this.voicings[this.voicingIdx];
-        const tuningNotes = this.getTuningNotes();
-        const openMidis = tuningNotes.map(n => noteToMidi(n));
-        v.frets.forEach((f, i) => {
-            if (f >= 0) {
-                const midi = this.effectiveMidi(openMidis[i],f,i);
-                if(midi===null)return;
-                setTimeout(() => AudioEngine.playInstrument(midi, 0.9, 0.19, 'chord'), i * 38);
-            }
-        });
-    },
 };
 
 /* ============================================================
@@ -4690,13 +4295,13 @@ const ChordExplore = {
     },
     toggleNote(stringIdx,fret){const idx=this.selectedNotes.findIndex(n=>n.string===stringIdx&&n.fret===fret);if(idx>=0)this.selectedNotes.splice(idx,1);else{const open=this.getTuningNotes().map(noteToMidi),midi=this.effectiveMidi(open[stringIdx],fret,stringIdx);if(midi===null){toast('该品位位于变调夹之前，无法演奏');return;}this.selectedNotes=this.selectedNotes.filter(n=>n.string!==stringIdx);this.selectedNotes.push({string:stringIdx,fret,midi,pc:((midi%12)+12)%12});AudioEngine.playInstrument(midi,.5,.2,'explore');}this.renderFretboard();this.updateGuess();},
     updateGuess(){const display=document.getElementById('chord-guess-list');if(!display)return;if(this.selectedNotes.length<2){this.lastGuesses=[];display.innerHTML='<span><strong>和弦识别显示屏</strong><small>选择至少 2 个音符；蜘蛛泛音仅在点选 0 品时计入</small></span><span class="guess-open">展开 ›</span>';return;}this.lastGuesses=MusicTheory.guessChordsMidi(this.selectedNotes.map(n=>n.midi));const best=this.lastGuesses[0];if(!best){display.innerHTML='<span><strong>暂未匹配</strong><small>可继续选择音符</small></span><span class="guess-open">展开 ›</span>';return;}const confidence=Math.min(100,best.score);display.innerHTML=`<span><strong>${best.name}</strong><small>${best.inversionLabel} · ${confidence}% · ${best.chordPCs.map(enharmonic).join(' ')}</small></span><span class="guess-open">查看 ${this.lastGuesses.length} 项 ›</span>`;},
-    openGuessGallery(){if(!this.lastGuesses.length){toast('请先在指板上选择至少 2 个音符');return;}document.getElementById('guess-gallery-modal')?.remove();const modal=document.createElement('div');modal.id='guess-gallery-modal';modal.className='practice-modal';modal.innerHTML=`<div class="practice-modal-card"><h3>最接近的和弦</h3><div class="sample-license-note">按真实最低音识别原位与转位；需手动点“加入编排”。</div><div class="guess-gallery-list">${this.lastGuesses.map((g,i)=>`<div class="guess-gallery-row"><span><strong>${i+1}. ${g.name}</strong><small>${g.inversionLabel||'原位'} · ${Math.min(100,g.score)}% · ${g.chordPCs.map(enharmonic).join(' ')}</small></span><button class="btn-ios" onclick="ChordExplore.addGuessByIndex(${i})">加入</button></div>`).join('')}</div><button class="btn-ios active" style="margin-top:12px;width:100%" onclick="document.getElementById('guess-gallery-modal').remove()">完成</button></div>`;document.body.appendChild(modal);},
+    openGuessGallery(){if(!this.lastGuesses.length){toast('请先在指板上选择至少 2 个音符');return;}document.getElementById('guess-gallery-modal')?.remove();const modal=document.createElement('div');modal.id='guess-gallery-modal';modal.className='practice-modal';modal.innerHTML=`<div class="practice-modal-card"><h3>最接近的和弦</h3><div class="sample-license-note">按真实最低音识别原位与转位；需手动点“加入编排”。</div><div class="guess-gallery-list">${this.lastGuesses.map((g,i)=>`<div class="guess-gallery-row"><span><strong>${i+1}. ${g.name}</strong><small>${g.inversionLabel||'原位'} · 音级匹配 ${g.score}% · ${MusicTheory.getChordNotes(g.root,g.typeName).join(' ')}</small></span><button class="btn-ios" onclick="ChordExplore.addGuessByIndex(${i})">加入</button></div>`).join('')}</div><button class="btn-ios active" style="margin-top:12px;width:100%" onclick="document.getElementById('guess-gallery-modal').remove()">完成</button></div>`;document.body.appendChild(modal);},
     addGuessByIndex(index){const guess=this.lastGuesses[index];if(!guess)return;this.addToArrangement(guess);document.getElementById('guess-gallery-modal')?.remove();toast(`已加入 ${guess.name}`);},
     addToArrangement(chordGuess){this.arrangement.push(chordGuess);this.renderArrangement();},
     renderArrangement(){const bar=document.getElementById('chord-arrange-bar');if(!bar)return;if(!this.arrangement.length){bar.innerHTML='<span style="color:var(--text-sub);font-size:12px">点击指板选择音符，推测和弦后点确认添加</span>';return;}bar.innerHTML='';this.arrangement.forEach((ch,i)=>{const item=document.createElement('div');item.className='chord-arrange-item';item.innerHTML=`<span>${ch.name}</span><div class="remove-btn" onclick="ChordExplore.removeArrangement(${i})">×</div>`;bar.appendChild(item);});},
     removeArrangement(index){this.arrangement.splice(index,1);this.renderArrangement();},
     playArrangement(){if(!this.arrangement.length){toast('请先添加和弦');return;}this.arrangement.forEach((ch,index)=>setTimeout(()=>{const intervals=MusicTheory.chordTemplates[ch.typeName];if(!intervals)return;intervals.forEach((iv,i)=>setTimeout(()=>AudioEngine.playInstrument(60+ch.root+iv,.8,.16,'explore'),i*34));},index*800));},
-    clearArrangement(){this.arrangement=[];this.renderArrangement();toast('已清空编排');}
+    clearArrangement(){this.stopArrangement();this.arrangement=[];this.renderArrangement();toast('已清空编排');}
 };
 
 const CirclePage = {
@@ -4705,10 +4310,26 @@ const CirclePage = {
     majorKeys: [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5],
     majorLabels: ['C','G','D','A','E','B','F#','Db','Ab','Eb','Bb','F'],
     minorKeys: [9, 4, 11, 6, 1, 8, 3, 10, 5, 0, 7, 2],
-    minorLabels: ['Am','Em','Bm','F#m','C#m','G#m','Ebm','Bbm','Fm','Cm','Gm','Dm'],
+    minorLabels: ['Am','Em','Bm','F#m','C#m','G#m','D#m','Bbm','Fm','Cm','Gm','Dm'],
     prevKeyPC: -1,
 
-    noteName(pc){const sharp=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],flat=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'],standard=['C','D♭','D','E♭','E','F','F♯/G♭','G','A♭','A','B♭','B'];return (this.direction==='up'?sharp:this.direction==='down'?flat:standard)[((pc%12)+12)%12];},
+    noteName(pc,minor=false){
+        const major=(pc+(minor?3:0)+12)%12;
+        if(this.direction==='down'&&major===6)return minor?'E♭':'G♭';
+        return this.keyLabel(pc,minor);
+    },
+    keyLabel(pc,minor=false){
+        const idx=this.majorKeys.indexOf((pc+(minor?3:0)+12)%12);
+        const name=minor?this.minorLabels[idx].slice(0,-1):this.majorLabels[idx];
+        return name.replace('#','♯').replace('b','♭');
+    },
+    degreeLabel(tonic,degree,semitones){
+        const letters='CDEFGAB', naturals=[0,2,4,5,7,9,11];
+        const start=letters.indexOf(tonic[0]), next=(start+degree-1)%7;
+        const pitch=naturals[start]+(tonic.includes('♯')?1:tonic.includes('♭')?-1:0)+semitones;
+        const shift=(pitch-naturals[next]+18)%12-6;
+        return letters[next]+(shift<0?'♭':'♯').repeat(Math.abs(shift));
+    },
     pathPCs(){return this.direction==='up'?[0,7,2,9,4,11,6]:this.direction==='down'?[0,5,10,3,8,1,6]:this.majorKeys;},
     signature(pc,isMinor=false){if(this.direction==='standard')return MusicTheory.getKeySignature(pc,isMinor);const major=isMinor?(pc+3)%12:pc,idx=this.pathPCs().indexOf(major);if(idx>=0)return this.direction==='up'?{sharps:idx,flats:0}:{sharps:0,flats:idx};return MusicTheory.getKeySignature(pc,isMinor);},
     accidentalNotes(pc,isMinor=false){const sig=this.signature(pc,isMinor),sharpOrder=[6,1,8,3,10,5,0],flatOrder=[10,3,8,1,6,11,4];return {sharps:sharpOrder.slice(0,sig.sharps),flats:flatOrder.slice(0,sig.flats)};},
@@ -4768,13 +4389,13 @@ const CirclePage = {
             if (isSelected) fill = 'var(--prim)';
             const textFill = isSelected ? '#fff' : 'var(--text-sub)';
             html += `<circle cx="${x}" cy="${y}" r="18" fill="${fill}" stroke="var(--border)" stroke-width="1" style="cursor:pointer" onclick="CirclePage.selectKey(${pc},true)"/>`;
-            html += `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10" fill="${textFill}" font-weight="600" style="pointer-events:none">${this.noteName(pc)}m</text>`;
+            html += `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10" fill="${textFill}" font-weight="600" style="pointer-events:none">${this.noteName(pc,true)}m</text>`;
         }
         // 方向标注
         html += this.direction==='standard'?`<text x="${cx}" y="${cy+34}" font-size="8" fill="var(--text-sub)" text-anchor="middle">顺时针纯五度 · 逆时针纯四度</text>`:`<text x="${cx + R1 + 28}" y="${cy - 5}" font-size="9" fill="var(--text-sub)" text-anchor="start">升号 →</text><text x="${cx - R1 - 28}" y="${cy - 5}" font-size="9" fill="var(--text-sub)" text-anchor="end">← 降号</text>`;
         // 中心信息
         if (this.selectedKey >= 0) {
-            const keyName = this.noteName(this.selectedKey);
+            const keyName = this.noteName(this.selectedKey,this.selectedMinor);
             const fullName = this.selectedMinor ? keyName + 'm' : keyName;
             html += `<text x="${cx}" y="${cy - 5}" text-anchor="middle" font-size="14" fill="var(--prim)" font-weight="800">${fullName}</text>`;
         }
@@ -4797,6 +4418,7 @@ const CirclePage = {
 
     selectKey(pc, isMinor) {
         this.prevKeyPC = this.selectedKey;
+        this.prevKeyMinor = this.selectedMinor;
         if (this.selectedKey === pc && this.selectedMinor === isMinor) {
             this.selectedKey = -1;
         } else {
@@ -4811,7 +4433,7 @@ const CirclePage = {
     updateCounter() {
         const sharpsEl = document.getElementById('sf-sharps');
         const summary=document.querySelector('.circle-compose summary');
-        if(summary){let label=summary.querySelector('small');if(!label){label=document.createElement('small');summary.append(label);}label.textContent=this.selectedKey<0?'先选调':this.noteName(this.selectedKey)+(this.selectedMinor?' 小调':' 大调');summary.parentNode.querySelectorAll('button').forEach((b,i)=>{if(i<2)b.disabled=this.selectedKey<0;});}
+        if(summary){let label=summary.querySelector('small');if(!label){label=document.createElement('small');summary.append(label);}label.textContent=this.selectedKey<0?'先选调':this.noteName(this.selectedKey,this.selectedMinor)+(this.selectedMinor?' 小调':' 大调');summary.parentNode.querySelectorAll('button').forEach((b,i)=>{if(i<2)b.disabled=this.selectedKey<0;});}
         const flatsEl = document.getElementById('sf-flats');
         const keyEl = document.getElementById('sf-key');
         if (this.selectedKey < 0) {
@@ -4821,7 +4443,7 @@ const CirclePage = {
         const sig=this.signature(this.selectedKey,this.selectedMinor);
         sharpsEl.textContent = sig.sharps;
         flatsEl.textContent = sig.flats;
-        keyEl.textContent = this.noteName(this.selectedKey) + (this.selectedMinor ? 'm' : '');
+        keyEl.textContent = this.noteName(this.selectedKey,this.selectedMinor) + (this.selectedMinor ? 'm' : '');
     },
 
     updateDetail() {
@@ -4835,7 +4457,7 @@ const CirclePage = {
         panel.style.display = 'block';
         const pc = this.selectedKey;
         const isMinor = this.selectedMinor;
-        const keyName = this.noteName(pc);
+        const keyName = this.noteName(pc,isMinor);
         const fullName = isMinor ? keyName + ' 小调' : keyName + ' 大调';
         info.textContent = fullName;
         let html = '';
@@ -4847,13 +4469,13 @@ const CirclePage = {
             html += `<div style="font-weight:700;color:var(--prim);margin-bottom:6px">${fullName}</div>`;
             html += `<div class="analysis-row"><span class="analysis-key">属音 (V)</span><span class="analysis-val">${enharmonic(dominant)}</span></div>`;
             html += `<div class="analysis-row"><span class="analysis-key">下属音 (IV)</span><span class="analysis-val">${enharmonic(subdominant)}</span></div>`;
-            html += `<div class="analysis-row"><span class="analysis-key">关系${isMinor ? '大调' : '小调'}</span><span class="analysis-val">${enharmonic(relative)}${isMinor ? '' : 'm'}</span></div>`;
+            html += `<div class="analysis-row"><span class="analysis-key">关系${isMinor ? '大调' : '小调'}</span><span class="analysis-val">${this.noteName(relative,!isMinor)}${isMinor ? '' : 'm'}</span></div>`;
             html += `<div class="analysis-row"><span class="analysis-key">调号</span><span class="analysis-val">${sig.sharps > 0 ? sig.sharps + '个升号' : sig.flats > 0 ? sig.flats + '个降号' : '无升降号'}</span></div>`;
             if (accNotes.sharps.length > 0) html += `<div class="analysis-row"><span class="analysis-key">升号音</span><span class="analysis-val">${['F♯','C♯','G♯','D♯','A♯','E♯','B♯'].slice(0,sig.sharps).join(' ')}</span></div>`;
             if (accNotes.flats.length > 0) html += `<div class="analysis-row"><span class="analysis-key">降号音</span><span class="analysis-val">${['B♭','E♭','A♭','D♭','G♭','C♭','F♭'].slice(0,sig.flats).join(' ')}</span></div>`;
             // 变化音标记
-            if (this.prevKeyPC >= 0 && this.prevKeyPC !== pc) {
-                const prevSig = this.signature(this.prevKeyPC, isMinor);
+            if (this.prevKeyPC >= 0 && (this.prevKeyPC !== pc || this.prevKeyMinor !== isMinor)) {
+                const prevSig = this.signature(this.prevKeyPC, this.prevKeyMinor);
                 const newSig = sig;
                 if (newSig.sharps > prevSig.sharps) {
                     html += `<div style="margin-top:4px;padding:6px;background:rgba(255,159,10,.1);border-radius:8px;font-size:12px;color:var(--orange)">新增升号: ${['F♯','C♯','G♯','D♯','A♯','E♯','B♯'][Math.max(0,newSig.sharps-1)]}</div>`;
@@ -4880,7 +4502,7 @@ const CirclePage = {
             html += `<div style="font-weight:700;color:var(--prim);margin-bottom:6px">${fullName} 音阶指板</div>`;
             html += `<div style="font-size:12px;color:var(--text-sub);margin-bottom:4px">唱名: ${scaleNotes.map((n,i) => SOLFEGE[i] + '=' + enharmonic(n)).join('  ')}</div>`;
             if (this.prevKeyPC >= 0) {
-                const prevScale = MusicTheory.getScaleNotes(this.prevKeyPC, isMinor ? 'Natural Minor' : 'Major');
+                const prevScale = MusicTheory.getScaleNotes(this.prevKeyPC, this.prevKeyMinor ? 'Natural Minor' : 'Major');
                 const changed = [];
                 scaleNotes.forEach((n, i) => { if (n !== prevScale[i]) changed.push({ from: enharmonic(prevScale[i]), to: enharmonic(n), degree: SOLFEGE[i] }); });
                 if (changed.length > 0) {
@@ -4898,11 +4520,11 @@ const CirclePage = {
             if (!isMinor) {
                 html += `<div class="analysis-row"><span class="analysis-key">属调</span><span class="analysis-val">${enharmonic(dominant)} 大调</span></div>`;
                 html += `<div class="analysis-row"><span class="analysis-key">下属调</span><span class="analysis-val">${enharmonic(subdominant)} 大调</span></div>`;
-                html += `<div class="analysis-row"><span class="analysis-key">关系小调</span><span class="analysis-val">${enharmonic(relMinor)} 小调</span></div>`;
+                html += `<div class="analysis-row"><span class="analysis-key">关系小调</span><span class="analysis-val">${this.noteName(relMinor,true)} 小调</span></div>`;
                 html += `<div class="analysis-row"><span class="analysis-key">同主音小调</span><span class="analysis-val">${enharmonic(pc)} 小调</span></div>`;
             } else {
                 const relMajor = (pc + 3) % 12;
-                html += `<div class="analysis-row"><span class="analysis-key">关系大调</span><span class="analysis-val">${enharmonic(relMajor)} 大调</span></div>`;
+                html += `<div class="analysis-row"><span class="analysis-key">关系大调</span><span class="analysis-val">${this.noteName(relMajor)} 大调</span></div>`;
                 html += `<div class="analysis-row"><span class="analysis-key">属调</span><span class="analysis-val">${enharmonic(dominant)} 小调</span></div>`;
                 html += `<div class="analysis-row"><span class="analysis-key">下属调</span><span class="analysis-val">${enharmonic(subdominant)} 小调</span></div>`;
                 html += `<div class="analysis-row"><span class="analysis-key">同主音大调</span><span class="analysis-val">${enharmonic(pc)} 大调</span></div>`;
@@ -4928,7 +4550,7 @@ const CirclePage = {
     },
     renderFretboard(){const area=document.getElementById('cof-fretboard-area');if(this.selectedKey<0){area.style.display='none';return;}area.style.display='block';area.innerHTML=`<div class="cof-board-toolbar"><button class="btn-ios" onclick="CirclePage.openFretboardModal()">展开 24 品指板</button></div>${this._buildFretboardSvg(12,'landscape')}`;},
     playFretNote(midi){AudioEngine.playInstrumentOnce(midi,.7,.24,'circle',`cof-${midi}`);},
-    openFretboardModal(){if(this.selectedKey<0){toast('请先选择一个调');return;}document.getElementById('cof-fretboard-modal')?.remove();this.fretZoom=1;const modal=document.createElement('section');modal.id='cof-fretboard-modal';modal.className='cof-fretboard-modal';modal.innerHTML=`<div class="cof-modal-head"><h2>${this.noteName(this.selectedKey)}${this.selectedMinor?' 小调':' 大调'} · 24 品指板</h2><div class="cof-modal-actions"><button class="btn-ios" onclick="CirclePage.toggleFretboardOrientation()" id="cof-orientation-btn">横向</button><button class="btn-ios" onclick="CirclePage.setFretboardZoom(-.15)">－</button><span class="cof-zoom-readout" id="cof-zoom-readout">100%</span><button class="btn-ios" onclick="CirclePage.setFretboardZoom(.15)">＋</button><button class="btn-ios" onclick="CirclePage.closeFretboardModal()">完成</button></div></div><div class="cof-modal-scroll" id="cof-modal-scroll"><div class="cof-modal-canvas" id="cof-modal-canvas">${this._buildFretboardSvg(24,this.fretOrientation)}</div></div>`;document.body.appendChild(modal);this._bindFretboardGestures();},
+    openFretboardModal(){if(this.selectedKey<0){toast('请先选择一个调');return;}document.getElementById('cof-fretboard-modal')?.remove();this.fretZoom=1;const modal=document.createElement('section');modal.id='cof-fretboard-modal';modal.className='cof-fretboard-modal';modal.innerHTML=`<div class="cof-modal-head"><h2>${this.noteName(this.selectedKey,this.selectedMinor)}${this.selectedMinor?' 小调':' 大调'} · 24 品指板</h2><div class="cof-modal-actions"><button class="btn-ios" onclick="CirclePage.toggleFretboardOrientation()" id="cof-orientation-btn">横向</button><button class="btn-ios" onclick="CirclePage.setFretboardZoom(-.15)">－</button><span class="cof-zoom-readout" id="cof-zoom-readout">100%</span><button class="btn-ios" onclick="CirclePage.setFretboardZoom(.15)">＋</button><button class="btn-ios" onclick="CirclePage.closeFretboardModal()">完成</button></div></div><div class="cof-modal-scroll" id="cof-modal-scroll"><div class="cof-modal-canvas" id="cof-modal-canvas">${this._buildFretboardSvg(24,this.fretOrientation)}</div></div>`;document.body.appendChild(modal);this._bindFretboardGestures();},
     closeFretboardModal(){document.getElementById('cof-fretboard-modal')?.remove();},
     toggleFretboardOrientation(){this.fretOrientation=this.fretOrientation==='landscape'?'portrait':'landscape';const canvas=document.getElementById('cof-modal-canvas');if(canvas)canvas.innerHTML=this._buildFretboardSvg(24,this.fretOrientation);const btn=document.getElementById('cof-orientation-btn');if(btn)btn.textContent=this.fretOrientation==='landscape'?'横向':'竖向';this.fretZoom=1;this.setFretboardZoom(0);},
     setFretboardZoom(delta){this.fretZoom=Math.max(.65,Math.min(2.4,this.fretZoom+delta));const canvas=document.getElementById('cof-modal-canvas'),svg=canvas?.querySelector('svg');if(canvas&&svg){const w=parseFloat(svg.getAttribute('width')),h=parseFloat(svg.getAttribute('height'));canvas.style.transform=`scale(${this.fretZoom})`;canvas.style.width=`${w*this.fretZoom}px`;canvas.style.height=`${h*this.fretZoom}px`;}const readout=document.getElementById('cof-zoom-readout');if(readout)readout.textContent=`${Math.round(this.fretZoom*100)}%`;},
@@ -5325,7 +4947,7 @@ const TheoryPage = {
             { title: '大调音阶', content: '大调音阶由7个音组成，音程结构为：全-全-半-全-全-全-半 (W-W-H-W-W-W-H)。\n\n以C大调为例：C D E F G A B C\n• C→D 全音(2个半音)\n• D→E 全音\n• E→F 半音\n• F→G 全音\n• G→A 全音\n• A→B 全音\n• B→C 半音\n\n大调色彩明亮、开朗。', demo: 'majorScale' },
             { title: '小调音阶', content: '小调有三种形式：\n• 自然小调：全-半-全-全-半-全-全 (W-H-W-W-H-W-W)\n• 和声小调：在自然小调基础上升高第VII级\n• 旋律小调：上行升高VI、VII级，下行还原\n\n小调色彩暗淡、忧郁。关系大小调共享相同的调号，如C大调与A小调。', demo: 'minorScale' },
             { title: '教会调式', content: '七种教会调式分别以音阶的不同音级为主音：\n• Ionian（伊奥尼亚）= 大调\n• Dorian（多利亚）：全-半-全-全-全-半-全\n• Phrygian（弗里几亚）：半-全-全-全-半-全-全\n• Lydian（利底亚）：全-全-全-半-全-全-半\n• Mixolydian（混合利底亚）：全-全-半-全-全-半-全\n• Aeolian（爱奥利亚）= 自然小调\n• Locrian（洛克里亚）：半-全-全-半-全-全-全', demo: 'modes' },
-            { title: '五声音阶', content: '五声音阶只有5个音，广泛用于东方音乐和布鲁斯。\n\n大调五声音阶：1 2 3 5 6（去掉大调的4和7级）\n小调五声音阶：1 b3 4 5 b7（去掉小调的2和6级）\n\n五声音阶的特点是没有半音，因此任何两个音之间都不会产生不协和感，非常适合即兴演奏。', demo: 'pentatonic' },
+            { title: '五声音阶', content: '五声音阶只有5个音，广泛用于东方音乐和布鲁斯。\n\n大调五声音阶：1 2 3 5 6（去掉大调的4和7级）\n小调五声音阶：1 b3 4 5 b7（去掉小调的2和6级）\n\n这两种五声音阶没有相邻半音。即兴时先听伴奏和弦，再选择落点。', demo: 'pentatonic' },
         ],
         3: [ // 和弦与和声
             { title: '三和弦构造', content: '三和弦由三个音按三度叠加构成：\n• 大三和弦(Maj)：大三度+小三度 [0,4,7]\n• 小三和弦(Min)：小三度+大三度 [0,3,7]\n• 增三和弦(aug)：大三度+大三度 [0,4,8]\n• 减三和弦(dim)：小三度+小三度 [0,3,6]\n\n挂留和弦用2度或4度替代3度：sus2 [0,2,7]，sus4 [0,5,7]', demo: 'triads' },
@@ -6050,7 +5672,7 @@ const TheoryPage = {
 
     clearTheoryCof(){this.cofSelections=[];this.updateTheoryCofReadout(this.currentCategory===4&&this.currentTopic===2?'cofRelation':'cofBasic');},
 
-    _cofName(item){const names=['C','D♭','D','E♭','E','F','F♯/G♭','G','A♭','A','B♭','B'];return names[item.pc]+(item.minor?'m':'');},
+    _cofName(item){return CirclePage.keyLabel(item.pc,item.minor)+(item.minor?'m':'');},
     _cofScale(item){const intervals=MusicTheory.scaleTemplates[item.minor?'Natural Minor':'Major']||[0,2,4,5,7,9,11];return intervals.map(i=>(item.pc+i)%12);},
 
     updateTheoryCofReadout(demoType){
@@ -6076,8 +5698,8 @@ const InstrumentPage={
     _cat(){return this.instrument==='ukulele'?'尤克里里':this.instrument==='bass'?'贝斯':'吉他';},
     _defaultTuning(){return this.instrument==='ukulele'?'Uke High G':this.instrument==='bass'?'Bass 4-String':'Standard';},
     getTuning(){return this.customTuning||TUNINGS[this.tuningName]?.notes||TUNINGS[this._defaultTuning()].notes;},
-    setInstrument(type){this.instrument=['piano','guitar','ukulele','bass'].includes(type)?type:'guitar';this.tuningName=this._defaultTuning();this.customTuning=null;this.assignments={};this.heldFrets={};this.mutedStrings=new Set();this.resetChordLabel();this.renderTuningVisual();this.render();},
-    setTuning(name){if(name==='__custom__'){this.showCustomTuningDialog();return;}if(TUNINGS[name]){this.tuningName=name;this.customTuning=null;}this.assignments={};this.heldFrets={};this.mutedStrings=new Set();this.resetChordLabel();this.renderTuningVisual();this.closeTuningPicker();this.render();},
+    setInstrument(type){this.instrument=['piano','guitar','ukulele','bass'].includes(type)?type:'guitar';this.customTuningId=null;this.customTuningName='';this.tuningName=this._defaultTuning();this.customTuning=null;this.assignments={};this.heldFrets={};this.mutedStrings=new Set();this.resetChordLabel();this.renderTuningVisual();this.render();App.save();},
+    setTuning(name){if(name==='__custom__'){this.showCustomTuningDialog();return;}if(TUNINGS[name]){this.tuningName=name;this.customTuning=null;}this.assignments={};this.heldFrets={};this.mutedStrings=new Set();this.resetChordLabel();this.renderTuningVisual();this.closeTuningPicker();this.render();App.save();},
     renderTuningVisual(){
         const picker=document.getElementById('instrument-tuning-picker'),el=document.getElementById('instrument-tuning-visual');if(!picker||!el)return;
         picker.style.display=this.instrument==='piano'?'none':'block';if(this.instrument==='piano')return;
@@ -6129,8 +5751,14 @@ const InstrumentPage={
     selectChordCandidate(index){const input=document.getElementById('instrument-chord-name-input'),guess=this._nameGuesses?.[index];if(input&&guess)input.value=guess.name;},
     applyChordName(){const value=document.getElementById('instrument-chord-name-input')?.value.trim();if(!value){toast('名称不能为空');return;}this.manualChordName=value;if(this.activeMemoryIndex>=0&&this.memories[this.activeMemoryIndex]){this.memories[this.activeMemoryIndex].name=value;this.saveMemories();}this.closeChordNameEditor();this.updateChordConsole();this.renderMemories();},
     closeChordNameEditor(){document.getElementById('instrument-chord-name-modal')?.remove();},
-    rememberChord(){const changed=Object.keys(this.heldFrets).length||this.mutedStrings.size;if(!changed){toast('请先长按锁定指型或静音琴弦');return;}const midis=this.soundingMidis(),best=MusicTheory.guessChordsMidi(midis)[0],memory={id:Date.now(),name:this.manualChordName||best?.name||'自定义和弦',detectedName:best?.name||'',instrument:this.instrument,tuningName:this.tuningName,customTuning:this.customTuning?[...this.customTuning]:null,heldFrets:{...this.heldFrets},muted:[...this.mutedStrings],bassPc:best?.bassPc};this.memories.push(memory);this.activeMemoryIndex=this.memories.length-1;this.saveMemories();this.renderMemories();toast(`已记住 ${memory.name}`);},
-    loadMemory(index){const m=this.memories[index];if(!m)return;this.instrument=m.instrument||'guitar';this.tuningName=m.tuningName||this._defaultTuning();this.customTuning=m.customTuning?[...m.customTuning]:null;this.heldFrets={...m.heldFrets};this.mutedStrings=new Set(m.muted||[]);this.manualChordName=m.name||null;this.activeMemoryIndex=index;const type=document.getElementById('instrument-type');if(type)type.value=this.instrument;this.renderTuningVisual();this.render();},
+    rememberChord(){const changed=Object.keys(this.heldFrets).length||this.mutedStrings.size;if(!changed){toast('请先长按锁定指型或静音琴弦');return;}const midis=this.soundingMidis(),best=MusicTheory.guessChordsMidi(midis)[0],memory={id:Date.now(),name:this.manualChordName||best?.name||'自定义和弦',detectedName:best?.name||'',instrument:this.instrument,tuningName:this.tuningName,customTuning:this.customTuning?[...this.customTuning]:null,customTuningId:this.customTuningId,customTuningName:this.customTuningName,heldFrets:{...this.heldFrets},muted:[...this.mutedStrings],bassPc:best?.bassPc};this.memories.push(memory);this.activeMemoryIndex=this.memories.length-1;this.saveMemories();this.renderMemories();toast(`已记住 ${memory.name}`);},
+    loadMemory(index){const m=this.memories[index];if(!m)return;this.instrument=m.instrument||'guitar';this.tuningName=m.tuningName||this._defaultTuning();this.customTuning=m.customTuning?[...m.customTuning]:null;
+        const preset=m.customTuningId&&CustomTuningLibrary.get(m.customTuningId);
+        const linked=preset&&preset.tuning.join()===this.customTuning?.join();
+        this.customTuningName=linked?preset.name:m.customTuningName||'';
+        this.customTuningId=linked?preset.id:null;
+        this.customStringCount=this.getTuning().length;
+        this.heldFrets={...m.heldFrets};this.mutedStrings=new Set(m.muted||[]);this.manualChordName=m.name||null;this.activeMemoryIndex=index;App.save();const type=document.getElementById('instrument-type');if(type)type.value=this.instrument;this.renderTuningVisual();this.render();},
     deleteMemory(index,e){e?.stopPropagation();this.memories.splice(index,1);if(this.activeMemoryIndex===index)this.activeMemoryIndex=-1;else if(this.activeMemoryIndex>index)this.activeMemoryIndex--;this.saveMemories();this.renderMemories();},
     moveMemory(index,delta,e){e?.stopPropagation();const to=index+delta;if(to<0||to>=this.memories.length)return;[this.memories[index],this.memories[to]]=[this.memories[to],this.memories[index]];if(this.activeMemoryIndex===index)this.activeMemoryIndex=to;else if(this.activeMemoryIndex===to)this.activeMemoryIndex=index;this.saveMemories();this.renderMemories();},
     togglePalette(){this.paletteCollapsed=!this.paletteCollapsed;this.renderMemories();},
@@ -6226,6 +5854,7 @@ const Settings = {
 
     setTunerGate(v) {
         const val = parseInt(v) / 1000;
+        document.getElementById('set-tuner-gate').value=String(v);
         Tuner.gateThreshold = val;
         document.getElementById('set-tuner-gate-val').textContent = val.toFixed(3);
         this.save();
@@ -6234,6 +5863,7 @@ const Settings = {
     setPracticeGate(v) {
         const val = parseInt(v) / 1000;
         Practice.gateThreshold = val;
+        document.getElementById('set-practice-gate').value = v;
         document.getElementById('set-practice-gate-val').textContent = val.toFixed(3);
         this.save();
     },
@@ -6242,12 +5872,14 @@ const Settings = {
         const pct = parseFloat(v);
         const gain = Math.pow(pct / 100, 2);
         if (AudioEngine.reverbGainNode) AudioEngine.reverbGainNode.gain.value = gain;
+        document.getElementById('set-reverb').value = pct;
         document.getElementById('set-reverb-val').textContent = Math.round(pct) + '%';
         this.save();
     },
 
     setReverbType(val) {
         AudioEngine.setReverbType(val);
+        document.getElementById('set-reverb-type').value = val;
         this.save();
     },
 
@@ -6255,6 +5887,7 @@ const Settings = {
         const f = parseFloat(val);
         if (!isNaN(f) && f > 0) {
             AudioEngine.setReverbDecay(f);
+            document.getElementById('set-reverb-decay').value = f;
             document.getElementById('set-reverb-decay-val').textContent = f.toFixed(1) + 's';
             this.save();
         }
@@ -6346,6 +5979,7 @@ const Settings = {
     setAdaptiveLayout(value){LayoutEngine.setEnabled(value);const el=document.getElementById('set-adaptive-layout');if(el)el.checked=!!value;this.save();toast(value?'界面自适应已开启':'界面自适应已关闭');},
 
     save() {
+        if (this.restoring) return;
         const s = {
             settingsVersion: 13,
             inputGain: AudioEngine.inputGain,
@@ -6376,12 +6010,33 @@ const App = {
 
     async init() {
         const mask = document.getElementById('start-mask');
-        if (mask) mask.style.display = 'none';
+        if (mask && !mask.classList.contains('fade-out')) mask.style.display = 'none';
 
-        LayoutEngine.init();
+        this._readyV34=true;
+        this._suppressSaveV34=true;
+        try {
+            LayoutEngine.init();
+            if (!AudioEngine.ctx) await AudioEngine.init();
+            this.initPages();
+            SightSinging.init();
+            PWAInstall.init();
+            PWAUpdate.init();
+            AudioEngine.prepareMutedC01();
+            GlobalCapo.apply(false);
+            InstrumentTone.syncButton();
+            SightSinging.syncModeFilterUI();
+            SightSinging.bindPhraseSwipe();
+            if(SightSinging.exercise){SightSinging.updateCard();SightSinging.renderScore();}
+            SightSinging.bindSettingsModal();
+            document.documentElement.dataset.appVersion='13.5.39';
+            document.documentElement.dataset.coreReady='true';
+        } finally { this._suppressSaveV34=false; }
+        AudioEngine.loadAccentSample?.('accent_cc0_02');
+        if(this.currentPage==='tuner')void AudioEngine.ensureMicrophone();
+    },
 
-        if (!AudioEngine.ctx) await AudioEngine.init();
-
+    // Shared by regular startup and the silent embedded chord workbench.
+    initPages() {
         this.detectSystemTheme();
 
         Tuner.init();
@@ -6423,7 +6078,8 @@ const App = {
         if (!AudioEngine.ctx) await AudioEngine.init();
         AudioEngine.playIntro();
         mask.classList.add('fade-out');
-        setTimeout(() => { this.init(); }, 1000);
+        setTimeout(() => { mask.style.display = 'none'; }, 1000);
+        await this.init();
     },
 
     setTheme(theme, manual = true) {
@@ -6445,12 +6101,22 @@ const App = {
 
     goPage(name, navItem) {
         const previous = this.currentPage;
+        if(!document.getElementById('page-'+name))return;
+        if(previous!==name){
+            if(previous==='ear')EarTraining.leavePage?.();
+            if(previous==='metro')window.DrumWorkshop?.stop();
+            if(previous==='practice')SightMetronome.stop();
+            if(previous==='instrument')InstrumentPage.releasePerformance();
+            if(previous==='chord'){
+                ChordExplore.cancelNoteTaps();ChordLib.cancelAudition();ChordExplore.stopArrangement();
+            }
+        }
         this.currentPage = name;
         document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
         const page = document.getElementById('page-' + name);
         if (page) page.classList.add('active');
         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-        if (navItem) navItem.classList.add('active');
+        (navItem || document.querySelector(`.nav-item[data-page="${name}"]`))?.classList.add('active');
 
         const modeSwitch = document.getElementById('top-mode-switch');
         const pageTitle = document.getElementById('page-title');
@@ -6470,12 +6136,18 @@ const App = {
         }
 
         // 页面切换时停止练习录制
-        if (name !== 'practice' && Practice.isRecording) {
-            Practice.toggleRec();
+        if (previous === 'practice' && name !== 'practice') {
+            SightSinging.leavePractice();
         }
-        // 页面切换时停止节拍器
-        if (name !== 'metro' && Metro.playing) {
-            Metro.toggle();
+        if (previous === 'metro' && name !== 'metro') Metro.leavePage();
+        if(name==='tuner')void AudioEngine.ensureMicrophone();
+        else if(!Practice.isRecording&&!SightSinging.recording&&(AudioEngine.micStream||AudioEngine._micPromise))AudioEngine.releaseMicrophone();
+        if(name==='instrument')window.AppShell?.syncInstrumentLayout();
+        if(name==='metro')queueMicrotask(()=>Metro.mountVisualMetronome?.());
+        if(name==='chord'){
+            ChordLib.renderTuningVisual();
+            if(document.getElementById('chord-lookup-page')?.classList.contains('active'))ChordLib.ensureVoicingState();
+            else ChordExplore.init();
         }
         if (name === 'practice' && previous !== 'practice') {
             // 视唱主界面只显示谱题；仅自由练习需要生成瀑布流。

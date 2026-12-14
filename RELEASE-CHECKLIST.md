@@ -1,4 +1,18 @@
-# 音乐工具箱 Ultra · 13.5.35 发布检查
+# 音乐工具箱 Ultra · 13.5.39 发布检查
+
+- 用 `node tools/qa_attacks39.cjs` 在 44.1 和 48 kHz 下离线渲染 167 个打击采样。以首次达到各自峰值 5% 的采样点为音头，检查节拍器和编排两路相对计划拍点的偏差不超过 1 毫秒。检查五组叠音、校准失败后的首拍。真机另听外放和耳机。
+- 分别以 `chromium`、`webkit` 为参数运行 `node tools/qa_pegs39.cjs` 和 `node tools/qa_keywaves39.cjs`。检查弦钮外框、转向、手动拖动、减少动效、相邻黑白键、锁弦和警告。滑夹到十二品轻拨一弦，确认 E5 的正负偏差都能推动表针。
+- 在手机横竖屏、平板和桌面检查八种舞台、五套主题、日夜模式、玻璃、亮度、停止和返回。13/8 密集灯条要看得清当前拍。开启减少动效，检查前进节奏块达到 100%。播放作品时核对矩阵亮灯和实际鼓轨。
+- 检查调弦、变调夹、渐速、鼓轨、和弦、训练、游戏、练耳和视唱的浮层。320 × 668 下切换精简版和高级版，确认能直接看到「开始」和「完成并退出」。
+- 用 13.5.38 的离线快照测试更新、下载中断、同版本复查、重新打开、离线启动与回退。
+
+- `node tools/build_standalone.mjs`、`node tools/build_release.mjs`、`node tools/build_release.mjs --check`、`npm run qa`、`node tools/build_site.mjs`。分别核对站点和单文件不超过 30 MB。
+- 通过 Playwright 运行 `tools/qa_tuner36.cjs`、`tools/qa_display37.cjs`、`tools/qa_harmony36.cjs`、`tools/qa_link36.cjs`、`tools/qa_instrument36.cjs`、`tools/qa_rhythm36.mjs`、`tools/qa_sight36.mjs`、`tools/qa_glass36.cjs`。`NODE_PATH` 指向含 Playwright 的依赖目录。Chromium 可执行路径使用 `CHROMIUM_PATH`、`QA_BROWSER`、`PW_EXECUTABLE`，对照页另可指定 `WEBKIT_PATH`。
+- 切换五套主题的浅色和深色，检查琴头弦钮、按钮圆角和选中高光。验证四弦与六弦的拖动、复位、锁弦和变调夹显示。检查「更多练耳」选中状态和小屏视唱的谱面按钮。
+- 检查自动 D2 对六弦 E2、锁弦与解除、A4 改动、无信号复位。检查全局按钮与弹窗、关闭后重启、六组动态标签、静止停止绘制、切页释放、减少动效、上下文恢复及无 WebGL2 回退。离线冷启动后打开 `glass` 和 `glass.html`。
+- iPhone Safari、主屏幕独立模式及 Android Chrome 检验扬声器回声、真实乐器换弦、蓝牙切换、切后台返回、折射动画和持续演奏的发热。对比同一设备开关前后的节拍稳定性。
+
+## 13.5.35 发布检查
 
 核对高把位和弦图（`5fr` / `12fr`）把位文字与 6 弦根音外圈无碰撞、真实深色/浅色模式（`body[data-theme="dark"]` / `light`）下 88 键音高指针镂空炫光与邻近弦号清晰度、4 弦（尤克里里/贝斯）与特殊调弦下的斜杠和弦回退、`SYNC_CHORD_ACK` 与外部工作台 `matchedFret`/`tuning`/`tuningNotes` 字段对齐，以及特殊调弦搜索弹窗内自定义预设的统一弹窗删除与全局同步。
 

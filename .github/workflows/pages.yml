@@ -45,11 +45,11 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Verify complete offline release
-        run: node tools/build_release.mjs --check
+        run: node tools/build_release.mjs --check && node tools/build_site.mjs
       - name: Upload complete site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5

@@ -1,0 +1,9 @@
+# Release manifest entries are byte-checked during offline installation.
+/*.html -text
+/*.css -text
+/*.js -text
+/*.json -text
+/manifest.webmanifest -text
+/assets/** -text
+/icons/** -text
+/licenses/** -text

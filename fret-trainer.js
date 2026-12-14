@@ -22,33 +22,55 @@
  const opens=()=>I.getTuning().map(noteToMidi),prefix=()=>[I.instrument,I.getTuning().join(','),kind.value,zone.value].join('|')+'|',key=n=>prefix()+n.s+':'+n.f;
  const coords=n=>piano()?'琴键':`${opens().length-n.s} 弦 ${n.f} 品`,elFor=n=>stage.querySelector(piano()?`.piano-key[data-midi="${n.m}"]`:`.virtual-note-hit[data-string="${n.s}"][data-fret="${n.f}"]`);
  zone.replaceChildren(...[['auto','自动 · 可见把位'],['all','全指板'],['oct','1–12 品'],[0,'0–5 品'],[1,'1–5 品'],[5,'5–9 品'],[9,'9–13 品'],[13,'13–17 品']].map(([v,t])=>{const o=document.createElement('option');o.value=String(v);o.textContent=t;return o;}));
- function pool(){const bounds=stage.querySelector('.virtual-board-scroll')?.getBoundingClientRect()||stage.getBoundingClientRect(),open=piano()?[]:opens();return [...stage.querySelectorAll(piano()?'.piano-key[data-midi]':'.virtual-note-hit')].flatMap(el=>{const f=+el.dataset.fret,s=+el.dataset.string;if(!piano()&&(I.mutedStrings.has(s)||zone.value==='oct'&&(f<1||f>12)||/^\d+$/.test(zone.value)&&(f<+zone.value||f>+zone.value+(zone.value==='0'?5:4))))return [];if(zone.value==='auto'||piano()){const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(!r.width||x<bounds.left||x>bounds.right||y<bounds.top||y>bounds.bottom)return [];}return piano()?[{s:-1,f:+el.dataset.midi,m:+el.dataset.midi}]:[{s,f,m:open[s]+f}];});}
+ function pool(){
+   const outer=stage.getBoundingClientRect(),inner=stage.querySelector('.virtual-board-scroll')?.getBoundingClientRect()||outer;
+   const bounds={left:Math.max(0,outer.left,inner.left),right:Math.min(innerWidth,outer.right,inner.right),top:Math.max(0,outer.top,inner.top),bottom:Math.min(innerHeight,outer.bottom,inner.bottom)};
+   const open=piano()?[]:opens();
+   return [...stage.querySelectorAll(piano()?'.piano-key[data-midi]':'.virtual-note-hit')].flatMap(el=>{const f=+el.dataset.fret,s=+el.dataset.string;if(!piano()&&(I.mutedStrings.has(s)||zone.value==='oct'&&(f<1||f>12)||/^\d+$/.test(zone.value)&&(f<+zone.value||f>+zone.value+(zone.value==='0'?5:4))))return [];if(zone.value==='auto'||piano()){const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(!r.width||x<bounds.left||x>bounds.right||y<bounds.top||y>bounds.bottom)return [];}return piano()?[{s:-1,f:+el.dataset.midi,m:+el.dataset.midi}]:[{s,f,m:open[s]+f}];});}
+ function pianoLabels(hide){
+   for(const key of stage.querySelectorAll('.piano-key')){
+     const name=midiToName(+key.dataset.midi);
+     key.textContent=hide||key.classList.contains('black')&&!key.classList.contains('target')?'':name;
+     key.setAttribute('aria-label',hide?'琴键':name);
+   }
+ }
  const used=()=>Object.entries(ledger).filter(([k])=>k.startsWith(prefix())).map(([,v])=>v);
  function stats(){const rows=used(),all=rows.reduce((v,r)=>v+r.n,0),hits=rows.reduce((v,r)=>v+r.ok,0),ms=rows.reduce((v,r)=>v+r.ms,0);const weak=pool().filter(n=>ledger[key(n)]?.ok<ledger[key(n)]?.n).sort((a,b)=>{const x=ledger[key(a)],y=ledger[key(b)];return x.ok/x.n-y.ok/y.n;}).slice(0,2);record.textContent=all?`${all} 题 · 正确率 ${Math.round(100*hits/all)}% · 平均 ${(ms/all/1000).toFixed(1)} 秒${weak.length?' · 薄弱：'+weak.map(coords).join('、'):''}`:'本机记录 · 尚未作答';}
  function point(n){const el=elFor(n);if(!el)return;el.classList.add('game-anchor');const wrapper=el.closest('.virtual-board-scroll');if(wrapper){const a=el.getBoundingClientRect(),b=wrapper.getBoundingClientRect();if(a.bottom>b.bottom||a.top<b.top)wrapper.scrollTop+=a.top-b.top-b.height/2;if(a.right>b.right||a.left<b.left)wrapper.scrollLeft+=a.left-b.left-b.width/2;}}
  async function sound(n){const id=item;await AudioEngine.init();if(id===item&&active&&App.currentPage==='instrument')I.playInstrumentNote(n.m,.65,.2);}
  function ask(){clearTimeout(timer);if(!active||App.currentPage!=='instrument')return;stage.querySelectorAll('.game-anchor').forEach(e=>e.classList.remove('game-anchor'));result.textContent='';answers.replaceChildren();listen.hidden=true;picks.querySelector('[data-weak]').setAttribute('aria-pressed',String(review));stats();let list=pool();item=null;if(!list.length){q.textContent='当前范围没有可用位置，请调整范围或恢复琴弦。';return;}
-   const t=kind.value,ivs=[[12,'八度'],[7,'纯五度'],[3,'小三度'],[2,'大二度']];
+   const t=kind.value;if(piano())pianoLabels(t==='read');const ivs=[[12,'八度'],[7,'纯五度'],[3,'小三度'],[2,'大二度']];
    const pairs=n=>ivs.flatMap(([d,label])=>[1,-1].flatMap(sign=>list.filter(a=>a.m===n.m-sign*d).map(a=>({a,label,sign}))));
    if(t==='interval')list=list.filter(n=>pairs(n).length);if(!list.length){q.textContent='当前范围没有可练的音程';return;}
    const weak=list.filter(n=>{const r=ledger[key(n)];return r&&r.ok<r.n;});const n=rand(review&&weak.length?weak:list);if(review&&!weak.length)result.textContent='此范围暂无错题，先练随机题。';
-   const pc=n.m%12,task={n,at:performance.now(),done:false,check:v=>v.m%12===pc};item=task;let text='';
+   const pc=n.m%12,task={n,positions:list,at:performance.now(),done:false,check:v=>v.m%12===pc};item=task;let text='';
    if(t==='name')text=`找到 ${names[pc]} · 任一正确位置`;
    if(t==='read'){text='亮起的位置是什么音？';point(n);names.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>answer(i===pc,null,name);answers.append(b);});}
    if(t==='axis'){const horizontal=Math.random()<.5;text=`${horizontal?(opens().length-n.s)+' 弦':n.f+' 品'}上找到 ${names[pc]}`;task.check=v=>v.m%12===pc&&(horizontal?v.s===n.s:v.f===n.f);}
-   if(t==='interval'){const p=rand(pairs(n));point(p.a);text=`从 ${coords(p.a)} ${p.sign===1?'向上':'向下'}找${p.label}`;task.check=v=>v.m===n.m;}
+   if(t==='interval'){const p=rand(pairs(n));task.anchor=p.a;point(p.a);text=`从 ${coords(p.a)} ${p.sign===1?'向上':'向下'}找${p.label}`;task.check=v=>v.m===n.m;}
    if(t==='ear'){text='听音找位置 · 八度也要相同';task.check=v=>v.m===n.m;listen.hidden=false;void sound(n);}
    if(t==='degree'){const chord=Math.random()<.5,deg=rand(chord?[[0,'根音'],[4,'三音'],[7,'五音'],[10,'七音']]:[[0,'一级'],[2,'二级'],[4,'三级'],[5,'四级'],[7,'五级'],[9,'六级'],[11,'七级']]);text=`在 ${names[(pc-deg[0]+12)%12]}${chord?' 属七和弦':' 大调'}中找${deg[1]}`;}
    const label=document.createElement('small'),target=document.createElement('b');label.textContent=modes[t]+(piano()?' · 琴键':' · '+zone.selectedOptions[0].textContent);if(t==='axis'||t==='name'){const [before,after]=text.split(names[pc]),mark=document.createElement('mark');mark.textContent=names[pc];target.append(before,mark,after);}else target.textContent=text;q.replaceChildren(label,target);q.setAttribute('aria-live','polite');task.at=performance.now();}
- function answer(ok,pos,label){if(!item||item.done)return;item.done=true;const n=item.n,shown=ok&&pos?pos:n,k=key(shown),r=ledger[k]||{n:0,ok:0,ms:0};r.n++;r.ok+=Number(ok);r.ms+=Math.round(performance.now()-item.at);ledger[k]=r;try{localStorage.setItem(store,JSON.stringify(ledger));}catch{}point(shown);I.flashStudy(elFor(shown));result.textContent=`${ok?'正确':`你选了 ${pos?midiToName(pos.m):label||'其他音'}；答案示例`} · ${coords(shown)} ${midiToName(shown.m)}`;stats();if(ok)timer=setTimeout(ask,800);}
- function press(e){if(!active)return;const el=e.target.closest('.virtual-note-hit,.piano-key');if(!el)return;e.stopImmediatePropagation();if(!item||item.done||kind.value==='read')return;const v=piano()?{s:-1,f:+el.dataset.midi,m:+el.dataset.midi}:{s:+el.dataset.string,f:+el.dataset.fret,m:opens()[+el.dataset.string]+ +el.dataset.fret};if(!pool().some(n=>n.s===v.s&&n.f===v.f)){result.textContent='请选择本题范围内可用的位置。';return;}answer(item.check(v),v);}
+ function answer(ok,pos,label){if(!item||item.done)return;item.done=true;if(piano())pianoLabels(false);const n=item.n,shown=ok&&pos?pos:n,k=key(shown),r=ledger[k]||{n:0,ok:0,ms:0};r.n++;r.ok+=Number(ok);r.ms+=Math.round(performance.now()-item.at);ledger[k]=r;try{localStorage.setItem(store,JSON.stringify(ledger));}catch{}point(shown);I.flashStudy(elFor(shown));result.textContent=`${ok?'正确':`你选了 ${pos?midiToName(pos.m):label||'其他音'}；答案示例`} · ${coords(shown)} ${midiToName(shown.m)}`;stats();if(ok)timer=setTimeout(ask,800);}
+ function press(e){if(!active)return;const el=e.target.closest('.virtual-note-hit,.piano-key');if(!el)return;e.stopImmediatePropagation();if(!item||item.done||kind.value==='read')return;const v=piano()?{s:-1,f:+el.dataset.midi,m:+el.dataset.midi}:{s:+el.dataset.string,f:+el.dataset.fret,m:opens()[+el.dataset.string]+ +el.dataset.fret};if(!item.positions.some(n=>n.s===v.s&&n.f===v.f)){result.textContent='请选择本题范围内可用的位置。';return;}answer(item.check(v),v);}
  stage.addEventListener('pointerdown',press,true);stage.addEventListener('click',e=>{if(e.detail===0)press(e);},true);
  for(const event of ['pointerup','click','dblclick'])stage.addEventListener(event,e=>{if(active)e.stopImmediatePropagation();},true);
  function adapt(){if(piano()!==wasPiano){if(wasPiano)lastPianoKind=kind.value;else lastStringKind=kind.value;kind.value=piano()?lastPianoKind:lastStringKind;}wasPiano=piano();for(const o of kind.options){o.hidden=o.disabled=piano()&&o.value==='axis';o.textContent=piano()&&o.value==='name'?'给音找琴键':modes[o.value];}zone.parentElement.hidden=piano();}
- function tab(on){if(page.dataset.tab===(on?'game':'train'))return;clearTimeout(timer);active=on;page.dataset.tab=on?'game':'train';game.hidden=answers.hidden=!on;train.hidden=on;settings.open=false;options.hidden=on||panel.hidden;if(on)CagedLab.close();tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.boardTab===page.dataset.tab)));if(on){adapt();I.render();ask();}else{item=null;I.render();I.syncStudyStatus();}}
+ function tab(on){if(page.dataset.tab===(on?'game':'train'))return;I.releasePerformance();clearTimeout(timer);active=on;page.dataset.tab=on?'game':'train';game.hidden=answers.hidden=!on;train.hidden=on;settings.open=false;options.hidden=on||panel.hidden;if(on)CagedLab.close();tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.boardTab===page.dataset.tab)));if(on){adapt();item=null;I.render();if(!item)ask();}else{item=null;if(piano())pianoLabels(false);I.render();I.syncStudyStatus();}}
  page.dataset.tab='train';answers.hidden=true;tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{const name=b.dataset.boardTab,open=b.getAttribute('aria-expanded')!=='true';tab(name==='game');menu(open?name:null);});kind.onchange=zone.onchange=()=>{review=false;ask();menu(null);};listen.onclick=()=>item&&sound(item.n);question.querySelector('[data-next]').onclick=ask;picks.querySelector('[data-weak]').onclick=()=>{review=!review;ask();menu(null);};
  let lastBoard='';const savedRender=I.render.bind(I);I.render=function(...args){if(CagedLab.active&&!CagedLab.compatible())CagedLab.close();const r=savedRender(...args),signature=[I.instrument,I.getTuning().join(','),...I.mutedStrings].join('|');if(active&&lastBoard!==signature){review=false;adapt();ask();}else if(active&&item&&kind.value==='read')point(item.n);if(!active)I.syncStudyStatus();lastBoard=signature;return r;};new MutationObserver(()=>{if(!page.classList.contains('active')){CagedLab.run++;clearTimeout(timer);item=null;menu(null);I.closeTuningPicker();}else if(active&&!item)ask();}).observe(page,{attributes:true,attributeFilter:['class']});
  const playPiano=I.playPiano.bind(I);I.playPiano=function(m){I.flashStudy(stage.querySelector(`[onpointerdown="InstrumentPage.playPiano(${m})"]`));return playPiano(m);};
- const renderPiano=I.renderPiano.bind(I);I.renderPiano=function(el){renderPiano(el);if(!active)for(const k of el.querySelectorAll('.piano-key'))k.dataset.degree=I.studyNote?.(-1,0,+k.dataset.midi)||'';};
+ const renderPiano=I.renderPiano.bind(I);I.renderPiano=function(el){renderPiano(el);if(active&&kind.value==='read'&&!item?.done)pianoLabels(true);if(!active)for(const k of el.querySelectorAll('.piano-key'))k.dataset.degree=I.studyNote?.(-1,0,+k.dataset.midi)||'';};
+ let scrollFrame=0;
+ stage.addEventListener('scroll',()=>{
+   if(!active||!item||item.done||zone.value!=='auto'&&!piano())return;
+   cancelAnimationFrame(scrollFrame);
+   scrollFrame=requestAnimationFrame(()=>{
+     if(!active||!item||item.done||App.currentPage!=='instrument')return;
+     const visible=pool();
+     if(!visible.some(n=>n.s===item.n.s&&n.f===item.n.f)||item.anchor&&!visible.some(n=>n.s===item.anchor.s&&n.f===item.anchor.f))ask();
+     else item.positions=visible;
+   });
+ },true);
  window.FretTrainer={open(type,at){App.goPage('instrument');tab(true);if(type in modes&&!(piano()&&type==='axis'))kind.value=type;zone.value=String([0,1,5,9,13].includes(at)?at:'auto');ask();menu(null);},get active(){return active;}};window.MusicTips?.icons(page);
 })();

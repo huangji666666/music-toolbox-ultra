@@ -23,6 +23,32 @@ const Shell={
   const host=byId('page-settings');if(!host||byId('shell-appearance'))return;
   const section=document.createElement('details');section.id='shell-appearance';section.className='settings-section shell-appearance';
   section.innerHTML='<summary class="settings-title">外观与动效</summary><div class="skin-choices">'+skins.map(([id,label])=>`<button type="button" data-skin-choice="${id}" aria-pressed="false"><i></i>${label}</button>`).join('')+'</div><label>动效<select id="shell-motion"><option value="auto">自然动效 · 遵循系统设置</option><option value="reduced">减少动效</option></select></label>';
+  section.insertAdjacentHTML('beforeend','<div class="glass-setting"><label><input type="checkbox" id="glass-enabled">全局液态玻璃</label><button type="button" id="glass-compare">查看对照</button></div>');
+  let pending;
+  const loadGlass=()=>{
+    if(window.UltraGlass)return Promise.resolve(window.UltraGlass);
+    if(!pending)pending=new Promise((resolve,reject)=>{
+      const el=document.createElement('script'),inline=byId('glass-source');
+      const loaded=()=>window.UltraGlass?resolve(window.UltraGlass):reject();
+      if(inline){el.textContent=inline.textContent;document.head.append(el);el.remove();loaded();}
+      else{el.src='./liquid-glass.js';el.onload=loaded;el.onerror=reject;document.head.append(el);}
+    }).catch(()=>{pending=null;throw Error('glass');});
+    return pending;
+  };
+  const toggle=section.querySelector('#glass-enabled'),compare=section.querySelector('#glass-compare');
+  const failure=()=>{if(toggle.checked)toast('折射无法加载，已使用轻量高光');};
+  const applyGlass=()=>{
+    document.body.classList.toggle('glass-controls',toggle.checked);
+    if(!toggle.checked){window.UltraGlass?.enable(false);return;}
+    loadGlass().then(glass=>{if(toggle.checked)glass.enable(true)}).catch(failure);
+  };
+  toggle.onchange=()=>{save('glass',toggle.checked?'on':'off');applyGlass()};
+  compare.onclick=()=>loadGlass().then(glass=>glass.compare()).catch(failure);
+  toggle.checked=read('glass','on')==='on';
+  if(toggle.checked){
+    document.body.classList.add('glass-controls');
+    requestAnimationFrame(()=>{if(toggle.checked&&!window.UltraGlass)applyGlass()});
+  }
   for(const group of host.querySelectorAll(':scope > .settings-section')){
    const title=group.querySelector('.settings-title');if(group.contains(byId('set-theme'))){section.append(...group.querySelectorAll('.setting-row'));group.remove();continue;}
    const fold=document.createElement('details'),summary=document.createElement('summary');fold.className='settings-section';summary.className=title.className;summary.append(...title.childNodes);if(summary.textContent.trim()==='灵敏度')summary.lastChild.textContent='检测灵敏度';title.remove();group.before(fold);fold.append(summary,...group.children);group.remove();
@@ -40,7 +66,7 @@ const Shell={
   const rack=byId('strings-container'),range=byId('tuner-range');if(!rack||!range)return;
   const pair=document.createElement('div');pair.id='tuner-instruments';pair.className='tuner-instruments';
   const head=document.createElement('section');head.id='tuner-headstock';head.className='tuner-headstock';head.setAttribute('aria-label','吉他琴头，点击弦钮试听并锁定目标');
-  head.innerHTML='<div class="headstock-heading"><strong>琴头</strong><span class="headstock-direction-hint">左列 ↺ 逆时针 · 右列 顺时针 ↻</span></div><div class="headstock-frame"><div class="headstock-art">'+this.headstockSVG()+'</div><div class="headstock-string-rack"></div></div>';
+  head.innerHTML='<div class="headstock-heading"><strong>琴头</strong><span class="headstock-direction-hint">拧紧方向　左侧 ↺ · 右侧 ↻</span></div><div class="headstock-frame"><div class="headstock-art"></div><div class="headstock-string-rack"></div></div>';
   head.querySelector('.headstock-string-rack').appendChild(rack);range.before(pair);pair.append(head,range);
   const diagnostics=byId('tuner-diagnostics'),a4=byId('a4-box');
   const quick=document.createElement('div');quick.className='tuner-quick-controls';quick.innerHTML='<details class="tuner-settings-fold"><summary>检测与显示设置</summary><div class="tuner-settings-body"><div class="tuner-quick-detection"><button type="button" class="tuner-diagnostics-toggle">检测方式与设备</button></div><div class="tuner-quick-display" role="group" aria-label="调音器显示选项"><label>琴头图形<select id="tuner-headstock-display"><option value="on">显示</option><option value="off">隐藏图形</option></select></label><label>音名<select id="tuner-note-display"><option value="on">显示</option><option value="off">隐藏</option></select></label><label>弦号<select id="tuner-string-display"><option value="on">显示</option><option value="off">隐藏</option></select></label></div></div></details>';
@@ -57,7 +83,7 @@ const Shell={
   const positionFold=()=>{if(!fold.open)return;const a=gear.getBoundingClientRect(),top=Math.max(8,document.querySelector('.top-bar').getBoundingClientRect().bottom+4),bottom=document.querySelector('nav').getBoundingClientRect().top-5,body=fold.lastElementChild,below=bottom-a.bottom,up=a.top-top;body.style.right=Math.max(6,innerWidth-a.right)+'px';body.style.maxHeight=Math.max(100,Math.max(up,below)-6)+'px';body.style.top=below>=up?a.bottom+3+'px':'auto';body.style.bottom=below>=up?'auto':innerHeight-a.top+3+'px';};fold.ontoggle=positionFold;window.addEventListener('resize',positionFold);document.addEventListener('scroll',positionFold,true);document.addEventListener('pointerdown',e=>{if(!quick.contains(e.target))fold.open=false;},true);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fold.open){fold.open=false;gear.focus();}});
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.id='tuner-links';svg.setAttribute('aria-hidden','true');pair.append(svg);
   let frame=0;this.scheduleLinks=()=>{if(frame)return;frame=requestAnimationFrame(()=>{frame=0;this.drawLinks(pair,svg);});};if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(this.scheduleLinks);for(const el of [pair,range,head,range.querySelector('.tuner-range-keys')])if(el)ro.observe(el);}window.addEventListener('resize',this.scheduleLinks);
-  this.setLayout(read('tuner_layout','auto'));this.setTunerOption('headstock',read('tuner_headstock','on'));this.setTunerOption('note',read('peg_note','on'));this.setTunerOption('string',read('peg_string','on'));this.bindHeadstockControls();this.syncHeadstock();
+  this.setLayout(read('tuner_layout','auto'));this.setTunerOption('headstock',read('tuner_headstock','on'));this.setTunerOption('note',read('peg_note','on'));this.setTunerOption('string',read('peg_string','on'));this.syncHeadstock();
  },
  drawLinks(pair,svg){
   const box=svg.getBoundingClientRect();if(!box.width||!box.height)return;const buttons=[...byId('strings-container').querySelectorAll('.s-btn')],active=Tuner.lockedString>=0?Tuner.lockedString:Tuner.confirmedStringIdx,keys=pair.querySelector('.tuner-range-keys');if(!keys)return;
@@ -82,50 +108,97 @@ const Shell={
   for(const k of this.waveKeys){const pitch=+k.dataset.rangeMidi,on=lock==null||lock===pitch,focus=lock==null?k===nearest:lock===pitch,level=on?(Number.isFinite(m)?(focus?.38+.62*Math.max(0,1-Math.abs(m-pitch)/1.5):.18):focus?.94:.44):0;k.classList.toggle('wave-key',on);k.classList.toggle('linked-key',focus);const v=level.toFixed(2);if(k.style.getPropertyValue('--wave')!==v)k.style.setProperty('--wave',v);}
  },
  headstockSVG(count=6){
-  const rows=count===4?[357,633]:[250,470,690],half=count/2,leftKnobXs=[227,222,228],nutY=890,ringR=29;
-  const specs=Array.from({length:count},(_,i)=>{const left=i<half,row=left?half-1-i:i-half;return {i,stringNo:count-i,left,row,y:rows[row],postX:left?304:596,knobX:left?leftKnobXs[row]:900-leftKnobXs[row],nutX:372+156*i/(count-1),dir:left?-1:1,turns:2.35+i*.15};});
-  const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
-  const tangentFor=s=>{
-   const dx=s.nutX-s.postX,dy=nutY-s.y,distance=Math.hypot(dx,dy),phi=Math.atan2(dy,dx),delta=Math.acos(clamp(ringR/distance,-1,1));
-   const a1=phi-delta,a2=phi+delta,x1=s.postX+Math.cos(a1)*ringR,x2=s.postX+Math.cos(a2)*ringR;
-   const angle=s.left?(x1>x2?a1:a2):(x1<x2?a1:a2);
-   return {angle,x:s.postX+Math.cos(angle)*ringR,y:s.y+Math.sin(angle)*ringR};
-  };
-  const coilFor=(s,tangent)=>{
-   const steps=Math.max(72,Math.ceil(s.turns*60)),endR=7;
-   let d='';
-   for(let i=0;i<=steps;i++){
-    const t=i/steps,angle=tangent.angle+s.dir*t*s.turns*Math.PI*2,r=ringR-(ringR-endR)*Math.pow(t,1.12);
-    d+=`${i?'L':'M'}${(s.postX+Math.cos(angle)*r).toFixed(2)} ${(s.y+Math.sin(angle)*r).toFixed(2)}`;
-   }
-   return d;
-  };
-  specs.forEach(s=>{s.tangent=tangentFor(s);s.coil=coilFor(s,s.tangent);});
-  const strings=specs.map(s=>`<path class="headstock-string" d="M${s.nutX} ${nutY} L${s.tangent.x.toFixed(2)} ${s.tangent.y.toFixed(2)}"/><path class="headstock-tail" d="M${s.nutX} ${nutY} L${s.nutX} 932"/>`).join('');
-  const pegs=specs.map(s=>{
-   const direction=s.left?'M-15 13 A22 22 0 0 1 15 13 m-5 -5 l5 5 -5 5':'M15 13 A22 22 0 0 1 -15 13 m5 -5 l-5 5 5 5';
-   const angleMin=-135,angleMax=135;
-   return `<g class="head-peg-control" data-head-string="${s.i}" data-peg-control data-cx="${s.knobX}" data-cy="${s.y}" data-rotation="0" role="slider" tabindex="0" aria-valuemin="${angleMin}" aria-valuemax="${angleMax}" aria-valuenow="0" aria-label="第${s.stringNo}弦视觉弦钮，可拖动旋转，不改变音高"><title>第${s.stringNo}弦弦钮，${s.left?'逆时针':'顺时针'}收紧</title><g class="head-peg-rotor" transform="rotate(0 ${s.knobX} ${s.y})"><ellipse class="head-peg-glow" cx="${s.knobX}" cy="${s.y}" rx="30.5" ry="43" fill="none"/><ellipse class="head-peg-knob" cx="${s.knobX}" cy="${s.y}" rx="22" ry="34"/><ellipse class="head-peg-inner" cx="${s.knobX}" cy="${s.y}" rx="16" ry="26.5"/><line class="head-peg-pointer" x1="${s.knobX}" y1="${s.y}" x2="${s.knobX}" y2="${s.y-29}"/><circle class="head-peg-dot" cx="${s.knobX}" cy="${s.y-29}" r="2.2"/><circle class="head-peg-center" cx="${s.knobX}" cy="${s.y}" r="1.5"/><path class="head-peg-direction" d="${direction}" transform="translate(${s.knobX} ${s.y})"/></g><ellipse class="head-peg-hit" cx="${s.knobX}" cy="${s.y}" rx="31" ry="45" fill="transparent"/></g>`;
+  const rows=count===4?[357,633]:[250,470,690],leftKnobXs=[227,222,228];
+  const pegs=Array.from({length:count},(_,i)=>{
+   const left=i<rows.length,row=left?rows.length-1-i:i-rows.length;
+   const y=rows[row],post=left?304:596,center=left?leftKnobXs[row]:900-leftKnobXs[row];
+   const nut=372+156*i/(count-1),dir=left?1:-1;
+   return `<g class="head-peg-control" data-head-string="${i}" data-peg-control data-cx="${center}" data-cy="${y}" data-rotation="0" role="slider" tabindex="0" aria-valuemin="-135" aria-valuemax="135" aria-valuenow="0" aria-label="第${count-i}弦视觉弦钮，可拖动旋转，不改变音高">
+    <title>第${count-i}弦弦钮，${left?'逆时针':'顺时针'}收紧</title>
+    <path class="headstock-string" d="M${post+dir*23.5} ${y} L${nut} 890"/>
+    <path class="headstock-tail" d="M${nut} 887 V932"/>
+    <path class="head-peg-shaft" d="M${center+dir*22} ${y} H${post-dir*23.5}"/>
+    <circle class="head-peg-ring" cx="${post}" cy="${y}" r="23.5"/>
+    <circle class="head-peg-center" cx="${post}" cy="${y}" r="7"/>
+    <ellipse class="head-peg-knob" cx="${center}" cy="${y}" rx="22" ry="34"/>
+    <g transform="translate(${center} ${y})">
+     <path class="head-peg-direction" d="M-28 -21 A34 48 0 0 1 32 -12 l-10 -5 m10 5 2 -11"/>
+     <g transform="scale(${22/34} 1)">
+      <g class="head-peg-rotor" transform="rotate(0)">
+       <g class="head-peg-guide">
+        <path class="head-peg-pointer" d="M0 0 V-26"/>
+        <circle class="head-peg-center" r="6"/>
+       </g>
+      </g>
+     </g>
+    </g>
+    <rect class="head-peg-hit" x="${center-100}" y="${y-100}" width="200" height="200" rx="40" fill="transparent"/>
+   </g>`;
   }).join('');
-  const posts=specs.map(s=>`<g class="head-peg-post"><circle class="head-peg-ring" cx="${s.postX}" cy="${s.y}" r="23.5"/><circle class="head-peg-post-inner" cx="${s.postX}" cy="${s.y}" r="7"/><circle class="head-peg-cap" cx="${s.postX}" cy="${s.y}" r="8.4"/><circle class="head-peg-cap-hole" cx="${s.postX}" cy="${s.y-3.1}" r="1.2"/><path class="head-peg-wind-guide" d="${s.coil}"/><path class="head-peg-coil-path" d="${s.coil}"/></g>`).join('');
-  return `<svg class="headstock-svg" viewBox="180 60 540 880" preserveAspectRatio="xMidYMid meet" role="group" aria-label="参考琴头线稿，可拖动六个弦钮旋转"><path class="headstock-body" d="M450 108 C350 108 266 186 250 304 C246 340 244 380 244 424 C244 500 245 580 249 650 C253 714 265 772 286 824 C305 867 320 893 332 904 L568 904 C580 893 595 867 614 824 C635 772 647 714 651 650 C655 580 656 500 656 424 C656 380 654 340 650 304 C634 186 550 108 450 108 Z"/><rect class="headstock-nut" x="332" y="886" width="236" height="18" rx="3"/><path class="headstock-nut-slot" d="M372 887 V903 M403.2 887 V903 M434.4 887 V903 M465.6 887 V903 M496.8 887 V903 M528 887 V903"/>${strings}${posts}${pegs}</svg>`;
+  return `<svg class="headstock-svg" viewBox="180 60 540 880" preserveAspectRatio="xMidYMid meet" role="group" aria-label="${count} 弦对称琴头，可拖动弦钮旋转">
+   <path class="headstock-body" d="M450 108 C350 108 266 186 250 304 C246 340 244 380 244 424 C244 500 245 580 249 650 C253 714 265 772 286 824 C305 867 320 893 332 904 L568 904 C580 893 595 867 614 824 C635 772 647 714 651 650 C655 580 656 500 656 424 C656 380 654 340 650 304 C634 186 550 108 450 108 Z"/>
+   <rect class="headstock-nut" x="332" y="886" width="236" height="18" rx="3"/>
+   ${pegs}
+  </svg>`;
  },
  bindHeadstockControls(){
   const svg=byId('tuner-headstock')?.querySelector('.headstock-svg');if(!svg||svg.dataset.bound==='true')return;svg.dataset.bound='true';
-  const point=e=>{const p=svg.createSVGPoint?.();const matrix=svg.getScreenCTM?.();if(p&&matrix){p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(matrix.inverse());}const r=svg.getBoundingClientRect();return {x:180+(e.clientX-r.left)/Math.max(1,r.width)*540,y:60+(e.clientY-r.top)/Math.max(1,r.height)*880};};
-  const setRotation=(control,value)=>{const angle=Math.max(-135,Math.min(135,Number(value)||0));control.dataset.rotation=String(angle);const x=Number(control.dataset.cx),y=Number(control.dataset.cy);control.querySelector('.head-peg-rotor')?.setAttribute('transform',`rotate(${angle} ${x} ${y})`);control.setAttribute('aria-valuenow',String(Math.round(angle)));control.setAttribute('aria-valuetext',`${control.getAttribute('aria-label')?.match(/第\d+弦/)?.[0]||'弦钮'}，${angle<0?'逆时针':'顺时针'} ${Math.abs(Math.round(angle))} 度`);};
+  const point=e=>{
+   const p=svg.createSVGPoint?.(),matrix=svg.getScreenCTM?.();
+   if(p&&matrix){p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(matrix.inverse());}
+   const r=svg.getBoundingClientRect(),view=svg.viewBox.baseVal,scale=Math.min(r.width/view.width,r.height/view.height);
+   return {x:(e.clientX-r.left-r.width/2)/scale+view.x+view.width/2,y:(e.clientY-r.top-r.height/2)/scale+view.y+view.height/2};
+  };
+  const setRotation=(control,value)=>{
+   const angle=Math.max(-135,Math.min(135,Number(value)||0));
+   control.dataset.rotation=String(angle);
+   control.querySelector('.head-peg-rotor').setAttribute('transform',`rotate(${angle})`);
+   control.setAttribute('aria-valuenow',String(Math.round(angle)));
+   control.setAttribute('aria-valuetext',`${control.getAttribute('aria-label')?.match(/第\d+弦/)?.[0]||'弦钮'}，${angle<0?'逆时针':'顺时针'} ${Math.abs(Math.round(angle))} 度`);
+  };
   svg.querySelectorAll('[data-peg-control]').forEach(control=>{
-   control.addEventListener('pointerdown',event=>{event.preventDefault();const p=point(event),x=Number(control.dataset.cx),y=Number(control.dataset.cy);control.dataset.dragStart=String(Math.atan2(p.y-y,p.x-x));control.dataset.dragOrigin=control.dataset.rotation||'0';control.setPointerCapture?.(event.pointerId);control.classList.add('dragging');});
-   control.addEventListener('pointermove',event=>{if(!control.hasPointerCapture?.(event.pointerId))return;const p=point(event),x=Number(control.dataset.cx),y=Number(control.dataset.cy),start=Number(control.dataset.dragStart);setRotation(control,Number(control.dataset.dragOrigin)+(Math.atan2(p.y-y,p.x-x)-start)*180/Math.PI);});
+   // Undo the projection before measuring the angle of a drag.
+   const pointerAngle=event=>{const p=point(event);return Math.atan2(p.y-control.dataset.cy,(p.x-control.dataset.cx)*34/22);};
+   let previousAngle;
+   control.addEventListener('pointerdown',event=>{event.preventDefault();previousAngle=pointerAngle(event);control.setPointerCapture?.(event.pointerId);control.classList.add('dragging');});
+   control.addEventListener('pointermove',event=>{
+    if(!control.hasPointerCapture?.(event.pointerId))return;
+    const angle=pointerAngle(event),delta=angle-previousAngle;previousAngle=angle;
+    setRotation(control,Number(control.dataset.rotation)+Math.atan2(Math.sin(delta),Math.cos(delta))*180/Math.PI);
+   });
    const stop=event=>{if(control.hasPointerCapture?.(event.pointerId))control.releasePointerCapture(event.pointerId);control.classList.remove('dragging');};
-   control.addEventListener('pointerup',stop);control.addEventListener('pointercancel',stop);control.addEventListener('dblclick',()=>setRotation(control,0));
+   control.addEventListener('pointerup',stop);control.addEventListener('pointercancel',stop);control.addEventListener('lostpointercapture',stop);control.addEventListener('dblclick',()=>setRotation(control,0));
    control.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowDown'){event.preventDefault();setRotation(control,Number(control.dataset.rotation)-8);}if(event.key==='ArrowRight'||event.key==='ArrowUp'){event.preventDefault();setRotation(control,Number(control.dataset.rotation)+8);}if(event.key==='Home'){event.preventDefault();setRotation(control,0);}});
   });
  },
+ updatePegGuide({state,stringNo}){
+  const head=byId('tuner-headstock'),count=Tuner.targetStrings.length;
+  if(!head)return;
+  const turning=(count===4||count===6)&&(state==='flat'||state==='sharp');
+  const clockwise=(stringNo<=count/2)===(state==='flat');
+  const turn=turning?(clockwise?'cw':'ccw'):'';
+  const direction=turning?(clockwise?'↻ 顺时针':'↺ 逆时针'):'';
+  if(head.dataset.turn===turn&&head.dataset.guideState===state)return direction;
+  head.dataset.turn=turn;
+  head.dataset.guideState=state;
+  head.querySelector('.headstock-direction-hint').textContent=turning
+   ?`${direction}${state==='flat'?'拧紧':'拧松'}`
+   :state==='in-tune'?'琴弦已准':state==='uncertain'?'请核对弦号与八度':'拧紧方向　左侧 ↺ · 右侧 ↻';
+  return direction;
+ },
  syncHeadstock(){
   const head=byId('tuner-headstock');if(!head)return;const count=Tuner.targetStrings.length,supported=count===6||count===4,half=count/2;head.classList.toggle('multi-strings',!supported);
-  if(head.dataset.strings!==String(count)){head.dataset.strings=String(count);const art=head.querySelector('.headstock-art');art.innerHTML=supported?this.headstockSVG(count):'';head.setAttribute('aria-label',`${count} 弦调音，琴头为弦位示意`);head.querySelector('.headstock-direction-hint').textContent='弦位示意';art.querySelector('svg')?.setAttribute('aria-label',`${count} 弦对称琴头示意`);const slots=art.querySelector('.headstock-nut-slot');if(slots)slots.setAttribute('d',Array.from({length:count},(_,i)=>`M${372+156*i/(count-1)} 887V903`).join(' '));this.bindHeadstockControls();}
-  byId('strings-container').querySelectorAll('.s-btn').forEach((b,i)=>{b.style.setProperty('--peg-col',i<half?1:3);b.style.setProperty('--peg-row',i<half?half-i:i-half+1);});
+  if(head.dataset.strings!==String(count)){
+   head.dataset.strings=String(count);head.querySelector('.headstock-art').innerHTML=supported?this.headstockSVG(count):'';
+   head.setAttribute('aria-label',count?`${count} 弦调音`:'半音阶调音');this.bindHeadstockControls();
+  }
+  byId('strings-container').querySelectorAll('.s-btn').forEach((b,i)=>{
+   b.style.setProperty('--peg-col',i<half?1:3);b.style.setProperty('--peg-row',i<half?half-i:i-half+1);
+   const {baseName,name,midi}=Tuner.targetStrings[i];
+   if(noteToMidi(baseName)!==midi){
+    const label=b.querySelector('.string-full');b.title=label.textContent;label.textContent=`${baseName} → ${name}`;
+   }
+  });
   head.querySelectorAll('[data-head-string]').forEach(peg=>peg.classList.toggle('selected',Number(peg.dataset.headString)===(Tuner.lockedString>=0?Tuner.lockedString:Tuner.confirmedStringIdx)));this.scheduleLinks?.();
  },
  accessibleModal(id,closeId,focus){
@@ -154,7 +227,10 @@ Tuner.drawGauge=function(){
   content+='<g id="gauge-needle"><path d="M130 130 V45" stroke="var(--prim)" stroke-width="2.5" stroke-linecap="round"/><circle cx="130" cy="130" r="5" fill="var(--prim)"/></g>';
   svg.innerHTML=content;svg.dataset.shellGauge='true';svg.dataset.static='true';
  }
- const angle=Math.max(-90,Math.min(90,Number(this.needleAngle)||0));svg.querySelector('#gauge-needle').setAttribute('transform',`rotate(${angle} 130 130)`);
+ const angle=Math.round(100*Math.max(-90,Math.min(90,Number(this.needleAngle)||0)))/100;
+ if(!this.gaugeNeedle?.isConnected)this.gaugeNeedle=byId('gauge-needle');
+ const transform=`rotate(${angle} 130 130)`;
+ if(this.gaugeNeedle.getAttribute('transform')!==transform)this.gaugeNeedle.setAttribute('transform',transform);
 };
 const renderStrings=Tuner.renderStrings.bind(Tuner);Tuner.renderStrings=function(...args){const result=renderStrings(...args);Shell.syncHeadstock();return result;};
 // Re-evaluate only the automatic board direction after a viewport change.
@@ -163,7 +239,7 @@ Shell.syncInstrumentLayout=function(){
  const vv=window.visualViewport,horizontal=(vv?.width||innerWidth)>=(vv?.height||innerHeight),wrap=document.querySelector('#instrument-stage .virtual-fret-wrap');
  if(wrap&&wrap.classList.contains('is-horizontal')!==horizontal)InstrumentPage.render();
 };
-const goPage=App.goPage.bind(App);App.goPage=function(...args){const result=goPage(...args);if(args[0]==='instrument')Shell.syncInstrumentLayout();return result;};
+
 let layoutTimer;addEventListener('resize',()=>{clearTimeout(layoutTimer);layoutTimer=setTimeout(()=>{if(App.currentPage==='instrument')Shell.syncInstrumentLayout();},180);},{passive:true});
 
 // Browser capabilities determine installation; OS detection only chooses instructions.

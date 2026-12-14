@@ -56,7 +56,7 @@ const P=window.ProgressionTraining={types,templates,selection:new Set(['maj','mi
   for(const mode of modes)for(const t of templates){if(this.family!=='all'&&t.family!==this.family||this.template!=='random'&&t.id!==this.template)continue;const q=this.build(t,mode,root);if(q)pool.push(q);}return pool;},
  generate(){
   if(!this.selection.size)throw Error('请至少选择一种和弦。');
-  if(E.level==='harmony'){const type=types.filter(t=>this.selection.has(t.id));const chosen=type[Math.floor(Math.random()*type.length)],root=E.keySelection==='random'?Math.floor(Math.random()*12):+E.keySelection;return {root,mode:E.scaleSelection==='random'?E.trainingScaleTypes[Math.floor(Math.random()*E.trainingScaleTypes.length)]:E.scaleSelection,chords:[{notes:chosen.intervals.map(n=>60+root+n),name:enharmonic(root)+chosen.symbol,label:chosen.name,type:chosen.id}],label:chosen.name,options:E._shuffle([chosen.name,...E._shuffle(type.filter(t=>t!==chosen).map(t=>t.name)).slice(0,3)])};}
+  if(E.level==='harmony'){const type=types.filter(t=>this.selection.has(t.id));if(type.length<2)throw Error('和弦综合至少需要两种和弦，请在和弦范围中增加选项。');const chosen=type[Math.floor(Math.random()*type.length)],root=E.keySelection==='random'?Math.floor(Math.random()*12):+E.keySelection;return {root,mode:E.scaleSelection==='random'?E.trainingScaleTypes[Math.floor(Math.random()*E.trainingScaleTypes.length)]:E.scaleSelection,chords:[{notes:chosen.intervals.map(n=>60+root+n),name:enharmonic(root)+chosen.symbol,label:chosen.name,type:chosen.id}],label:chosen.name,options:E._shuffle([chosen.name,...E._shuffle(type.filter(t=>t!==chosen).map(t=>t.name)).slice(0,3)])};}
   const pool=this.pool();if(!pool.length)throw Error('当前调式、进行和和弦筛选没有匹配题目，请调整训练范围。');
   for(const q of E._shuffle(pool)){
   const alternatives=new Set([q.label]);
@@ -118,5 +118,5 @@ const play=E.play.bind(E),reset=E.resetQuestion.bind(E),stage=E.renderStageIndic
 E.play=function(){return custom()?P.play(true):play();};E.replay=function(){return custom()?P.play(!P.question,false):this.replayListening(false);};E.replayQuestion=function(){return custom()?P.play(!P.question,true):this.replayListening(true);};
 E.resetQuestion=function(){reset();P.question=null;$('ear-harmony-review')?.remove();};
 E.renderStageIndicator=function(){if(custom()){if($('ear-stage-indicator'))$('ear-stage-indicator').textContent=E.level==='progression'?'和弦进行 → 听辨与对照':'和弦色彩 → 听辨与对照';}else stage();$('page-ear').classList.toggle('harmony-training',custom());if($('ear-interval-kind'))$('ear-interval-kind').hidden=E.level!=='interval';};
-const go=App.goPage.bind(App);App.goPage=function(page,...args){if(page!=='ear'&&App.currentPage==='ear'){E.questionToken++;E.isPlaying=false;clearTimeout(E.resetTimer);}return go(page,...args);};
+E.leavePage=function(){this.questionToken++;this.isPlaying=false;clearTimeout(this.resetTimer);};
 })();

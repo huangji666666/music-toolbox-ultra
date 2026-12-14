@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "version": "13.5.35",
-  "build": "2026.12.11.1",
-  "cache": "music-toolbox-ultra-v13.5.35-20261211-1",
-  "generatedAt": "2026-12-11T00:00:00.000Z",
+  "version": "13.5.39",
+  "build": "2026.12.13.4",
+  "cache": "music-toolbox-ultra-v13.5.39-20261213-4",
+  "generatedAt": "2026-12-13T00:00:00.000Z",
   "assets": [
     {
       "url": "./app-final.css",
-      "bytes": 110888,
-      "sha256": "6cc2a0bba2632f384eade89266fb1bf40d130eee13fc00ebf1b7eb83691d3056"
+      "bytes": 110337,
+      "sha256": "af165caa7e7df14858e6b6a5d632a5a71547ea427f98b9aef2059a94f7f6165b"
     },
     {
       "url": "./app-final.js",
-      "bytes": 548494,
-      "sha256": "e53ffd676a7d6d775ad1e5e7021376b8940e62fa276f3171a0854fa824f6d9e5"
+      "bytes": 485910,
+      "sha256": "b01bfe9017b1fbe9d58b70fc66ff03327a86f132b39dc3c75e88b2d536c3589f"
     },
     {
       "url": "./app-shell.css",
-      "bytes": 87953,
-      "sha256": "2f0dbd9217bdeaf2d4a9459a28474d07493337f9a3f1e374321c20bec1f88dc3"
+      "bytes": 113269,
+      "sha256": "7734273c1d4f1872327e3f025b2342cf00d4936e29fab78d69a8a9f6f364b867"
     },
     {
       "url": "./app-shell.js",
-      "bytes": 38894,
-      "sha256": "c87774c6ed7e52391af462703930f4f6fcc293a32cdc4fd87359f7a0f8a71104"
+      "bytes": 39914,
+      "sha256": "b9e8fc1ef8a6753f26575b80ecacec0fafc0b859dcc5473a5d71041a9ec75bfe"
     },
     {
       "url": "./assets/contact-douyin.jpg",
@@ -647,18 +647,23 @@
     },
     {
       "url": "./drum-workshop.js",
-      "bytes": 44236,
-      "sha256": "e69d244daf7520a444e654b55e805ea2ac941c6b6313b44926a2d16820e27d86"
+      "bytes": 46380,
+      "sha256": "b51ad6e310b4ab256fe676a37a2dd40c79d24dd8996886b2a302ecc73d204d7f"
     },
     {
       "url": "./ear-progressions.js",
-      "bytes": 20162,
-      "sha256": "4eaa5d9a5aea4f025ab861a366e5e78bf3754f5ee3896ade53a223327309c214"
+      "bytes": 20293,
+      "sha256": "c8971f8ffd3e78500943f5ab0fdf457fabf8272db85cc8dee622ecc49463de5a"
     },
     {
       "url": "./fret-trainer.js",
-      "bytes": 14576,
-      "sha256": "121f9482546c98e2c23498b9ceea455ba863887006743ccf61b30ad3af9abab9"
+      "bytes": 15927,
+      "sha256": "92e756c453a4f4bc7d962be87cba237afd8e756fcb1b1634b1a03d2cdf3cdf02"
+    },
+    {
+      "url": "./glass.html",
+      "bytes": 573,
+      "sha256": "173f5baa715d548faf807e073bf45acc0bf8b89050c93c66c5aca6dc6e4dc9eb"
     },
     {
       "url": "./icons/app-icon.svg",
@@ -702,13 +707,13 @@
     },
     {
       "url": "./index.html",
-      "bytes": 4575045,
-      "sha256": "112d60c567a1ea025b7ed873340708fd5c182fb7a35f0075171ec3a56fc36ae0"
+      "bytes": 4552648,
+      "sha256": "34635709879070e5586938eb593edfce03c9554ef0f94228eeb624a981718cea"
     },
     {
       "url": "./learning-tips.js",
-      "bytes": 43570,
-      "sha256": "6522681479feeec341ed55b677ed423d0062c204804dc0678e2ed83a7ac4f18a"
+      "bytes": 43522,
+      "sha256": "43a6ea4a7d45d7ec419559a63728fea31057bc9e33d065c1a168db11a521d9d3"
     },
     {
       "url": "./licenses/C01-muted-strum-CC0.txt",
@@ -761,6 +766,11 @@
       "sha256": "6c8746e476199e8f2ef685a8b41a3132e0fa9fff2f3c3421243a77370b86cbb7"
     },
     {
+      "url": "./liquid-glass.js",
+      "bytes": 164818,
+      "sha256": "28a2039e910595d0cb2b9602ed78792e86eb85144254d945fc50482347a443ea"
+    },
+    {
       "url": "./manifest.webmanifest",
       "bytes": 776,
       "sha256": "c7b1d0c1756e41e9a05048b5319e9f2a41896b1cbf6f90ef32ef9132808fca5f"
@@ -783,7 +793,7 @@
     {
       "url": "./version.json",
       "bytes": 108,
-      "sha256": "e0a41ced6dee647f3133a3234154878d2b991419a6f71d1dfeb97e61392ac5f0"
+      "sha256": "bd37af600ab1674945f4f180babead2c8a5725adca8a1b26e97cc95c1c950ba4"
     }
   ]
 }

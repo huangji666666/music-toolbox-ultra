@@ -1,4 +1,4 @@
-const CACHE_NAME='music-toolbox-ultra-v13.5.35-20261211-1';
+const CACHE_NAME='music-toolbox-ultra-v13.5.39-20261213-4';
 const SCOPE_TAG='::'+encodeURIComponent(new URL(self.registration.scope).pathname);
 const ACTIVE_CACHE=CACHE_NAME+SCOPE_TAG;
 const STAGING_CACHE=`${ACTIVE_CACHE}-staging`;
@@ -7,7 +7,7 @@ const MANIFEST_URL='./release-assets.json';
 const scope=self.registration.scope;
 const scoped=url=>new URL(url,scope).href;
 let selected,repairing;
-const homeFile='./index.html',homeKey='./';
+const homeFile='./index.html',homeKey='./',glassFile='./glass.html';
 const entryKey=url=>url===homeFile?homeKey:url;
 const cachedHome=async cache=>(await cache.match(homeKey))||(await cache.match(homeFile)); // pre-33 snapshots
 
@@ -16,7 +16,7 @@ async function complete(name){
   const cache=await caches.open(name),response=await cache.match(MANIFEST_URL);
   if(!response)return false;
   const m=await response.json(),urls=new Set((await cache.keys()).map(r=>r.url));
-  return m.cache+SCOPE_TAG===name&&Array.isArray(m.assets)&&m.assets.some(a=>a.url===homeFile)&&m.assets.every(a=>urls.has(scoped(a.url))||a.url===homeFile&&urls.has(scope));
+  return m.cache+SCOPE_TAG===name&&Array.isArray(m.assets)&&m.assets.some(a=>a.url===homeFile)&&m.assets.every(a=>urls.has(scoped(a.url))||urls.has(scoped(entryKey(a.url))));
 }
 async function choose(){
   const keys=await caches.keys();
@@ -111,7 +111,7 @@ self.addEventListener('message',event=>{
 // A network navigation must belong to the same release as its scripts. A stale CDN,
 // captive portal, timeout or offline request must not replace the verified snapshot.
 async function navigate(file,name){
-  const cache=name&&await caches.open(name),hit=cache&&(file===homeFile?await cachedHome(cache):await cache.match(file));
+  const cache=name&&await caches.open(name),hit=cache&&(file===homeFile?await cachedHome(cache):await cache.match(entryKey(file)));
   const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),3500);
   try{
     const etag=hit?.headers.get('etag');
@@ -126,11 +126,11 @@ async function navigate(file,name){
 self.addEventListener('fetch',event=>{
   const request=event.request;if(request.method!=='GET')return;
   const url=new URL(request.url);if(url.origin!==self.location.origin||!url.href.startsWith(scope))return;
-  const path=url.origin+url.pathname,home=path===scope||path===scoped('index.html'),repair=path===scoped('repair')||path===scoped('repair.html');
-  if(request.mode==='navigate'&&(home||repair)){
+  const path=url.origin+url.pathname,home=path===scope||path===scoped('index.html'),glass=path===scoped('glass')||path===scoped('glass.html'),repair=path===scoped('repair')||path===scoped('repair.html');
+  if(request.mode==='navigate'&&(home||repair||glass)){
     // The independent online repair page must work even when the active snapshot is bad.
     if(repair&&url.searchParams.has('reset')){event.respondWith(fetch(scoped('repair.html'),{cache:'no-store',mode:'same-origin'}).then(cleanNavigation));return;}
-    selected=choose();event.respondWith(selected.then(name=>navigate(home?homeFile:'./repair.html',name)));return;
+    selected=choose();event.respondWith(selected.then(name=>navigate(home?homeFile:glass?glassFile:'./repair.html',name)));return;
   }
   if(request.mode==='navigate')return;
   if(url.searchParams.has('reset')||url.searchParams.has('resetProbe')||url.searchParams.has('updateProbe')){event.respondWith(fetch(request,{cache:'no-store'}).then(cleanNavigation));return;}

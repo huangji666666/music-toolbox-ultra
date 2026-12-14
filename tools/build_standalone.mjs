@@ -33,7 +33,9 @@ const embeddedApp=app
   .replaceAll('./assets/support-wechat.jpg',dataUri('image/jpeg',wechat))
   .replaceAll('./assets/contact-douyin.jpg',dataUri('image/jpeg',douyin));
 
+const glass=safeInline(await fs.readFile(path.join(root,'liquid-glass.js'),'utf8'));
 let standalone=html
+  .replace('<script src="./app-shell.js">',()=>`<script type="text/plain" id="glass-source">${glass}</script>\n<script src="./app-shell.js">`)
   .replace(/\s*<link rel="manifest"[^>]*>/,'')
   .replace(/\s*<link rel="icon"[^>]*>/,`\n<link rel="icon" href="${dataUri('image/svg+xml',icon)}">`)
   .replace(/<link rel="apple-touch-icon"[^>]*>/,`<link rel="apple-touch-icon" href="${dataUri('image/png',await fs.readFile(path.join(root,'icons/bento-crop-180.png')))}">`)
@@ -56,6 +58,7 @@ if(!standalone.includes('data:audio/mpeg;base64,'))throw new Error('C01 音频�
 if((standalone.match(/data:audio\/wav;base64,/g)||[]).length<accentSources.length)throw new Error('全部确认重拍音色未全部内嵌');
 if((standalone.match(/data:image\/jpeg;base64,/g)||[]).length<3)throw new Error('赞助或联系图片未全部内嵌');
 
+if(Buffer.byteLength(standalone)>30_000_000)throw Error('单文件超过 30 MB');
 await fs.writeFile(output,standalone);
-console.log(JSON.stringify({output,bytes:Buffer.byteLength(standalone),modules:['index','app-final-css','app-shell-css','sight-library','special-tunings','app-final','drum-workshop','ear-progressions','app-shell','learning-tips','C01 audio',`${accentSources.length} accent sounds`,'support images']},null,2));
+console.log(JSON.stringify({output,bytes:Buffer.byteLength(standalone),modules:['index','app-final-css','app-shell-css','sight-library','special-tunings','app-final','drum-workshop','ear-progressions','app-shell','liquid-glass','learning-tips','C01 audio',`${accentSources.length} accent sounds`,'support images']},null,2));
 import './build_changelog.mjs';
