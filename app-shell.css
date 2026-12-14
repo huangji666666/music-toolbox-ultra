@@ -47,9 +47,38 @@ button{transition:background .16s ease,border-color .16s ease,box-shadow .16s ea
 .tuner-workspace{display:flex!important;gap:9px!important;align-items:stretch!important;width:100%}
 #page-tuner .tuner-display{width:min(100%,400px)!important;min-width:0!important;max-width:400px;height:auto!important;aspect-ratio:auto!important;margin:0 auto!important;padding:4px 12px 8px;display:flex;flex-direction:column;justify-content:flex-start;background:var(--shell-panel);border:1px solid var(--shell-line);border-radius:22px}
 .tuner-svg{display:block;width:100%!important;height:auto!important;flex-shrink:0}
-#page-tuner .note-center{position:static!important;transform:none!important;display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;width:100%;margin-top:-5px}
+#page-tuner .note-center{position:static!important;transform:none!important;display:flex;align-items:baseline;justify-content:center;gap:0 10px;flex-wrap:wrap;width:100%;margin-top:-5px}
 #page-tuner .main-note{font-size:clamp(30px,5vw,46px)!important;line-height:1.05;min-width:58px}#page-tuner .sub-info{font-size:12px;line-height:1.5}
-#page-tuner .a4-control{min-height:44px;margin:0!important;max-width:500px;align-self:center}.a4-control .btn-round{min-width:44px;min-height:44px}
+#a4-box{pointer-events:auto;flex-basis:100%;font-variant-numeric:tabular-nums}
+#a4-box summary{display:grid;place-items:center;margin-inline:auto;width:fit-content;min-height:44px;cursor:pointer;list-style:none}
+#a4-box summary::-webkit-details-marker{display:none}
+#a4-box summary>span{
+ display:inline-flex;align-items:center;gap:3px;padding:6px 8px;border-radius:99px;
+ color:var(--prim);background:var(--shell-highlight);font-size:11px;font-weight:600;
+ line-height:1.15;white-space:nowrap;border:1px solid var(--shell-line);
+}
+#a4-box summary>span::after{content:'';width:5px;height:5px;margin:0 1px 3px 2px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#a4-box[open] summary>span::after{transform:rotate(225deg);margin-block:3px 0}
+#a4-box[open] summary>span{color:var(--surf);background:var(--prim)}
+#page-tuner #a4-box .a4-control{
+ position:absolute;inset:calc(100% + 4px) 0 auto auto;z-index:10;
+ width:min(100%,342px);min-width:min(260px,calc(100vw - 32px));margin:0;
+ padding:9px 10px;box-shadow:var(--shadow);font-size:13px;
+}
+#a4-box .a4-wrapper{flex-direction:column;gap:0;min-width:0}
+#a4-box input{width:100%;height:32px}
+#a4-box .btn-round{min-width:44px;min-height:44px}
+@media(min-width:700px){
+ #page-tuner #a4-box .a4-control{inset-inline:50% auto;transform:translateX(-50%)}
+}
+@media(min-width:700px) and (max-height:770px){
+ #a4-box{position:relative}
+ #page-tuner #a4-box .a4-control{inset-block:auto calc(100% + 2px)}
+}
+@media(max-width:699px) and (max-height:420px){
+ #a4-box{position:relative}
+ #page-tuner #a4-box .a4-control{width:min(342px,calc(100vw - 64px))}
+}
 .tuner-instruments{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%;min-width:0;align-items:stretch}
 .tuner-headstock{border:1px solid var(--shell-line);border-radius:18px;background:var(--shell-panel);padding:8px 10px 4px;overflow:hidden;min-width:0;box-shadow:var(--shell-shadow)}
 .tuner-headstock.headstock-art-hidden .headstock-svg{display:none}
@@ -115,7 +144,6 @@ button{transition:background .16s ease,border-color .16s ease,box-shadow .16s ea
 @media(min-width:1000px){
  .tuner-workspace{display:grid!important;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);grid-template-rows:auto auto auto;align-items:start!important;gap:12px 20px!important}
  .tuner-workspace>.tuner-display{grid-column:1;grid-row:1;align-self:center}
- .tuner-workspace>.a4-control{grid-column:1;grid-row:2;max-width:none}
  .tuner-workspace>.tuner-instruments{grid-column:2;grid-row:1/3}
  .tuner-workspace>.tuner-view-controls{grid-column:2;grid-row:3}
  .tuner-workspace>.tuner-diagnostics{grid-column:1/-1;grid-row:4}
@@ -156,7 +184,6 @@ button{transition:background .16s ease,border-color .16s ease,box-shadow .16s ea
 @media(min-width:700px) and (max-height:650px){
  .tuner-workspace{display:grid!important;grid-template-columns:minmax(180px,.65fr) minmax(0,1.35fr);align-items:start!important;gap:6px 12px!important;margin-block:0!important}
  .tuner-workspace>.tuner-display{grid-column:1;grid-row:1;width:clamp(180px,32dvh,240px)!important;min-width:0!important}
- .tuner-workspace>.a4-control{grid-column:1;grid-row:2}
  .tuner-workspace>.tuner-instruments{grid-column:2;grid-row:1/3}
  .tuner-workspace>.tuner-view-controls{grid-column:2;grid-row:3}
  .tuner-workspace>.tuner-diagnostics{grid-column:1/-1!important;grid-row:4!important}
@@ -378,7 +405,6 @@ html[data-motion=reduced] *,html[data-motion=reduced] *::before,html[data-motion
   padding:0 5px 5px;
 }
 
-/* 13.5.20 tuner mobile order: gauge, A4, headstock, piano rail. */
 .ui-glyph{display:inline-block;width:18px;height:18px;flex:0 0 18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 [data-ui]>.ui-glyph:not(:last-child){margin-inline-end:5px}
 .top-bar:has(#music-tip-pill){--tip-edge:max(8px,env(safe-area-inset-right,0px));min-height:calc(var(--safe-t,0px) + 49px)!important;padding-right:calc(var(--tip-edge) + 48px)!important}
@@ -413,15 +439,31 @@ nav .nav-icon .ui-glyph{width:22px;height:22px;fill:none!important;stroke:curren
 #instrument-study-panel[hidden],.study-fields [hidden],#page-instrument:has(#instrument-stage:not(.fret-stage)) :is(#instrument-study,#instrument-study-panel){display:none!important}
 #page-circle details.circle-compose{display:block;width:min(100%,510px);align-self:center;color:var(--text);border-block:1px solid var(--shell-line);padding:0 6px;box-sizing:border-box}.circle-compose summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:650;font-size:14px}.compose-tools button{flex:1 1 100px}.circle-compose output:not(:empty){display:block;padding:8px;font-size:12px}
 .memory-nav output{margin-left:auto;color:var(--text-sub);font-size:12px}.memory-nav button,.study-caption button{width:44px;padding:0}.memory-slide{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;min-height:92px;padding:8px}.memory-slide h4,.memory-slide p{margin:0}.memory-slide p{font-size:13px;line-height:1.5;color:var(--text-sub)}.memory-slide button{grid-column:2;grid-row:1/3}.memory-slide h4{align-self:end}
-@media(max-width:699px){#page-tuner .tuner-workspace>.tuner-display{width:100%!important;height:auto!important;max-width:440px!important;min-height:0!important;aspect-ratio:auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(82px,28%);gap:8px;align-items:center;padding:6px 12px!important}#page-tuner .tuner-display>.tuner-svg{width:100%!important;height:auto!important;aspect-ratio:260/150}#page-tuner .tuner-display>.note-center{position:static!important;display:grid;gap:0;justify-items:center;margin:0}#page-tuner .tuner-display .main-note{font-size:30px!important}#tip-reading-lane:not([hidden]){height:23px}}
 @media(max-width:699px){
-  #page-tuner .tuner-workspace{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important}
-  #page-tuner .tuner-display{order:1!important;width:min(68vw,280px)!important;height:min(68vw,280px)!important;margin:0 auto!important}
-  #page-tuner .a4-control{order:2!important;width:min(100%,420px);margin:0 auto!important}
+  #tip-reading-lane:not([hidden]){height:23px}
+  #page-tuner .tuner-picker-row{margin-bottom:0}
+  #page-tuner .tuner-workspace{
+    --room:calc(var(--viewport-h,100vh) - var(--safe-t) - var(--safe-b) - var(--nav-h) - 50px);
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:6px!important;flex:1 0 auto;
+  }
+  #page-tuner .tuner-workspace>.tuner-display{
+    width:100%!important;max-width:440px!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(92px,28%);
+    gap:2px 8px;align-items:center;padding:3px 10px 5px!important;
+  }
+  #page-tuner .tuner-display>.tuner-svg{
+    width:100%!important;height:auto!important;aspect-ratio:260/150;
+    max-height:clamp(98px,calc((var(--room) - 328px) * .42),172px);
+  }
+  #page-tuner .tuner-display>.note-center{display:grid;justify-items:center;gap:0;margin:0}
+  #page-tuner .tuner-display .main-note{font-size:30px!important}
+  #page-tuner .tuner-display .sub-info{margin:0;line-height:1.32}
+  #page-tuner #a4-box{margin:-4px 0}
   #page-tuner #tuner-instruments{order:3!important;width:100%;margin:0!important}
   #page-tuner #tuner-range{order:4!important;width:100%;margin:0!important}
   #page-tuner .tuner-diagnostics{order:5!important;width:100%;margin:0!important}
-  #page-tuner #tuner-instruments .tuner-headstock{padding:5px 7px 7px;border-radius:16px}
+  #page-tuner #tuner-instruments .tuner-headstock{padding:3px 7px 5px;border-radius:16px}
   #page-tuner #tuner-instruments .headstock-heading{min-height:20px;margin-bottom:2px}
   #page-tuner #tuner-instruments .headstock-heading strong{font-size:12px}
   #page-tuner #tuner-instruments .headstock-frame{height:142px!important;min-height:0!important}
@@ -437,13 +479,12 @@ nav .nav-icon .ui-glyph{width:22px;height:22px;fill:none!important;stroke:curren
   #page-tuner #tuner-range .tuner-range-heading{margin-bottom:2px}
 }
 @media(max-width:699px) and (max-height:740px){
-  #page-tuner .tuner-display{width:min(58vw,220px)!important;height:min(58vw,220px)!important}
   #page-tuner #tuner-instruments .headstock-frame{height:128px!important}
   #page-tuner #tuner-instruments .headstock-art{height:96px!important}
 }
 
 @media(max-width:699px){
-  #page-tuner #tuner-instruments{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important}
+  #page-tuner #tuner-instruments{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;flex:1 0 auto}
   #page-tuner #tuner-instruments>.tuner-headstock{order:1!important}
   #page-tuner #tuner-instruments>#tuner-range{order:2!important}
   #page-tuner #tuner-instruments>.tuner-view-controls{order:3!important}
@@ -539,7 +580,14 @@ html[data-motion=reduced] #page-tuner.active #tuner-range .wave-key{animation:no
 #instrument-header{display:none}body:has(#page-instrument.active) #instrument-header{display:flex;align-items:center;gap:4px;margin-inline:6px auto;min-width:0}#instrument-header select,#instrument-header .tuning-bar{font:600 12px/1.15 system-ui;color:var(--text);background:var(--surf);border:1px solid var(--border);border-radius:8px;min-height:44px;padding:2px 6px;width:auto;max-width:100%;margin:0}#instrument-header .instrument-tuning-picker{width:auto;margin:0}#instrument-header .tb-left,#instrument-header .tb-arrow{display:none}#instrument-header .tuning-bar::before{content:'调弦 ⌄'}#instrument-header #instrument-tuning-visual.open{position:fixed;top:calc(var(--safe-t,0px) + 47px);left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 16px));max-height:55dvh;overflow:auto;box-sizing:border-box;z-index:2500;background:var(--surf);box-shadow:0 6px 22px #15223636}body:has(#page-instrument.active) .top-bar{z-index:100;gap:2px}body:has(#page-instrument.active) #page-title{white-space:nowrap}body:has(#page-instrument.active) .watermark-top{display:block;margin-inline:0 3px}
 #page-instrument .board-tabs{position:relative;gap:6px}#page-instrument .board-tabs button{display:flex;align-items:center;justify-content:center;gap:7px}#page-instrument .board-tabs button::after{content:'⌄';font-size:13px;color:var(--text-sub)}#page-instrument .board-menu{position:absolute!important;top:54px;right:8px;z-index:40;width:min(350px,calc(100% - 16px));max-height:min(55dvh,420px);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surf);box-shadow:0 6px 22px #15223636}#page-instrument #study-flyout{left:8px;right:auto}#page-instrument .board-menu[hidden],#page-instrument .board-status [hidden],#page-instrument .board-answers[hidden],#page-instrument .game-picks [hidden]{display:none!important}#page-instrument{position:relative}#page-instrument .board-menu .game-picks{display:grid;gap:8px}#game-flyout label{display:flex;align-items:center;justify-content:space-between}#page-instrument .board-menu :is(button,select,summary){min-height:44px}#page-instrument .board-menu summary{display:flex;align-items:center;color:var(--prim);cursor:pointer}#game-flyout [data-record]{display:block;padding-top:8px;color:var(--text-sub)}#study-flyout .study-caption{display:none}#page-instrument .board-status{width:100%;height:48px;min-height:48px;flex:none;display:grid;align-items:center;border-block-end:1px solid var(--border)}#page-instrument .board-training-line,#page-instrument #fret-game .game-question{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;height:44px;min-width:0}#page-instrument .board-status strong,#page-instrument .board-status output{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.2;font-size:13px}#page-instrument .board-status strong{flex:1}#page-instrument .board-status output{color:var(--prim)}#page-instrument .board-status .game-question:has(output:not(:empty)) strong{display:none}#page-instrument .board-status button{min-width:44px;min-height:44px;margin-left:auto;color:var(--prim);background:var(--surf);border:1px solid var(--border);border-radius:8px}#page-instrument .board-answers:not(:empty){display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}#page-instrument .board-answers button{min-height:44px;font-size:12px;color:var(--text);background:var(--surf);border:1px solid var(--border);border-radius:6px}
 #page-instrument[data-tab=game] .instrument-toolbar .game-picks{flex:1}#page-instrument[data-tab=game] .instrument-toolbar .game-picks>[data-kind]{flex:1 1 auto;width:146px!important;max-width:156px!important;min-width:103px!important}#page-instrument[data-tab=game] .board-feedback{width:100%}#page-instrument[data-tab=game] .board-feedback output{flex:1}
-@media(max-width:699px) and (max-height:740px){#page-tuner .tuner-workspace>.tuner-display .tuner-svg{height:91px!important;aspect-ratio:auto!important}#page-tuner #tuner-instruments #tuner-headstock:not(.multi-strings) .headstock-frame{height:138px!important}#page-tuner .tuner-workspace{row-gap:5px!important}#page-tuner #tuner-range{padding-block:3px!important}}
+@media(max-width:699px){
+ #page-tuner #tuner-headstock:not(.multi-strings){flex:1 0 auto;max-height:288px}
+ #page-tuner #tuner-instruments #tuner-headstock:not(.multi-strings) .headstock-frame{
+   flex:1 0 138px;height:auto!important;max-height:232px;
+ }
+ #page-tuner #tuner-range{padding-block:clamp(3px,calc((var(--room) - 535px) * .05),8px)}
+ #page-tuner #tuner-range-reading{margin-top:1px}
+}
 #page-tuner #tuner-range .tuner-range-track{--key-h:40px;--rail-y:5px;height:calc(var(--key-h) + 18px)}#page-tuner #tuner-range .tuner-range-keys{height:var(--key-h);top:15px}#page-tuner #tuner-instruments[data-first=piano] .tuner-range-track{--rail-y:calc(var(--key-h) + 8px)}#page-tuner #tuner-instruments[data-first=piano] .tuner-range-keys{top:0}#page-tuner #tuner-range-pointer{top:var(--rail-y);bottom:auto;height:11px;transform:translate(-50%,-45%)}#page-tuner #tuner-range-pointer b{display:none}#page-tuner #tuner-instruments[data-first=piano] #tuner-range-pointer::before{top:auto;bottom:0;border-color:transparent transparent var(--orange)}#page-tuner #tuner-instruments #tuner-headstock[data-string=off] .s-btn .string-index,#tuner-headstock[data-note=off] .string-full{display:none!important}#tuner-headstock[data-note=off][data-string=off] .s-btn::after{content:'●';color:var(--prim)}
 @media(min-width:700px){#page-tuner #tuner-range .tuner-range-track{--key-h:54px}}
 .release-notice .release-list{display:grid;gap:10px}.release-list h3{margin:0 0 2px;color:var(--text);font-size:13px}.release-list section{padding:0;border:none;background:none}.release-notice summary::after{content:'⌄';margin-left:auto}.release-notice details[open] summary::after{content:'⌃'}
@@ -603,7 +651,18 @@ body[data-theme="dark"] #page-tuner .tuner-smart-hint[data-tune-state="sharp"]{c
  #tuner-range-capo summary::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
  #tuner-range-capo[open] summary::after{transform:translateY(2px) rotate(225deg)}
  #tuner-range-capo[open]{padding-bottom:6px}
- #page-tuner:has(#tuner-range-capo:not([hidden])) .tuner-display>.tuner-svg{max-height:max(91px,16dvh)}
+}
+@media(max-width:699px) and (max-height:650px) and (orientation:portrait){
+ #page-tuner .tuner-workspace,#page-tuner #tuner-instruments{gap:3px!important}
+ #page-tuner .tuner-workspace>.tuner-display{padding-block:1px 3px!important;row-gap:0}
+ #page-tuner .tuner-smart-hint{margin-top:0;padding-block:2px}
+ #page-tuner #tuner-range .tuner-range-track{--key-h:34px}
+ #page-tuner #tuner-range-reading{padding-block:1px}
+ #page-tuner #tuner-instruments[data-first=piano] .headstock-heading:not(:has(#tuner-swap)) strong,
+ #page-tuner #tuner-instruments[data-first=head] #tuner-range .tuner-range-heading,
+ #tuner-instruments[data-first=head]:has(#tuner-range-capo:not([hidden])) .headstock-direction-hint{display:none}
+ #tuner-instruments[data-first=head] #tuner-range-capo summary{position:absolute;top:4px;left:0}
+ #page-tuner #tuner-instruments[data-first=piano] .headstock-heading{min-height:0;margin:0}
 }
 #tuner-range-capo .capo-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:4px;color:var(--text);background:var(--surf);border-radius:8px;padding:6px}
 #tuner-range-reading .tr-lead{color:var(--text);font-weight:700}
@@ -910,7 +969,7 @@ body.glass-controls[data-theme=dark]{
 }
 body.glass-controls :is(
  #quick-theme,#music-tip-card,#info-modal .info-content,
- #page-tuner #tuner-instruments .tuner-settings-fold[open]>.tuner-settings-body,
+ #page-tuner #tuner-instruments .tuner-settings-fold[open]>.tuner-settings-body,#a4-box .a4-control,
  #page-tuner #tuning-panel.open,.chord-tuning-panel.open,#instrument-header #instrument-tuning-visual.open,
  #page-instrument .board-menu,#page-ear .ear-advanced-popover,
  .practice-modal:not(#metro-ramp-modal)>.practice-modal-card,#metro-ramp-modal,

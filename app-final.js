@@ -3,8 +3,8 @@
 (() => {
 'use strict';
 
-const V13_VERSION='13.5.39';
-const PAGE_CACHE='music-toolbox-ultra-v13.5.39-20261213-4';
+const V13_VERSION='13.5.40';
+const PAGE_CACHE='music-toolbox-ultra-v13.5.40-20261214-1';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
@@ -544,11 +544,8 @@ InstrumentPage.bindStrum=function(){const z=document.getElementById('strum-zone'
 
 /* 和弦探索增加独立禁用弦状态。双击 0 品圆点切换 ×，禁用后不计入识别。 */
 ChordExplore.disabledStrings=new Set();
-ChordExplore._muteTapState=new Map();
 
-ChordExplore.toggleDisabledString=function(index){const s=Number(index),now=performance.now();if(this._lastMuteToggle?.s===s&&now-this._lastMuteToggle.at<140)return;this._lastMuteToggle={s,at:now};if(this.disabledStrings.has(s))this.disabledStrings.delete(s);else{this.disabledStrings.add(s);this.selectedNotes=this.selectedNotes.filter(note=>Number(note.string)!==s);}this.lastGuesses=[];this.renderFretboard();this.updateGuess();};
-const exploreRender=ChordExplore.renderFretboard.bind(ChordExplore);
-ChordExplore.renderFretboard=function(){exploreRender();const svg=document.querySelector('#explore-fretboard svg');if(!svg)return;const groups=[...svg.querySelectorAll('g')].slice(0,this.getTuningNotes().length);groups.forEach((group,stringIndex)=>{group.dataset.string=String(stringIndex);group.ondblclick=event=>{event.preventDefault();event.stopPropagation();this.toggleDisabledString(stringIndex);};group.onpointerup=event=>{const now=performance.now(),last=this._muteTapState.get(stringIndex);if(last&&now-last.at<380&&Math.hypot(event.clientX-last.x,event.clientY-last.y)<28){event.preventDefault();event.stopPropagation();this._muteTapState.delete(stringIndex);this.toggleDisabledString(stringIndex);}else this._muteTapState.set(stringIndex,{at:now,x:event.clientX,y:event.clientY});};if(this.disabledStrings.has(stringIndex)){group.querySelector('text')?.replaceChildren(document.createTextNode('×'));group.setAttribute('opacity','.42');}});};
+ChordExplore.toggleDisabledString=function(index){const s=Number(index),now=performance.now();if(this._lastMuteToggle?.s===s&&now-this._lastMuteToggle.at<140)return;this._lastMuteToggle={s,at:now};if(this.disabledStrings.has(s))this.disabledStrings.delete(s);else{this.disabledStrings.add(s);this.selectedNotes=this.selectedNotes.filter(note=>Number(note.string)!==s);}this.lastGuesses=[];this.updateGuess();this.renderFretboard();};
 const exploreToggle=ChordExplore.toggleNote.bind(ChordExplore);
 ChordExplore.toggleNote=function(stringIndex,fret){if(this.disabledStrings.has(stringIndex)){toast('该琴弦已禁用；双击 0 品恢复');return;}exploreToggle(stringIndex,fret);};
 const exploreSetTuningV13=ChordExplore.setTuning.bind(ChordExplore);
@@ -786,7 +783,6 @@ ChordExplore.cancelNoteTaps=function(){
     this._pendingNoteTap.clear();
 };
 ChordExplore.toggleNote=function(stringIndex,fret){const string=Number(stringIndex),key=`${string}:${Number(fret)}`,now=performance.now(),last=this._pendingNoteTap.get(key);if(this.disabledStrings.has(string)){if(last){clearTimeout(last.timer);this._pendingNoteTap.delete(key);this.toggleDisabledString(string);}else{const timer=setTimeout(()=>this._pendingNoteTap.delete(key),300);this._pendingNoteTap.set(key,{at:now,timer});}return;}if(last&&now-last.at<360){clearTimeout(last.timer);this._pendingNoteTap.delete(key);this.toggleDisabledString(string);return;}const timer=setTimeout(()=>{this._pendingNoteTap.delete(key);exploreToggle(string,Number(fret));},270);this._pendingNoteTap.set(key,{at:now,timer});};
-ChordExplore.renderFretboard=function(){exploreRender();const svg=document.querySelector('#explore-fretboard svg');if(!svg)return;const groups=[...svg.querySelectorAll('g')].slice(0,this.getTuningNotes().length);groups.forEach((group,string)=>{if(this.disabledStrings.has(string)){group.querySelector('text')?.replaceChildren(document.createTextNode('×'));group.setAttribute('opacity','.42');}});};
 ChordExplore.strum=function(direction='down',muted=false){const notes=this.activeNotes().sort((a,b)=>direction==='up'?b.string-a.string:a.string-b.string);if(!notes.length){toast('所有琴弦都已禁用');return;}notes.forEach((note,index)=>setTimeout(()=>muted?AudioEngine.playMutedString(note.string,null,.58):AudioEngine.playInstrument(note.midi,.82,.18,'explore'),index*42));};
 ChordExplore.updateGuess=function(){const display=document.getElementById('chord-guess-list'),notes=this.activeNotes();if(!display)return;if(notes.length<2){this.lastGuesses=[];display.innerHTML='<span><strong>和弦识别显示屏</strong><small>未禁用琴弦默认为空弦发声；双击圆点才禁用整弦</small></span><span class="guess-open">展开 ›</span>';return;}this.lastGuesses=MusicTheory.guessChordsMidi(notes.map(note=>note.midi),this.harmonyContext(notes));const best=this.lastGuesses[0];display.innerHTML=best?`<span><strong>${best.name}</strong><small>${best.inversionLabel} · 音级匹配 ${best.score}% · ${MusicTheory.getChordNotes(best.root,best.typeName).join(' ')} · ${notes.filter(n=>n.implicit).length} 根空弦</small></span><span class="guess-open">查看 ${this.lastGuesses.length} 项 ›</span>`:'<span><strong>暂未匹配</strong><small>可继续按品位或双击禁弦</small></span><span class="guess-open">展开 ›</span>';};
 
@@ -922,7 +918,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (() => {
 'use strict';
 
-const RELEASE_VERSION='13.5.39';
+const RELEASE_VERSION='13.5.40';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const pageIsActive=name=>document.getElementById(`page-${name}`)?.classList.contains('active');
@@ -1069,7 +1065,7 @@ const GlobalCapo={
         if(!render)return;
         if(pageIsActive('chord')){
             if(document.getElementById('chord-lookup-page')?.classList.contains('active'))ChordLib.generate();
-            else if(ChordExplore.initialized){ChordExplore.selectedNotes=[];ChordExplore.renderFretboard();ChordExplore.updateGuess();}
+            else if(ChordExplore.initialized){ChordExplore.cancelNoteTaps();ChordExplore.selectedNotes=[];ChordExplore.updateGuess();ChordExplore.renderFretboard();}
         }
     },
     setMode(mode,context=this.context){this.context=context;this.mode=['full','spider'].includes(mode)?mode:'none';if(this.mode==='full'&&this.fret===0)this.fret=1;this.apply();},
@@ -1635,7 +1631,7 @@ Metro.releaseTimingSnapshot=function(signature,bpm){
 (() => {
 'use strict';
 
-const RELEASE_VERSION='13.5.39';
+const RELEASE_VERSION='13.5.40';
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const meterQuarterBeatsLocal=meter=>{const [numerator='4',denominator='4']=String(meter||'4/4').split('/');return Math.max(.25,(Number(numerator)||4)*4/(Number(denominator)||4));};
@@ -2093,7 +2089,7 @@ window.MTU_RELEASE_VERSION=RELEASE_VERSION;
 (() => {
 'use strict';
 
-const FINAL_BUILD='2026.12.13.4';
+const FINAL_BUILD='2026.12.14.1';
 const finalClamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
 const finalEscape=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const finalIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
@@ -2481,7 +2477,7 @@ const assist={
         this.active=this.mode==='yin'?'yin':'hybrid';this.lastGood=performance.now();
         const box=document.createElement('section');box.id='tuner-range';box.className='tuner-range';
         box.innerHTML='<div class="tuner-range-heading"><strong>88 键音域</strong><span>低音 ← A0—C8 → 高音</span></div><div class="tuner-range-track" role="img" aria-label="A0 到 C8，88 个等半音位置；蓝点为调弦目标"><div class="tuner-range-keys"></div><div id="tuner-range-targets"></div><i id="tuner-range-pointer" hidden></i></div><div class="tuner-range-labels"><span>A0</span><span>C2</span><span>C4 中央 C</span><span>C6</span><span>C8</span></div><p id="tuner-range-reading">等待单音输入 · 蓝点是各弦的目标音</p><div id="tuner-range-legend"></div><p id="tuner-detection-status" role="status">请逐根弹奏；未锁定时只推测最接近的琴弦。</p>';
-        node('a4-box').insertAdjacentElement('afterend',box);
+        node('strings-container').before(box);
         box.querySelector('.tuner-range-track').setAttribute('aria-label','A0 到 C8，52 个白键与 36 个黑键；蓝点为调弦目标');
         box.querySelector('.tuner-range-keys').innerHTML=Array.from({length:88},(_,i)=>{const midi=i+21,black=[1,3,6,8,10].includes(midi%12);return `<i class="${black?'black':'white'}" data-midi="${midi}" style="left:${this.keyCenter(midi)}%"></i>`;}).join('');
         box.querySelectorAll('.tuner-range-labels span').forEach((label,i)=>label.style.left=this.position([21,36,60,84,108][i])+'%');
@@ -2684,42 +2680,6 @@ SpecialTuningSearch.apply=function(id){
   return tuningApplyLearning19(id);
 };
 
-/* 13.5.21 UI: chord-explore wide 12-fret board with explicit zoom control. */
-(() => {
-'use strict';
-if (typeof ChordExplore === 'undefined') return;
-ChordExplore.fretZoom = Number(ChordExplore.fretZoom) || 1;
-ChordExplore.setFretZoom = function(value) {
-    this.fretZoom = Math.max(.85, Math.min(1.35, Number(value) || 1));
-    this.renderFretboard();
-};
-const exploreBoardRenderV18 = ChordExplore.renderFretboard.bind(ChordExplore);
-ChordExplore.renderFretboard = function() {
-    const area = document.getElementById('explore-fretboard');
-    if (!area) return;
-    exploreBoardRenderV18();
-    const svg = area.querySelector('svg');
-    if (!svg) return;
-    const zoom = this.fretZoom;
-    svg.style.width = (100 * zoom).toFixed(1) + '%';
-    svg.style.maxWidth = 'none';
-    svg.style.height = 'auto';
-    const caption = area.querySelector('.explore-board-caption');
-    if (caption) {
-        const readout = caption.querySelector('span');
-        if (readout) readout.textContent = '点击圆点编辑 · 双击弦名禁用／恢复';
-    }
-    const old = area.querySelector('.explore-zoom-control');
-    if (old) old.remove();
-    const toolbar = document.createElement('div');
-    toolbar.className = 'explore-zoom-control';
-    toolbar.innerHTML = '<span>指板比例</span><button type="button" aria-label="缩小指板" data-zoom="-0.1">−</button><output>' + Math.round(zoom * 100) + '%</output><button type="button" aria-label="放大指板" data-zoom="0.1">＋</button>';
-    toolbar.querySelectorAll('[data-zoom]').forEach(button => {
-        button.onclick = () => this.setFretZoom(zoom + Number(button.dataset.zoom));
-    });
-    area.insertBefore(toolbar, area.firstChild);
-};
-})();
 /* 13.5.21 UI: group advanced ear-training entries without changing training behavior. */
 (() => {
 'use strict';
@@ -3269,18 +3229,6 @@ E.init = function() {
     if (oldInstrumentInit) InstrumentPage.init = function(...args) { const result = oldInstrumentInit(...args); this.mountTechniqueLibrary(); return result; };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => InstrumentPage.mountTechniqueLibrary(), { once: true });
     else queueMicrotask(() => InstrumentPage.mountTechniqueLibrary());
-  }
-
-  if (typeof ChordExplore !== 'undefined') {
-    const oldExploreRender = ChordExplore.renderFretboard?.bind(ChordExplore);
-    if (oldExploreRender) ChordExplore.renderFretboard = function(...args) {
-      const result = oldExploreRender(...args);
-      document.querySelectorAll('#explore-fretboard svg text').forEach(node => {
-        const index = NOTE_NAMES.indexOf(node.textContent.trim());
-        if (index >= 0) node.textContent = enharmonic(index);
-      });
-      return result;
-    };
   }
 
   if (typeof TheoryPage !== 'undefined') {
@@ -3846,9 +3794,9 @@ CirclePage.queueHarmony=function(cadence){
     ];
     try {
       const savedMode = localStorage.getItem(LABEL_MODE_KEY);
-      ChordLib.labelMode = savedMode === 'interval' ? 'interval' : 'note';
+      ChordLib.labelMode = savedMode === 'note' ? 'note' : 'interval';
     } catch {
-      ChordLib.labelMode = 'note';
+      ChordLib.labelMode = 'interval';
     }
     ChordLib.rootAccidental = null;
     ChordLib.matchTarget = null;
@@ -3899,13 +3847,13 @@ CirclePage.queueHarmony=function(cadence){
         toggle.className = 'chord-label-toggle';
         toggle.setAttribute('role', 'group');
         toggle.setAttribute('aria-label', '和弦点位标识');
-        toggle.innerHTML = '<button type="button" data-mode="note" aria-pressed="true" onclick="ChordLib.setLabelMode(\'note\')">音名</button><button type="button" data-mode="interval" aria-pressed="false" onclick="ChordLib.setLabelMode(\'interval\')">音程</button>';
+        toggle.innerHTML = '<button type="button" data-mode="note" onclick="ChordLib.setLabelMode(\'note\')">音名</button><button type="button" data-mode="interval" onclick="ChordLib.setLabelMode(\'interval\')">音程</button>';
         head.append(left, toggle);
       }
       this.syncLabelToggleUI();
     };
     ChordLib.setLabelMode = function (mode) {
-      this.labelMode = mode === 'interval' ? 'interval' : 'note';
+      this.labelMode = mode === 'note' ? 'note' : 'interval';
       try { localStorage.setItem(LABEL_MODE_KEY, this.labelMode); } catch {}
       this.syncLabelToggleUI();
       this.renderChord();
@@ -3945,7 +3893,7 @@ CirclePage.queueHarmony=function(cadence){
       const numStrings = tuningNotes.length;
       const board = this.fretTable(tuningNotes.map(noteToMidi));
       const rootPc = ((Number(this.root) % 12) + 12) % 12;
-      const mode = this.labelMode === 'interval' ? 'interval' : 'note';
+      const mode = this.labelMode;
       const held = frets.filter(f => f > 0);
       const hasOpen = frets.some(f => f === 0);
       const rawMin = held.length ? Math.min(...held) : 1;
@@ -3953,9 +3901,18 @@ CirclePage.queueHarmony=function(cadence){
       const startFret = !held.length ? 1 : (hasOpen && rawMax <= 4 && !(this.capoMode === 'full' && this.capoFret > 0) ? 1 : rawMin);
       const showFretNum = startFret > 1;
       const numFrets = Math.max(5, held.length ? (rawMax - startFret + 1) : 5);
-      const w = numStrings>8 ? 234 : 160, h = 184, marginX = 34, marginY = 26;
-      const stringSpacing = numStrings > 1 ? (w - marginX * 2) / (numStrings - 1) : 0;
-      const fretSpacing = (h - marginY * 2 - 16) / numFrets;
+      const capoTag = i => {
+        if (this.capoMode === 'full' && this.capoFret) return `C${this.capoFret}`;
+        const cfg = this.capoMode === 'spider' ? this.spider[i] : null;
+        return cfg?.mode === 'harmonic' ? `H${cfg.fret}` : cfg?.mode === 'press' ? `S${cfg.fret}` : '';
+      };
+      const tagHeight = frets.some((f, i) => f === 0 && capoTag(i)) ? 8 : 0;
+      const span = Math.max(92, (numStrings - 1) * (numStrings > 8 ? 16 : 20));
+      const marginX = Math.max(34, Math.ceil(span / 4 + 10));
+      const w = span + 2 * marginX, h = 184 + tagHeight, marginY = 26 + tagHeight;
+      const openY = marginY - 13;
+      const stringSpacing = numStrings > 1 ? span / (numStrings - 1) : 0;
+      const fretSpacing = (h - marginY - 42) / numFrets;
       const dotR = Math.min(8.3, stringSpacing * (numStrings>6 ? 0.4 : 0.45));
       const rootRing = Math.min(dotR+2.1, stringSpacing/2-.65);
       const dotText = pc => mode === 'interval' ? this.intervalLabel(pc, rootPc, this.type) : this.noteLabel(pc, rootPc, this.type);
@@ -3978,7 +3935,7 @@ CirclePage.queueHarmony=function(cadence){
         const x = marginX + i * stringSpacing;
         const f = frets[i];
         if (f === -1) {
-          html += `<text x="${x.toFixed(1)}" y="${marginY - 6}" text-anchor="middle" font-size="11.5" fill="var(--text-sub)" font-weight="700">×</text>`;
+          html += `<text x="${x.toFixed(1)}" y="${openY + 4}" text-anchor="middle" font-size="11.5" fill="var(--text-sub)" font-weight="700">×</text>`;
           continue;
         }
         const effMidi = board.notes[i][f];
@@ -3986,15 +3943,13 @@ CirclePage.queueHarmony=function(cadence){
         const isRoot = notePC === rootPc;
         const txt = dotText(notePC);
         if (f === 0) {
-          const cfg = this.capoMode === 'spider' ? this.spider[i] : null;
-          const tag = cfg?.mode === 'harmonic' ? `H${cfg.fret}` : cfg?.mode === 'press' ? `S${cfg.fret}` : (this.capoMode === 'full' && this.capoFret ? `C${this.capoFret}` : '');
-          if (isRoot) {
-            html += `<circle class="chord-open chord-open-root" data-root="true" cx="${x.toFixed(1)}" cy="${marginY - 10}" r="5.6" fill="var(--chord-root-soft, rgba(255,159,10,.2))" stroke="var(--chord-root, var(--orange))" stroke-width="2.1"/>`;
-          } else {
-            html += `<circle class="chord-open" cx="${x.toFixed(1)}" cy="${marginY - 10}" r="5" fill="none" stroke="var(--text)" stroke-width="1.5"/>`;
-          }
+          const tag = capoTag(i);
+          const fs = fontSizeFor(txt);
+          const outline = isRoot ? 'var(--chord-root)' : 'var(--text)';
+          html += `<circle class="chord-open${isRoot ? ' chord-open-root' : ''}" data-root="${isRoot}" cx="${x.toFixed(1)}" cy="${openY}" r="${dotR.toFixed(1)}" fill="${isRoot ? 'var(--chord-root-soft)' : 'none'}" stroke="${outline}" stroke-width="${isRoot ? 1.6 : 1.1}"/>`;
+          html += `<text class="chord-open-label" data-root="${isRoot}" x="${x.toFixed(1)}" y="${(openY + fs * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" fill="var(--text)" font-weight="${isRoot ? 800 : 700}">${esc34(txt)}</text>`;
           if (tag) {
-            html += `<text x="${x.toFixed(1)}" y="${marginY - 7.8}" text-anchor="middle" font-size="5.3" fill="${isRoot ? 'var(--chord-root, var(--orange))' : 'var(--prim)'}" font-weight="800">${esc34(tag)}</text>`;
+            html += `<text class="chord-capo-tag" x="${x.toFixed(1)}" y="8" text-anchor="middle" font-size="5.8" fill="var(--prim)" font-weight="800">${esc34(tag)}</text>`;
           }
         } else {
           const fretIdx = f - startFret + 1;

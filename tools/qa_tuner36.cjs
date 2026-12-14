@@ -90,7 +90,14 @@ async function main(){
   });
  });
  await p.locator('.start-btn').click();await p.waitForFunction(()=>window.grant);
+ const reference=p.locator('#a4-box summary');
+ const note=p.locator('#note-display'), before=await note.boundingBox();
+ await reference.click();
+ assert.deepEqual(await note.boundingBox(),before);
  await p.locator('#page-tuner [onclick*="adjustA4(1)"]').click();
+ assert.equal(await p.locator('#a4-reference').textContent(),'441');
+ await p.locator('.tuner-svg').click();
+ assert.equal(await p.locator('#a4-box').evaluate(el=>el.open),false);
  const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('protuner_app')||'{}').a4);
  console.log('permission pending, saved A4',saved);
  await p.evaluate(()=>{Tuner.setA4(440);grant()});await p.waitForFunction(()=>AudioEngine.micStream?.active);

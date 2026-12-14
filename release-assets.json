@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "version": "13.5.39",
-  "build": "2026.12.13.4",
-  "cache": "music-toolbox-ultra-v13.5.39-20261213-4",
-  "generatedAt": "2026-12-13T00:00:00.000Z",
+  "version": "13.5.40",
+  "build": "2026.12.14.1",
+  "cache": "music-toolbox-ultra-v13.5.40-20261214-1",
+  "generatedAt": "2026-12-14T00:00:00.000Z",
   "assets": [
     {
       "url": "./app-final.css",
-      "bytes": 110337,
-      "sha256": "af165caa7e7df14858e6b6a5d632a5a71547ea427f98b9aef2059a94f7f6165b"
+      "bytes": 114417,
+      "sha256": "3392e40fea7cb5a1c798943475896fc6361bf3b3df59dcdcd421824b22b4595e"
     },
     {
       "url": "./app-final.js",
-      "bytes": 485910,
-      "sha256": "b01bfe9017b1fbe9d58b70fc66ff03327a86f132b39dc3c75e88b2d536c3589f"
+      "bytes": 482591,
+      "sha256": "6ca3f0bd1c4b293fae6021ca426240ed2792d5b092b5a55944363f53411219b7"
     },
     {
       "url": "./app-shell.css",
-      "bytes": 113269,
-      "sha256": "7734273c1d4f1872327e3f025b2342cf00d4936e29fab78d69a8a9f6f364b867"
+      "bytes": 115503,
+      "sha256": "d0c5d59b165d7fb93f206d7fc216e4eb038a3f31e9949773e64f0decbc644168"
     },
     {
       "url": "./app-shell.js",
-      "bytes": 39914,
-      "sha256": "b9e8fc1ef8a6753f26575b80ecacec0fafc0b859dcc5473a5d71041a9ec75bfe"
+      "bytes": 40218,
+      "sha256": "d8e847292a76c27d4917476ceb2229c2681fd0452542aa573334d6d517e9f8f3"
     },
     {
       "url": "./assets/contact-douyin.jpg",
@@ -707,8 +707,8 @@
     },
     {
       "url": "./index.html",
-      "bytes": 4552648,
-      "sha256": "34635709879070e5586938eb593edfce03c9554ef0f94228eeb624a981718cea"
+      "bytes": 4558192,
+      "sha256": "c41136968b40e4bb3b137d7228681a98e1bcb321d839fc10d6833dd50b6e2816"
     },
     {
       "url": "./learning-tips.js",
@@ -793,7 +793,7 @@
     {
       "url": "./version.json",
       "bytes": 108,
-      "sha256": "bd37af600ab1674945f4f180babead2c8a5725adca8a1b26e97cc95c1c950ba4"
+      "sha256": "bf6e5e055e6aba70b56221953875415034d3f3e41d226d170630392c9f29e1ea"
     }
   ]
 }

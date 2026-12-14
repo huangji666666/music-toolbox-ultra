@@ -69,6 +69,15 @@ const Shell={
   head.innerHTML='<div class="headstock-heading"><strong>琴头</strong><span class="headstock-direction-hint">拧紧方向　左侧 ↺ · 右侧 ↻</span></div><div class="headstock-frame"><div class="headstock-art"></div><div class="headstock-string-rack"></div></div>';
   head.querySelector('.headstock-string-rack').appendChild(rack);range.before(pair);pair.append(head,range);
   const diagnostics=byId('tuner-diagnostics'),a4=byId('a4-box');
+  document.addEventListener('pointerdown',event=>{
+   if(a4.open&&!a4.contains(event.target))a4.open=false;
+  },true);
+  document.addEventListener('keydown',event=>{
+   if(event.key==='Escape'&&a4.open){
+    a4.open=false;
+    a4.querySelector('summary').focus({preventScroll:true});
+   }
+  });
   const quick=document.createElement('div');quick.className='tuner-quick-controls';quick.innerHTML='<details class="tuner-settings-fold"><summary>检测与显示设置</summary><div class="tuner-settings-body"><div class="tuner-quick-detection"><button type="button" class="tuner-diagnostics-toggle">检测方式与设备</button></div><div class="tuner-quick-display" role="group" aria-label="调音器显示选项"><label>琴头图形<select id="tuner-headstock-display"><option value="on">显示</option><option value="off">隐藏图形</option></select></label><label>音名<select id="tuner-note-display"><option value="on">显示</option><option value="off">隐藏</option></select></label><label>弦号<select id="tuner-string-display"><option value="on">显示</option><option value="off">隐藏</option></select></label></div></div></details>';
   pair.after(quick);
   for(const [id,label] of [['note','琴头音名'],['string','琴头弦号']])quick.querySelector('#tuner-'+id+'-display').parentNode.firstChild.textContent=label;

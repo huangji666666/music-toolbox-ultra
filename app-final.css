@@ -887,63 +887,98 @@ html[data-adaptive="true"] #page-metro.drum-expanded{max-width:none!important;wi
  #page-ear .ear-prompt{flex:1}
  #page-ear .ear-key-tools{margin:0!important}
 }
-/* 13.5.18 UI: use the available chord-explore width and keep zoom controls readable. */
-#chord-explore-page .explore-fretboard {
-  width:100%!important;
-  min-height:0!important;
-  align-items:stretch!important;
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
-  padding:0 4px 6px;
-  box-sizing:border-box;
+#chord-explore-page{min-width:0;scrollbar-width:thin}
+#chord-explore-page>*{flex-shrink:0}
+.explore-board-tools,.explore-zoom-control,.explore-arrangement{display:flex;align-items:center;gap:8px}
+.explore-board-tools{width:100%;margin:1px 0 7px;justify-content:space-between}
+#explore-orientation{grid-template-columns:repeat(3,1fr)}
+#explore-orientation button{min-width:44px;min-height:38px;padding:0 clamp(6px,1.5vw,18px)}
+.explore-edit-hint,.explore-arrangement{font-size:12px;color:var(--text-sub)}
+.explore-edit-hint{margin-right:auto;padding-left:6px}
+.explore-board-tools .explore-expand-btn,.explore-zoom-control button{
+  min-width:44px;height:44px;border:1px solid var(--shell-line,var(--border));border-radius:13px;
+  background:var(--shell-panel,var(--surf));color:var(--prim);font-size:13px;font-weight:700;cursor:pointer;
 }
-#chord-explore-page .explore-fretboard svg {
-  display:block;
-  flex:0 0 100%;
-  width:100%!important;
-  max-width:none!important;
-  height:auto!important;
-  min-width:0;
-  max-height:none!important;
-  margin:0 auto;
+.explore-board-tools .explore-expand-btn{padding:0 12px;white-space:nowrap}
+.explore-zoom-control{gap:3px}
+.explore-zoom-control button{font-size:18px;padding:0;line-height:1}
+.explore-zoom-control button:disabled{opacity:.4;cursor:default}
+.explore-zoom-control output{width:42px;text-align:center;color:var(--text);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.explore-fretboard{
+  width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;
+  border-radius:17px;background:var(--shell-panel,var(--surf));box-shadow:inset 0 0 0 1px var(--shell-line,var(--border));
 }
-#chord-explore-page .explore-board-caption,
-#chord-explore-page .explore-expand-btn { width:100%!important; max-width:none!important; }
-#chord-explore-page .explore-zoom-control {
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:6px;
-  min-height:40px;
-  color:var(--text-sub);
-  font-size:11px;
+.explore-fretboard svg{display:block;margin:0 auto;max-width:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.explore-fretboard .board-string{stroke:var(--text-sub);opacity:.74}
+.explore-fretboard .fret-wire{stroke:var(--border)}
+.explore-fretboard .fret-index,.explore-fretboard .string-note{fill:var(--text-sub);font-weight:650}
+.explore-fretboard .marked{fill:var(--prim);font-weight:800}
+.explore-fretboard .unavailable{fill:var(--text-sub);opacity:.5}
+.explore-fretboard .board-note{cursor:pointer}
+.explore-fretboard .board-note circle{fill:var(--surf);stroke:var(--border);stroke-width:1.5}
+.explore-fretboard .pitch{pointer-events:none;fill:var(--prim);font-weight:750}
+.explore-fretboard .selected circle{fill:var(--prim);stroke:var(--prim)}
+.explore-fretboard .selected .pitch{fill:white}
+.explore-fretboard .muted{opacity:.28}
+.explore-fretboard .muted[data-fret="0"]{opacity:1}
+.explore-fretboard .muted .pitch{fill:var(--text-sub)}
+.explore-fretboard .board-string.muted{stroke-dasharray:4 4}
+@media(hover:hover){
+  .explore-fretboard .board-note:hover circle{stroke:var(--prim);stroke-width:2}
 }
-#chord-explore-page .explore-zoom-control button {
-  min-width:40px;
-  min-height:40px;
-  padding:0 8px;
-  border:1px solid var(--border);
-  border-radius:10px;
-  background:var(--surf);
-  color:var(--prim);
-  font-size:20px;
-  line-height:1;
-}
-#chord-explore-page .explore-zoom-control output {
-  min-width:46px;
-  color:var(--prim);
-  text-align:center;
-  font-variant-numeric:tabular-nums;
-  font-weight:800;
+.explore-arrangement{width:100%;gap:7px;margin-top:8px}
+.explore-arrangement strong{font-size:13px;color:var(--text);white-space:nowrap}
+.explore-arrangement .chord-arrange-bar{flex:1;min-width:0;padding:7px}
+.explore-arrangement .btn-ios{flex:0 0 auto;min-height:44px}
+@media(max-width:699px),(orientation:landscape) and (max-height:600px){
+  #chord-explore-page .explore-controls{margin-bottom:0}
+  #chord-explore-page .chord-guess-console{margin-block:0 3px}
+  #chord-explore-page .chord-guess-display{min-height:48px;padding:5px 8px;gap:5px}
+  #chord-explore-page .explore-result-audition{grid-template-rows:auto;grid-template-columns:repeat(3,44px)}
+  #chord-explore-page .explore-result-audition button{font-size:16px}
+  #chord-explore-page .explore-result-audition button:last-child{grid-column:auto;font-size:12px}
 }
 @media(max-width:699px){
-  #chord-explore-page .explore-fretboard{padding-inline:0}
-  #chord-explore-page .explore-zoom-control{justify-content:space-between}
-  #chord-explore-page .explore-zoom-control button{min-width:44px;min-height:44px}
+  .explore-edit-hint{display:none}
+  .explore-board-tools{gap:4px}
+  .explore-zoom-control{margin-left:auto}
+  .explore-arrangement{display:grid;grid-template-columns:1fr auto auto}
+  .explore-arrangement .chord-arrange-bar{grid-column:1/-1;grid-row:2}
+  .explore-arrangement .btn-ios{min-width:74px}
 }
-@media(min-width:1000px){
-  #chord-explore-page .explore-fretboard{max-width:none}
-  #chord-explore-page .explore-fretboard svg{flex-basis:100%}
+@media(max-width:450px){
+  .explore-board-tools .explore-expand-btn{padding:0 7px}
+  .explore-expand-btn span{display:none}
+  .explore-zoom-control{gap:0}
+}
+@media(max-width:366px){
+  #explore-orientation button,.explore-zoom-control button{min-width:36px;padding-inline:2px}
+  .explore-zoom-control output{width:35px;font-size:11px}
+  .explore-board-tools .explore-expand-btn{padding-inline:3px}
+  #chord-explore-page .explore-result-audition{grid-template-columns:repeat(3,38px)}
+}
+@media(orientation:landscape) and (max-height:600px){
+  .page.active:has(>#chord-explore-page.active){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+  #chord-explore-page.active{display:grid;grid-template-columns:clamp(225px,32%,280px) minmax(0,1fr);grid-auto-rows:max-content;align-content:start;align-items:start;column-gap:8px}
+  #chord-explore-page .compact-tuning-toolbar{grid-template-columns:minmax(0,1fr) 44px 54px;gap:4px}
+  #chord-explore-page .tb-badge,.explore-edit-hint{display:none}
+  #chord-explore-page .explore-result-audition{grid-template-columns:repeat(2,40px);grid-template-rows:repeat(2,34px)}
+  #chord-explore-page .explore-result-audition button:last-child{grid-column:1/-1}
+  #chord-explore-page .guess-open{font-size:10px}
+  #chord-explore-page .chord-guess-display{flex-wrap:wrap}
+  .explore-board-tools{display:grid;grid-template-columns:auto auto;gap:4px;margin:0}
+  #explore-orientation{grid-column:1/-1}
+  .explore-zoom-control{margin-left:0}
+  .explore-board-tools .explore-expand-btn{padding-inline:6px}
+  #chord-explore-page .explore-fretboard{grid-column:2;grid-row:1/4}
+  #chord-explore-page .explore-arrangement{grid-column:1/-1}
+}
+@media(orientation:landscape) and (max-height:600px) and (max-width:800px){
+  .explore-expand-btn span{display:none}
+}
+@media(orientation:landscape) and (max-height:380px){
+  .explore-board-tools{grid-column:1;grid-row:2}
+  #chord-explore-page .chord-guess-console{grid-column:1;grid-row:3;margin:4px 0 0}
 }
 /* 13.5.18 UI: keep sight and ear actions comfortably tappable. */
 #page-ear .ear-level-select button,

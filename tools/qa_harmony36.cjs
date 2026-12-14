@@ -45,6 +45,23 @@ const benchOnly = process.argv.includes('--bench-only');
     console.table(times.rows);
     console.log(browser.version(),'8-string C13 effective MIDI calls, warm board',times.calls);
     if(benchOnly) return;
+    await page.evaluate(() => {
+      ChordLib.setTuning('Uke High G');
+      ChordLib.syncExternalChord({chord:'C', targetFret:0, autoSwitchTab:true});
+    });
+    const openStrings = page.locator('#chord-svg-area .chord-open-label');
+    assert.deepEqual(await openStrings.allTextContents(), ['5','R','3']);
+    assert.equal(await page.locator('#chord-svg-area .chord-open-label[data-root=true]').textContent(), 'R');
+    await page.locator('#chord-label-toggle [data-mode=note]').click();
+    assert.deepEqual(await openStrings.allTextContents(), ['G','C','E']);
+    await page.locator('.voicing-expand-btn').click();
+    const galleryStrings = page.locator('.voicing-card.selected .chord-open-label');
+    assert.deepEqual(await galleryStrings.allTextContents(), ['G','C','E']);
+    await page.locator('#voicing-gallery [data-mode=interval]').click();
+    assert.deepEqual(await galleryStrings.allTextContents(), ['5','R','3']);
+    await page.locator('#voicing-gallery .btn-ios').click();
+    assert.deepEqual(await openStrings.allTextContents(), ['5','R','3']);
+    await page.evaluate(() => ChordLib.setTuning('8-String'));
     const report = await page.evaluate(() => {
       const l=ChordLib, mt=MusicTheory;
       const check=(ok,details)=>{if(!ok)throw Error(JSON.stringify(details))};

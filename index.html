@@ -202,8 +202,6 @@ main{flex:1;position:relative;width:100%;overflow:hidden;display:flex;justify-co
 .chord-nav button{width:40px;height:40px;border-radius:50%;background:var(--surf);border:1px solid var(--border);color:var(--text);font-size:18px;font-weight:700}
 .chord-nav button:active{background:var(--prim);color:#fff}
 .chord-tuning-sel{background:var(--surf);color:var(--text);border:1px solid var(--border);padding:8px;border-radius:12px;width:100%;font-size:13px;outline:none;appearance:none;font-weight:600;text-align:center;margin-bottom:6px}
-.explore-fretboard{width:100%;overflow-x:auto;margin-bottom:6px;min-height:300px;flex:1 1 auto;display:flex;align-items:center;justify-content:center}
-.explore-fretboard svg{display:block;margin:0 auto;max-width:100%;height:auto;max-height:340px}
 .explore-controls{display:flex;gap:6px;width:100%;flex-wrap:wrap;margin-bottom:6px;align-items:center}
 .explore-controls select,.explore-controls button{font-size:12px}
 .chord-guess-list{width:100%;display:flex;flex-direction:column;gap:3px;margin-bottom:4px;max-height:80px;overflow-y:auto;flex-shrink:0}
@@ -434,8 +432,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role="button"]:fo
 .drum-grid td:first-child{background:transparent;text-align:left;cursor:default}
 .explore-controls{align-items:center}
 #chord-tuning-visual{width:100%;overflow:hidden;margin:4px 0 6px}.chord-tuning-strip{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 5px;scrollbar-width:none}.chord-tuning-strip::-webkit-scrollbar{display:none}.chord-tuning-card{flex:0 0 94px;min-height:52px;padding:6px;border:1px solid var(--border);border-radius:10px;background:var(--surf);color:var(--text);display:grid;grid-template-columns:20px 1fr;gap:1px;text-align:left;font-size:11px;cursor:pointer}.chord-tuning-card.active{border-color:var(--prim);box-shadow:0 0 12px rgba(10,132,255,.2);color:var(--prim)}.chord-tuning-card small{grid-column:1/3;color:var(--text-sub);font:9px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden}.ctc-badge{font-size:10px;font-weight:800;color:var(--prim)}
-.explore-fretboard{display:flex;justify-content:center;min-height:330px;overflow:auto}
-.explore-fretboard svg{width:min(290px,92vw);height:auto;max-height:none}
 .ear-replay-tools{display:flex;gap:7px;width:100%;margin:6px 0}
 .ear-replay-tools button{flex:1}
 .ear-key-tools{display:flex;gap:8px;width:100%;margin:4px 0 7px}.ear-key-tools label{flex:1;display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-sub)}.ear-key-tools select{flex:1;min-height:34px;border:1px solid var(--border);border-radius:8px;background:var(--surf);color:var(--text);padding:5px 7px}
@@ -475,10 +471,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role="button"]:fo
 .voicing-gallery-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 10px;border-bottom:1px solid var(--border)}
 .voicing-gallery-head h2{font-size:18px;color:var(--prim);margin:0}.voicing-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;overflow-y:auto;padding:10px 1px 24px}
 .voicing-card{position:relative;min-height:210px;border:1px solid var(--border);border-radius:14px;background:var(--surf);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px;cursor:pointer}
-.voicing-card.selected{border-color:var(--prim);box-shadow:inset 0 0 18px rgba(10,132,255,.08)}.voicing-card svg{width:100%;height:180px}.voicing-card-index{position:absolute;top:7px;left:8px;font-size:10px;color:var(--text-sub)}
+.voicing-card.selected{border-color:var(--prim);box-shadow:inset 0 0 18px rgba(10,132,255,.08)}.voicing-card svg{width:100%;height:180px}.voicing-card-index{font-size:10px;color:var(--text-sub)}
 .explore-controls{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:7px!important}
 .explore-controls>label:last-child{grid-column:1/3;justify-self:end}
-.explore-fretboard{min-height:310px!important;overflow:visible!important;flex-direction:column!important}.explore-fretboard svg{width:min(270px,82vw)!important;max-height:340px!important;overflow:visible}.explore-board-caption{width:min(270px,82vw);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;color:var(--text-sub);margin:0 auto 2px}.explore-board-caption strong{font-size:12px;color:var(--prim);white-space:nowrap}.explore-board-caption span{text-align:right}
 .ear-stage-indicator{display:none!important}
 #page-ear{overflow:hidden!important;gap:4px!important;align-content:start!important}
 .ear-level-select{margin:0 0 3px!important;flex-wrap:nowrap!important}.ear-level-select button{min-height:36px!important;padding:5px 3px!important}
@@ -510,7 +505,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role="button"]:fo
 #chord-lookup-page{overflow:visible!important}
 .explore-tuning-picker{width:100%;position:relative;z-index:30}.explore-controls{display:flex!important;flex-direction:column!important;align-items:stretch!important}.capo-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.capo-toolbar select{width:100%;min-height:38px;border:1px solid var(--border);border-radius:11px;background:var(--surf);color:var(--text);padding:5px 8px}
 .spider-config{width:100%;display:none;gap:5px;flex-direction:column;padding:8px;border:1px solid var(--border);border-radius:13px;background:var(--surf)}.spider-config.show{display:flex}.spider-string-row{display:grid;grid-template-columns:38px 1fr 74px;gap:6px;align-items:center;font-size:11px;color:var(--text-sub)}.spider-string-row select{min-width:0}
-.explore-fretboard{width:100%!important;min-height:0!important;overflow:visible!important;display:flex!important;flex-direction:column!important;align-items:center!important;flex:0 0 auto!important}.explore-fretboard svg{width:min(310px,91vw)!important;max-height:none!important;height:auto!important}.explore-board-caption{position:sticky;top:0;z-index:3;background:var(--bg);padding:4px 0}.explore-expand-btn{width:min(310px,91vw);margin:8px auto 3px;min-height:42px}
 .explore-tuning-panel{top:calc(100% + 5px)!important}
 .drum-grid{scroll-behavior:smooth;overscroll-behavior-x:contain}.drum-grid td{border-radius:8px!important}.drum-grid td.on{transform:scale(.92)}
 .voice-advanced{display:none;width:100%;padding:8px 0 2px;border-top:1px solid var(--border)}.voice-advanced.open{display:grid;grid-template-columns:1fr;gap:5px}.voice-module-row{display:grid;grid-template-columns:minmax(92px,1fr) minmax(138px,1.45fr) 36px;align-items:center;gap:7px;min-height:40px}.voice-module-row label{font-size:12px;color:var(--text-sub)}.voice-module-row select{width:100%;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:7px 8px}.voice-preview{width:36px;height:34px;border-radius:11px!important;border:1px solid var(--border)!important;background:var(--bg)!important;color:var(--prim)!important;font-size:16px}.voice-toggle-row{padding:7px 0!important}.voice-toggle-row .btn-ios{width:100%;min-height:38px}.sample-license-note a{color:var(--prim)}
@@ -899,10 +893,15 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             </ul>
         </div>
         <section class="release-notice" aria-label="本次更新公告">
-            <div><strong>本次更新</strong><small>v13.5.39</small></div>
-            <p>可视化节拍器焕新 · 鼓组起音对齐 · 高把位调音更稳</p>
-            <details><summary>展开全部更新 · 13.5.14 至 13.5.39</summary><div class="release-list">
-                <section><h3>本轮新增 · 13.5.39</h3><ul>
+            <div><strong>本次更新</strong><small>v13.5.40</small></div>
+            <p>和弦图标出空弦音 · 探索指板可横竖切换 · 手机调音器更紧凑</p>
+            <details><summary>展开全部更新 · 13.5.14 至 13.5.40</summary><div class="release-list">
+                <section><h3>本轮新增 · 13.5.40</h3><ul>
+                    <li>空弦圆圈直接显示音程或音名，首次使用默认显示音程。</li>
+                    <li>和弦探索指板随屏幕比例自动排布，也可手动切换横向或纵向，保留选音和禁弦。</li>
+                    <li>调音器将 A4 基准音控件移至音名上方，给手机上的琴头和钢琴留出更多空间。</li>
+                </ul></section>
+                <section><h3>13.5.39</h3><ul>
                     <li>可视化节拍器强化落拍光效、强弱对比与回弹，二级菜单跟随全局主题和玻璃开关。</li>
                     <li>对齐节拍器和节奏编排的采样起音，减少多轨同拍时的先后感。</li>
                     <li>修复滑动变调夹后轻拨高音弦丢读数的问题。锁弦偏高时仍可看见表针。</li>
@@ -1043,7 +1042,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             </div></details>
         </section>
         <div class="start-update-check" id="start-update-check" data-state="checking" aria-live="polite">
-            <div class="start-update-head"><i class="start-update-dot"></i><strong id="start-update-status">检查更新 · 自检中</strong><small id="start-update-version">v13.5.39</small></div>
+            <div class="start-update-head"><i class="start-update-dot"></i><strong id="start-update-status">检查更新 · 自检中</strong><small id="start-update-version">v13.5.40</small></div>
             <div class="start-update-progress" role="progressbar" aria-label="离线素材与版本检查进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12"><i id="start-update-progress"></i></div>
             <div class="start-update-detail" id="start-update-detail">正在核对离线素材与版本信息；可直接进入，不必等待。</div>
             <button class="start-update-action" id="start-update-action" onclick="PWAUpdate.apply()">更新本地素材</button>
@@ -1114,19 +1113,21 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
         <div class="tuner-display">
             <svg id="tuner-gauge-svg" class="tuner-svg" viewBox="0 0 260 260"></svg>
             <div class="note-center">
+                <details id="a4-box">
+                    <summary title="调整 A4 基准音高"><span>A4 <b id="a4-reference">440</b> Hz</span></summary>
+                    <div class="a4-control" role="group" aria-label="调整 A4 基准音高">
+                        <button type="button" class="btn-round" aria-label="降低 1 Hz" onclick="Tuner.adjustA4(-1)">−</button>
+                        <div class="a4-wrapper">
+                            <label for="a4-slider">A4 <span class="a4-val" id="a4-display">440</span> Hz</label>
+                            <input type="range" min="430" max="450" value="440" id="a4-slider" oninput="Tuner.setA4(this.value)">
+                        </div>
+                        <button type="button" class="btn-round" aria-label="升高 1 Hz" onclick="Tuner.adjustA4(1)">+</button>
+                    </div>
+                </details>
                 <div class="main-note" id="note-display">--</div>
                 <div class="sub-info" id="freq-display">— Hz</div>
                 <div class="sub-info" id="cents-display" style="color:var(--text-sub);font-weight:700">—</div>
             </div>
-        </div>
-        <div class="a4-control" id="a4-box">
-            <button class="btn-round" onclick="Tuner.adjustA4(-1)">-</button>
-            <div class="a4-wrapper">
-                <span>A4</span>
-                <input type="range" min="430" max="450" value="440" id="a4-slider" oninput="Tuner.setA4(this.value)">
-                <span class="a4-val" id="a4-display">440</span>
-            </div>
-            <button class="btn-round" onclick="Tuner.adjustA4(1)">+</button>
         </div>
         <div class="strings-rack" id="strings-container"></div>
         <details class="tuner-diagnostics" id="tuner-diagnostics">
@@ -1302,8 +1303,8 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
                     <span class="chord-pos-badge" id="chord-pos-badge" hidden></span>
                 </div>
                 <div class="chord-label-toggle" id="chord-label-toggle" role="group" aria-label="和弦点位标识">
-                    <button type="button" data-mode="note" aria-pressed="true" class="active" onclick="ChordLib.setLabelMode('note')">音名</button>
-                    <button type="button" data-mode="interval" aria-pressed="false" onclick="ChordLib.setLabelMode('interval')">音程</button>
+                    <button type="button" data-mode="note" aria-pressed="false" onclick="ChordLib.setLabelMode('note')">音名</button>
+                    <button type="button" data-mode="interval" aria-pressed="true" class="active" onclick="ChordLib.setLabelMode('interval')">音程</button>
                 </div>
             </div>
             <div class="chord-svg-area" id="chord-svg-area" role="button" tabindex="0" aria-label="点击和弦图试听当前和弦" onclick="ChordLib.playChord()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ChordLib.playChord()}"></div>
@@ -1323,12 +1324,26 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
                 <div class="spider-config" id="explore-spider-config"></div>
             </div>
             <div class="chord-guess-console"><button class="chord-guess-display" id="chord-guess-list" onclick="ChordExplore.openGuessGallery()"><span><strong>和弦识别显示屏</strong><small>选择至少 2 个音符</small></span><span class="guess-open">展开 ›</span></button><div class="explore-result-audition" aria-label="试听当前指型"><button type="button" onclick="ChordExplore.strum('down')" title="向下扫弦">↓</button><button type="button" onclick="ChordExplore.strum('up')" title="向上扫弦">↑</button><button type="button" onclick="ChordExplore.arpeggiate()" title="分解和弦">分解</button></div></div>
-            <div class="explore-fretboard" id="explore-fretboard"></div>
-            <div style="font-size:11px;color:var(--text-sub);margin-bottom:4px;font-weight:600">和弦编排</div>
-            <div class="chord-arrange-bar" id="chord-arrange-bar">
-                <span style="color:var(--text-sub);font-size:12px">点击指板选择音符，推测和弦后点确认添加</span>
+            <div class="explore-board-tools">
+                <div id="explore-orientation" class="chord-label-toggle" role="group" aria-label="指板方向">
+                    <button type="button" data-direction="auto" aria-pressed="true" onclick="ChordExplore.setOrientation('auto')">自动</button>
+                    <button type="button" data-direction="horizontal" aria-pressed="false" onclick="ChordExplore.setOrientation('horizontal')">横向</button>
+                    <button type="button" data-direction="vertical" aria-pressed="false" onclick="ChordExplore.setOrientation('vertical')">纵向</button>
+                </div>
+                <span class="explore-edit-hint">点选音符，双击禁弦或恢复</span>
+                <div class="explore-zoom-control" role="group" aria-label="指板缩放">
+                    <button type="button" aria-label="缩小指板" data-zoom="-0.1" onclick="ChordExplore.setFretZoom(ChordExplore.fretZoom === 1.35 ? 1.3 : ChordExplore.fretZoom - 0.1)">−</button>
+                    <output aria-label="指板比例">100%</output>
+                    <button type="button" aria-label="放大指板" data-zoom="0.1" onclick="ChordExplore.setFretZoom(ChordExplore.fretZoom === .85 ? .9 : ChordExplore.fretZoom + 0.1)">＋</button>
+                </div>
+                <button type="button" class="explore-expand-btn" onclick="ChordExplore.toggleFretCount()" aria-controls="explore-fretboard"><span>展开至 </span>24 品</button>
             </div>
-            <div style="display:flex;gap:6px;width:100%;justify-content:center;margin-top:4px">
+            <div class="explore-fretboard" id="explore-fretboard"></div>
+            <div class="explore-arrangement">
+                <strong>和弦编排</strong>
+                <div class="chord-arrange-bar" id="chord-arrange-bar">
+                    <span>双击圆点禁弦或恢复，点识别结果加入和弦</span>
+                </div>
                 <button class="btn-ios" onclick="ChordExplore.playArrangement()" style="width:auto;padding:5px 14px;font-size:11px;flex-shrink:0">
                     <svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px"><polygon points="5,3 19,12 5,21" fill="currentColor" stroke="none"/></svg>播放
                 </button>
@@ -1550,7 +1565,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
                 <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>关于
             </div>
             <div class="setting-row">
-                <span class="setting-label">音乐工具箱 Ultra v13.5.39</span>
+                <span class="setting-label">音乐工具箱 Ultra v13.5.40</span>
                 <span class="setting-val" style="color:var(--text-sub)">BY 黄鸡</span>
             </div>
             <div class="setting-row"><span class="setting-label">内嵌采样许可</span><span class="setting-val" style="color:var(--text-sub);max-width:62%;text-align:right">FreePats · Sonic Pi · VCSL · Virtuosity Drums · C01 自然制音 · CC0 1.0</span></div>
@@ -3519,6 +3534,7 @@ const Tuner = {
 
     setA4(v) {
         this.a4 = Math.max(430, Math.min(450, parseInt(v) || 440));
+        document.getElementById('a4-reference').textContent = this.a4;
         document.getElementById('a4-display').textContent = this.a4;
         document.getElementById('a4-slider').value = this.a4;
         if(this.targetStrings.length)this.renderStrings();
@@ -4257,10 +4273,27 @@ const ChordLib = {
 /* ============================================================
    和弦探索模块 ChordExplore（指板交互 + 和弦推测）
    ============================================================ */
-/* v7 和弦探索：默认 12 品纵向指板，可展开至 24 品；支持图形调弦与蜘蛛变调夹。 */
 const ChordExplore = {
     tuningName:'Standard',customTuning:null,customStringCount:6,fretCount:12,capoMode:'none',capoFret:0,spider:[],selectedNotes:[],arrangement:[],lastGuesses:[],initialized:false,
-    init(){this.initialized=true;this.renderTuningVisual();this.renderSpiderConfig();this.renderFretboard();this.updateGuess();},
+    orientation:'auto', fretZoom:1,
+    init(){
+        if(!this.initialized){
+            this.initialized=true;
+            const panel=document.getElementById('chord-explore-page');
+            try {
+                const saved=localStorage.getItem('music_toolbox_explore_orientation');
+                if(saved==='horizontal'||saved==='vertical') this.orientation=saved;
+            } catch {}
+            const resize=()=>{if(panel.clientWidth) this.renderFretboard();};
+            if(typeof ResizeObserver!=='undefined') new ResizeObserver(resize).observe(panel);
+            else window.addEventListener('resize',resize);
+        }
+        this.renderTuningVisual();
+        this.renderSpiderConfig();
+        this.updateGuess();
+        this.syncBoardControls();
+        this.renderFretboard();
+    },
     getTuningNotes(){if(this.customTuning)return this.customTuning;return TUNINGS[this.tuningName]?.notes||['E2','A2','D3','G3','B3','E4'];},
     setTuning(name){if(name==='__custom__'){this.showCustomTuningDialog();return;}this.tuningName=name;this.customTuning=null;this.spider=CapoEngine.ensure(this.spider,this.getTuningNotes().length);this.selectedNotes=[];this.renderTuningVisual();this.renderSpiderConfig();this.renderFretboard();this.updateGuess();this.closeTuningPicker();},
     renderTuningVisual(){
@@ -4285,20 +4318,125 @@ const ChordExplore = {
     setSpiderFret(i,fret){this.spider=CapoEngine.ensure(this.spider,this.getTuningNotes().length);this.spider[i].fret=parseInt(fret)||12;this.selectedNotes=[];this.renderFretboard();this.updateGuess();},
     renderSpiderConfig(){const el=document.getElementById('explore-spider-config');if(!el)return;const notes=this.getTuningNotes();this.spider=CapoEngine.ensure(this.spider,notes.length);el.classList.toggle('show',this.capoMode==='spider');el.innerHTML='<strong style="font-size:12px;color:var(--prim)">蜘蛛变调夹 · 每弦独立</strong>'+this.spider.map((c,i)=>`<label class="spider-string-row"><span>${notes.length-i}弦</span><select onchange="ChordExplore.setSpiderMode(${i},this.value)"><option value="off" ${c.mode==='off'?'selected':''}>关闭</option><option value="press" ${c.mode==='press'?'selected':''}>按弦</option><option value="harmonic" ${c.mode==='harmonic'?'selected':''}>泛音</option></select><select onchange="ChordExplore.setSpiderFret(${i},this.value)" ${c.mode==='off'?'disabled':''}>${CapoEngine.fretOptions(c.mode,c.fret)}</select></label>`).join('')+'<span class="sample-license-note">泛音只替换未按弦音；任意实际品位按下后恢复普通琴弦逻辑。</span>';},
     effectiveMidi(openMidi,fret,stringIndex){return CapoEngine.midi(openMidi,fret,stringIndex,this.capoMode,this.capoFret,this.spider);},
-    toggleFretCount(){this.fretCount=this.fretCount===12?24:12;this.selectedNotes=this.selectedNotes.filter(n=>n.fret<=this.fretCount);this.renderFretboard();this.updateGuess();},
-    renderFretboard(){
-        const area=document.getElementById('explore-fretboard');if(!area)return;const tuning=this.getTuningNotes(),open=tuning.map(noteToMidi),count=tuning.length,nf=this.fretCount,w=300,left=48,right=18,top=52,fh=34,h=top+nf*fh+25,sw=(w-left-right)/Math.max(1,count-1);let svg=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="0 到 ${nf} 品纵向可编辑指板">`;
-        for(let i=0;i<count;i++){const x=left+i*sw;svg+=`<line x1="${x}" y1="${top}" x2="${x}" y2="${top+nf*fh}" stroke="var(--text-sub)" stroke-width="${1+(count-i)*.13}" opacity=".72"/><text x="${x}" y="14" text-anchor="middle" font-size="10" fill="var(--text-sub)">${enharmonicFull(tuning[i])}</text>`;const midi=this.effectiveMidi(open[i],0,i),sel=this.selectedNotes.some(n=>n.string===i&&n.fret===0),cfg=this.capoMode==='spider'?this.spider[i]:null,label=cfg?.mode==='harmonic'?`H${cfg.fret}`:(this.capoMode==='full'||cfg?.mode==='press')?'C':'○';svg+=`<g onclick="ChordExplore.toggleNote(${i},0)" style="cursor:pointer"><circle cx="${x}" cy="34" r="17" fill="transparent"/><circle cx="${x}" cy="34" r="${sel?12:9}" fill="${sel?'var(--prim)':'var(--surf)'}" stroke="${sel?'var(--prim)':'var(--border)'}"/><text x="${x}" y="37" text-anchor="middle" font-size="8" fill="${sel?'#fff':'var(--prim)'}" pointer-events="none">${sel?NOTE_NAMES[((midi%12)+12)%12]:label}</text></g>`;}
-        for(let f=0;f<=nf;f++){const y=top+f*fh;svg+=`<line x1="${left}" y1="${y}" x2="${w-right}" y2="${y}" stroke="var(--border)" stroke-width="${f===0?3:1.2}"/>`;if(f<nf)svg+=`<text x="25" y="${y+fh*.57}" text-anchor="middle" font-size="10" fill="var(--prim)" font-weight="700">${f+1}品</text>`;}
-        for(let i=0;i<count;i++){const x=left+i*sw;for(let f=1;f<=nf;f++){const midi=this.effectiveMidi(open[i],f,i),y=top+(f-.5)*fh,sel=this.selectedNotes.some(n=>n.string===i&&n.fret===f);if(midi===null){svg+=`<text x="${x}" y="${y+3}" text-anchor="middle" font-size="9" fill="var(--text-sub)" opacity=".35">×</text>`;continue;}svg+=`<g onclick="ChordExplore.toggleNote(${i},${f})" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/><circle cx="${x}" cy="${y}" r="${sel?12:7}" fill="${sel?'var(--prim)':'var(--surf)'}" stroke="${sel?'var(--prim)':'var(--border)'}"/>`;if(sel)svg+=`<text x="${x}" y="${y+3}" text-anchor="middle" font-size="8" fill="#fff" font-weight="700" pointer-events="none">${NOTE_NAMES[((midi%12)+12)%12]}</text>`;svg+='</g>';}}
-        svg+='</svg>';area.innerHTML=`<div class="explore-board-caption"><strong>0–${nf} 品完整指板</strong><span>上下滑动 · 点击圆点编辑</span></div>${svg}<button class="btn-ios explore-expand-btn" onclick="ChordExplore.toggleFretCount()">${nf===12?'展开到 24 品':'收起到 12 品'}</button>`;
+    toggleFretCount(){
+        this.cancelNoteTaps();
+        this.fretCount=this.fretCount===12?24:12;
+        this.selectedNotes=this.selectedNotes.filter(n=>n.fret<=this.fretCount);
+        this.syncBoardControls();
+        this.updateGuess();
+        this.renderFretboard();
     },
-    toggleNote(stringIdx,fret){const idx=this.selectedNotes.findIndex(n=>n.string===stringIdx&&n.fret===fret);if(idx>=0)this.selectedNotes.splice(idx,1);else{const open=this.getTuningNotes().map(noteToMidi),midi=this.effectiveMidi(open[stringIdx],fret,stringIdx);if(midi===null){toast('该品位位于变调夹之前，无法演奏');return;}this.selectedNotes=this.selectedNotes.filter(n=>n.string!==stringIdx);this.selectedNotes.push({string:stringIdx,fret,midi,pc:((midi%12)+12)%12});AudioEngine.playInstrument(midi,.5,.2,'explore');}this.renderFretboard();this.updateGuess();},
+    setOrientation(direction){
+        this.orientation=direction;
+        this.syncBoardControls();
+        try { localStorage.setItem('music_toolbox_explore_orientation',direction); } catch {}
+        this.renderFretboard();
+    },
+    setFretZoom(value){
+        this.fretZoom=Math.max(.85,Math.min(1.35,Math.round(value*100)/100));
+        this.syncBoardControls();
+        this.renderFretboard();
+    },
+    syncBoardControls(){
+        const panel=document.getElementById('chord-explore-page');
+        const zoom=this.fretZoom,nf=this.fretCount;
+        for(const button of panel.querySelectorAll('#explore-orientation button')){
+            const active=button.dataset.direction===this.orientation;
+            button.classList.toggle('active',active);
+            button.setAttribute('aria-pressed',String(active));
+        }
+        const expand=panel.querySelector('.explore-expand-btn');
+        expand.innerHTML=nf===12?'<span>展开至 </span>24 品':'<span>收起至 </span>12 品';
+        expand.setAttribute('aria-label',expand.textContent);
+        panel.querySelector('.explore-zoom-control output').textContent=Math.round(zoom*100)+'%';
+        panel.querySelector('[data-zoom="-0.1"]').disabled=zoom<=.85;
+        panel.querySelector('[data-zoom="0.1"]').disabled=zoom>=1.35;
+    },
+    boardGeometry(panel,area,strings){
+        const horizontal=this.orientation==='auto'
+            ? panel.clientWidth>=Math.max(500,panel.clientHeight)
+            : this.orientation==='horizontal';
+        const compact=panel.clientHeight<400;
+        const room=panel.clientHeight-(area.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop)-10;
+        const frets=this.fretCount;
+        const first=horizontal?(compact?88:96):66;
+        const inset=horizontal?(compact?40:50):54;
+        const edge=compact?20:24;
+        const width=horizontal ? Math.max(area.clientWidth,first+frets*(compact?34:40)+10)
+            : Math.min(Math.max(area.clientWidth,inset+edge+(strings-1)*32),inset+edge+(strings-1)*90);
+        const height=horizontal
+            ? Math.min(inset+edge+(strings-1)*108,Math.max(inset+edge+(strings-1)*(compact?34:38),room-(compact?0:54)))
+            : first+frets*Math.max(35,Math.min(68,(room-first-8)/12))+8;
+        const spacing=((horizontal?height:width)-inset-edge)/Math.max(1,strings-1);
+        const step=((horizontal?width:height)-first-(horizontal?10:8))/frets;
+        const stringAt=i=>inset+(horizontal?strings-1-i:i)*spacing;
+        const point=(along,across)=>horizontal?[along,across]:[across,along];
+        return {horizontal,width,height,first,spacing,step,stringAt,point};
+    },
+    renderFretboard(){
+        const panel=document.getElementById('chord-explore-page');
+        const area=document.getElementById('explore-fretboard');
+        if(!area?.clientWidth)return;
+        const tuning=this.getTuningNotes(), count=tuning.length, nf=this.fretCount;
+        const zoom=this.fretZoom;
+        const {horizontal,width,height,first,spacing,step,stringAt,point}=this.boardGeometry(panel,area,count);
+        const direction=horizontal?'horizontal':'vertical';
+        const scroll=area.dataset.direction===direction?area.scrollLeft:0;
+        area.dataset.direction=direction;
+        const r=Math.min(17,spacing*.44,step*.44);
+        const lines=[],labels=[],dots=[];
+        const line=([x1,y1],[x2,y2],type,weight)=>`<line class="${type}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${weight}"/>`;
+        const text=([x,y],value,type,size)=>`<text x="${x}" y="${y+size*.35}" class="${type}" font-size="${size}" text-anchor="middle">${value}</text>`;
+        for(let f=0;f<=nf;f++){
+            const pos=first+f*step;
+            lines.push(line(point(pos,stringAt(0)),point(pos,stringAt(count-1)),'fret-wire',f?1.2:4));
+            if(f){
+                const marker=[0,3,5,7,9].includes(f%12);
+                labels.push(text(point(pos-step/2,horizontal?17:19),f,marker?'fret-index marked':'fret-index',13));
+            }
+        }
+        for(const [i,note] of tuning.entries()){
+            const across=stringAt(i), open=noteToMidi(note), muted=this.disabledStrings.has(i);
+            const held=this.selectedNotes.find(n=>n.string===i);
+            const cfg=this.capoMode==='spider'?this.spider[i]:null;
+            const tag=cfg?.mode==='harmonic'?`H${cfg.fret}`:this.capoMode==='full'||cfg?.mode==='press'?'C':'○';
+            lines.push(line(point(first,across),point(first+nf*step,across),muted?'board-string muted':'board-string',1+(count-i)*.16));
+            const name=enharmonicFull(note);
+            const nameSize=Math.min(13,(horizontal?first-50:spacing-2)/(.6*name.length));
+            const [nx,ny]=point(horizontal?(first-46)/2:13,across);
+            if(nameSize<11&&name.includes('/')){
+                const [sharp,flat]=name.split('/');
+                labels.push(text([nx,ny-6],sharp+flat.slice(2),'string-note',11),text([nx,ny+6],flat,'string-note',11));
+            }else labels.push(text([nx,ny],name,'string-note',nameSize));
+            for(let f=0;f<=nf;f++){
+                const midi=this.effectiveMidi(open,f,i);
+                const [x,y]=point(f?first+(f-.5)*step:first-23,across);
+                if(midi===null){labels.push(text([x,y],'×','unavailable',14));continue;}
+                const selected=!muted&&held?.fret===f;
+                const title=selected?enharmonic(((midi%12)+12)%12):f?'':muted?'×':tag;
+                const radius=selected?r:f?Math.min(9,r*.56):Math.min(14,r);
+                const [hitW,hitH]=point(f?step:44,Math.min(spacing,48));
+                dots.push(`<g class="board-note${selected?' selected':''}${muted?' muted':''}" data-string="${i}" data-fret="${f}" onclick="ChordExplore.toggleNote(${i},${f})">
+                    <rect x="${x-hitW/2}" y="${y-hitH/2}" width="${hitW}" height="${hitH}" fill="transparent"/>
+                    <circle cx="${x}" cy="${y}" r="${radius}"/>`);
+                if(title.includes('/')){
+                    const [sharp,flat]=title.split('/');
+                    dots.push(text([x,y-r*.34],sharp,'pitch',r*.65),text([x,y+r*.34],flat,'pitch',r*.65));
+                }else if(title){
+                    dots.push(text([x,y],title,'pitch',Math.min(14,radius*1.75/title.length)));
+                }
+                dots.push('</g>');
+            }
+        }
+        area.innerHTML=`<svg width="${width*zoom}" height="${height*zoom}" viewBox="0 0 ${width} ${height}" role="img" aria-label="0 到 ${nf} 品${horizontal?'横向':'纵向'}可编辑指板">${lines.join('')}${labels.join('')}${dots.join('')}</svg>`;
+        area.scrollLeft=scroll;
+    },
+    toggleNote(stringIdx,fret){const idx=this.selectedNotes.findIndex(n=>n.string===stringIdx&&n.fret===fret);if(idx>=0)this.selectedNotes.splice(idx,1);else{const open=this.getTuningNotes().map(noteToMidi),midi=this.effectiveMidi(open[stringIdx],fret,stringIdx);if(midi===null){toast('该品位位于变调夹之前，无法演奏');return;}this.selectedNotes=this.selectedNotes.filter(n=>n.string!==stringIdx);this.selectedNotes.push({string:stringIdx,fret,midi,pc:((midi%12)+12)%12});AudioEngine.playInstrument(midi,.5,.2,'explore');}this.updateGuess();this.renderFretboard();},
     updateGuess(){const display=document.getElementById('chord-guess-list');if(!display)return;if(this.selectedNotes.length<2){this.lastGuesses=[];display.innerHTML='<span><strong>和弦识别显示屏</strong><small>选择至少 2 个音符；蜘蛛泛音仅在点选 0 品时计入</small></span><span class="guess-open">展开 ›</span>';return;}this.lastGuesses=MusicTheory.guessChordsMidi(this.selectedNotes.map(n=>n.midi));const best=this.lastGuesses[0];if(!best){display.innerHTML='<span><strong>暂未匹配</strong><small>可继续选择音符</small></span><span class="guess-open">展开 ›</span>';return;}const confidence=Math.min(100,best.score);display.innerHTML=`<span><strong>${best.name}</strong><small>${best.inversionLabel} · ${confidence}% · ${best.chordPCs.map(enharmonic).join(' ')}</small></span><span class="guess-open">查看 ${this.lastGuesses.length} 项 ›</span>`;},
     openGuessGallery(){if(!this.lastGuesses.length){toast('请先在指板上选择至少 2 个音符');return;}document.getElementById('guess-gallery-modal')?.remove();const modal=document.createElement('div');modal.id='guess-gallery-modal';modal.className='practice-modal';modal.innerHTML=`<div class="practice-modal-card"><h3>最接近的和弦</h3><div class="sample-license-note">按真实最低音识别原位与转位；需手动点“加入编排”。</div><div class="guess-gallery-list">${this.lastGuesses.map((g,i)=>`<div class="guess-gallery-row"><span><strong>${i+1}. ${g.name}</strong><small>${g.inversionLabel||'原位'} · 音级匹配 ${g.score}% · ${MusicTheory.getChordNotes(g.root,g.typeName).join(' ')}</small></span><button class="btn-ios" onclick="ChordExplore.addGuessByIndex(${i})">加入</button></div>`).join('')}</div><button class="btn-ios active" style="margin-top:12px;width:100%" onclick="document.getElementById('guess-gallery-modal').remove()">完成</button></div>`;document.body.appendChild(modal);},
     addGuessByIndex(index){const guess=this.lastGuesses[index];if(!guess)return;this.addToArrangement(guess);document.getElementById('guess-gallery-modal')?.remove();toast(`已加入 ${guess.name}`);},
     addToArrangement(chordGuess){this.arrangement.push(chordGuess);this.renderArrangement();},
-    renderArrangement(){const bar=document.getElementById('chord-arrange-bar');if(!bar)return;if(!this.arrangement.length){bar.innerHTML='<span style="color:var(--text-sub);font-size:12px">点击指板选择音符，推测和弦后点确认添加</span>';return;}bar.innerHTML='';this.arrangement.forEach((ch,i)=>{const item=document.createElement('div');item.className='chord-arrange-item';item.innerHTML=`<span>${ch.name}</span><div class="remove-btn" onclick="ChordExplore.removeArrangement(${i})">×</div>`;bar.appendChild(item);});},
+    renderArrangement(){const bar=document.getElementById('chord-arrange-bar');if(!bar)return;if(!this.arrangement.length){bar.innerHTML='<span>双击圆点禁弦或恢复，点识别结果加入和弦</span>';return;}bar.innerHTML='';this.arrangement.forEach((ch,i)=>{const item=document.createElement('div');item.className='chord-arrange-item';item.innerHTML=`<span>${ch.name}</span><div class="remove-btn" onclick="ChordExplore.removeArrangement(${i})">×</div>`;bar.appendChild(item);});},
     removeArrangement(index){this.arrangement.splice(index,1);this.renderArrangement();},
     playArrangement(){if(!this.arrangement.length){toast('请先添加和弦');return;}this.arrangement.forEach((ch,index)=>setTimeout(()=>{const intervals=MusicTheory.chordTemplates[ch.typeName];if(!intervals)return;intervals.forEach((iv,i)=>setTimeout(()=>AudioEngine.playInstrument(60+ch.root+iv,.8,.16,'explore'),i*34));},index*800));},
     clearArrangement(){this.stopArrangement();this.arrangement=[];this.renderArrangement();toast('已清空编排');}
@@ -6028,7 +6166,7 @@ const App = {
             SightSinging.bindPhraseSwipe();
             if(SightSinging.exercise){SightSinging.updateCard();SightSinging.renderScore();}
             SightSinging.bindSettingsModal();
-            document.documentElement.dataset.appVersion='13.5.39';
+            document.documentElement.dataset.appVersion='13.5.40';
             document.documentElement.dataset.coreReady='true';
         } finally { this._suppressSaveV34=false; }
         AudioEngine.loadAccentSample?.('accent_cc0_02');

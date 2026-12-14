@@ -1,10 +1,13 @@
-# 音乐工具箱 Ultra · 13.5.39 发布检查
+# 音乐工具箱 Ultra · 13.5.40 发布检查
 
+- 在高 G 尤克里里的 C 和弦图与「展开全部」中核对空弦音程 5、R、3 和音名 G、C、E。检查全夹、蜘蛛夹、根音和禁弦标记，刷新后保留手选模式。
+- 生成单文件后分别运行 `node tools/qa_explore40.cjs chromium` 和 `node tools/qa_explore40.cjs webkit`。1447 × 859 下横向显示完整 12 品。验证屏幕旋转、手动选方向、缩放、24 品滚动、选音、双击禁弦和编排。
+- 手机预留上下安全区，检查琴头与钢琴互换后琴弦按钮和琴键可触达。点音名上方的 A4 控件，用滑杆、加减键调节并刷新，检查读数、保存和点空白处收起。
 - 用 `node tools/qa_attacks39.cjs` 在 44.1 和 48 kHz 下离线渲染 167 个打击采样。以首次达到各自峰值 5% 的采样点为音头，检查节拍器和编排两路相对计划拍点的偏差不超过 1 毫秒。检查五组叠音、校准失败后的首拍。真机另听外放和耳机。
 - 分别以 `chromium`、`webkit` 为参数运行 `node tools/qa_pegs39.cjs` 和 `node tools/qa_keywaves39.cjs`。检查弦钮外框、转向、手动拖动、减少动效、相邻黑白键、锁弦和警告。滑夹到十二品轻拨一弦，确认 E5 的正负偏差都能推动表针。
 - 在手机横竖屏、平板和桌面检查八种舞台、五套主题、日夜模式、玻璃、亮度、停止和返回。13/8 密集灯条要看得清当前拍。开启减少动效，检查前进节奏块达到 100%。播放作品时核对矩阵亮灯和实际鼓轨。
 - 检查调弦、变调夹、渐速、鼓轨、和弦、训练、游戏、练耳和视唱的浮层。320 × 668 下切换精简版和高级版，确认能直接看到「开始」和「完成并退出」。
-- 用 13.5.38 的离线快照测试更新、下载中断、同版本复查、重新打开、离线启动与回退。
+- 用 13.5.39 的离线快照测试更新、下载中断、同版本复查、重新打开、离线启动与回退。
 
 - `node tools/build_standalone.mjs`、`node tools/build_release.mjs`、`node tools/build_release.mjs --check`、`npm run qa`、`node tools/build_site.mjs`。分别核对站点和单文件不超过 30 MB。
 - 通过 Playwright 运行 `tools/qa_tuner36.cjs`、`tools/qa_display37.cjs`、`tools/qa_harmony36.cjs`、`tools/qa_link36.cjs`、`tools/qa_instrument36.cjs`、`tools/qa_rhythm36.mjs`、`tools/qa_sight36.mjs`、`tools/qa_glass36.cjs`。`NODE_PATH` 指向含 Playwright 的依赖目录。Chromium 可执行路径使用 `CHROMIUM_PATH`、`QA_BROWSER`、`PW_EXECUTABLE`，对照页另可指定 `WEBKIT_PATH`。
