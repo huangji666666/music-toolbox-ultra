@@ -8,14 +8,17 @@ const save=(key,value)=>{try{localStorage.setItem('music_toolbox_'+key,value);}c
 const selectValue=(id,value)=>byId(id)?.querySelectorAll('option').forEach(option=>option.selected=option.value===value);
 const Shell={
  skin:'glass',layout:'auto',
- setSkin(value){this.skin=skins.some(([id])=>id===value)?value:'glass';document.body.dataset.skin=this.skin;save('skin',this.skin);document.querySelectorAll('[data-skin-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skinChoice===this.skin)));},
+ setSkin(value){this.skin=skins.some(([id])=>id===value)?value:'glass';document.body.dataset.skin=this.skin;save('skin',this.skin);window.UltraEntry?.syncTheme();document.querySelectorAll('[data-skin-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skinChoice===this.skin)));},
  setMotion(value){const mode=value==='reduced'?'reduced':'auto';document.documentElement.dataset.motion=mode;save('motion',mode);selectValue('shell-motion',mode);},
  setLayout(value){this.layout=['auto','stack','side'].includes(value)?value:'auto';byId('tuner-instruments').dataset.arrangement=this.layout;save('tuner_layout',this.layout);selectValue('tuner-layout',this.layout);TunerAssist.renderTargets();this.scheduleLinks?.();},
  setTunerOption(key,value){
   const normalized=value==='off'?'off':'on';
   save(key==='headstock'?'tuner_headstock':`peg_${key}`,normalized);
   const head=byId('tuner-headstock');
-  if(key==='headstock')head?.classList.toggle('headstock-art-hidden',normalized==='off');
+  if(head&&key==='headstock'){
+   head.classList.toggle('headstock-art-hidden',normalized==='off');
+   this.layoutStrings(head);
+  }
   if(head&&(key==='note'||key==='string'))head.dataset[key]=normalized;
   const control=byId(`tuner-${key}-display`);if(control)selectValue(`tuner-${key}-display`,normalized);
  },
@@ -55,7 +58,7 @@ const Shell={
    const actions=fold.querySelector('[onclick="Settings.clearData()"]')?.parentElement;if(actions){actions.classList.add('settings-actions');fold.after(actions);}
   }
   host.querySelector('.settings-community').insertAdjacentElement('afterend',section);
-  const quick=document.createElement('div');quick.id='quick-theme';quick.setAttribute('popover','auto');quick.setAttribute('aria-label','选择主题');quick.innerHTML='<div class="skin-choices">'+section.querySelector('.skin-choices').innerHTML+'</div><div class="brightness-picks"><button data-brightness="light">日间</button><button data-brightness="dark">夜间</button></div>';document.body.append(quick);
+  const quick=document.createElement('div');quick.id='quick-theme';quick.setAttribute('popover','auto');quick.setAttribute('aria-label','选择主题');quick.innerHTML='<div class="skin-choices">'+section.querySelector('.skin-choices').innerHTML+'</div><div class="brightness-picks"><button data-brightness="auto">跟随系统</button><button data-brightness="light">日间</button><button data-brightness="dark">夜间</button></div>';document.body.append(quick);
   for(const b of quick.querySelectorAll('button'))b.onclick=()=>{if(b.dataset.brightness)App.setTheme(b.dataset.brightness);else this.setSkin(b.dataset.skinChoice);quick.hidePopover?.();if(!quick.hidePopover)quick.hidden=true;};
   for(const b of quick.querySelectorAll('[data-brightness]'))b.setAttribute('aria-pressed',String(b.dataset.brightness===document.body.dataset.theme));
   if(!quick.showPopover){quick.hidden=true;byId('theme-toggle-btn').onclick=()=>quick.hidden=!quick.hidden;document.addEventListener('pointerdown',e=>{if(!quick.contains(e.target)&&!byId('theme-toggle-btn').contains(e.target))quick.hidden=true;});}
@@ -94,24 +97,79 @@ const Shell={
   let frame=0;this.scheduleLinks=()=>{if(frame)return;frame=requestAnimationFrame(()=>{frame=0;this.drawLinks(pair,svg);});};if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(this.scheduleLinks);for(const el of [pair,range,head,range.querySelector('.tuner-range-keys')])if(el)ro.observe(el);}window.addEventListener('resize',this.scheduleLinks);
   this.setLayout(read('tuner_layout','auto'));this.setTunerOption('headstock',read('tuner_headstock','on'));this.setTunerOption('note',read('peg_note','on'));this.setTunerOption('string',read('peg_string','on'));this.syncHeadstock();
  },
+ // Subtract each badge's packed offset, then pool overlaps around their mean.
+ // This minimizes total squared displacement without moving an unrelated string.
+ placeStringBadges(origin,targets,selected){
+  const groups=[];
+  let width=0;
+  for(const item of targets.values()){
+   item.offset=width+item.width/2;
+   width+=item.width+1;
+   const group={items:[item],left:item.keyX-origin.left-item.offset};
+   while(groups.length && groups.at(-1).left>group.left){
+    const prev=groups.pop();
+    group.left=(prev.left*prev.items.length+group.left*group.items.length)/(prev.items.length+group.items.length);
+    group.items.unshift(...prev.items);
+   }
+   groups.push(group);
+  }
+  for(const group of groups){
+   const x=Math.max(0,Math.min(group.left,origin.width-width+1));
+   for(const item of group.items){
+    item.center=x+item.offset;
+    item.badge.style.left=item.center+'px';
+    item.badge.classList.toggle('current',+item.badge.dataset.midi===selected);
+   }
+  }
+ },
  drawLinks(pair,svg){
   const box=svg.getBoundingClientRect();if(!box.width||!box.height)return;const buttons=[...byId('strings-container').querySelectorAll('.s-btn')],active=Tuner.lockedString>=0?Tuner.lockedString:Tuner.confirmedStringIdx,keys=pair.querySelector('.tuner-range-keys');if(!keys)return;
-  const head=byId('tuner-headstock').getBoundingClientRect(),keyboard=keys.getBoundingClientRect(),side=keyboard.right<=head.left+2||keyboard.left>=head.right-2,above=keyboard.top<head.top,lines=[];
-  const track=keys.parentElement,origin=track.getBoundingClientRect(),packed=[],targets=new Map(),selected=Tuner.targetStrings[active]?.midi;
+  const rack=byId('tuner-headstock'),plain=rack.classList.contains('multi-strings');
+  const head=rack.getBoundingClientRect(),keyboard=keys.getBoundingClientRect(),side=keyboard.right<=head.left+2||keyboard.left>=head.right-2,above=pair.dataset.first==='piano',lines=[];
+  const track=keys.parentElement,origin=track.getBoundingClientRect(),targets=new Map(),selected=Tuner.targetStrings[active]?.midi;
   for(const badge of track.querySelectorAll('.tuner-range-target')){
    const key=keys.querySelector(`[data-range-midi="${badge.dataset.midi}"]`);if(!key)continue;
-   const r=key.getBoundingClientRect(),w=badge.offsetWidth,mid=Math.min(origin.width-w/2,Math.max(w/2,r.left+r.width/2-origin.left));
-   const last=packed.at(-1);packed.push({badge,w,x:Math.max(mid,last?last.x+(last.w+w)/2+1:w/2)});
-   badge.classList.toggle('current',Number(badge.dataset.midi)===selected);targets.set(badge.dataset.midi,badge);
+   const r=key.getBoundingClientRect(),dot=badge.getBoundingClientRect();
+   targets.set(+badge.dataset.midi,{key,badge,width:dot.width,keyX:r.left+r.width/2,y:dot.top+dot.height/2});
   }
-  let right=origin.width;for(const p of packed.reverse()){p.x=Math.min(p.x,right-p.w/2);p.badge.style.left=p.x+'px';right=p.x-p.w/2-1;}byId('tuner-range-targets').style.visibility='visible';
-  for(const [i,b] of buttons.entries()){const midi=Tuner.targetStrings[i]?.midi,key=keys.querySelector(`[data-range-midi="${midi}"]`);if(!key)continue;const a=b.getBoundingClientRect(),z=key.getBoundingClientRect();if(!a.width||!z.width)continue;
-   const left=a.left+a.width/2<head.left+head.width/2,dir=left?-1:1,x=(left?a.left:a.right)-box.left,y=a.top+a.height/2-box.top,k=z.left+z.width/2-box.left,v=(above?keyboard.bottom:keyboard.top)-box.top,offset=6+(i%4)*2;
-   const edge=side?(keyboard.left>head.left?head.right:head.left)-box.left:(above?head.top:head.bottom)-box.top,rail=Math.min(box.width-2,Math.max(2,x+dir*offset));
-   const dot=targets.get(String(midi))?.getBoundingClientRect(),dy=dot?dot.top+dot.height/2-box.top:v,dx=dot?dot.left+dot.width/2-box.left:k;
-   const d=side?`M${x} ${y} C${edge} ${y} ${dx} ${y} ${dx} ${dy} L${k} ${v}`:`M${x} ${y} Q${rail} ${y} ${rail} ${y+(above?-1:1)*7} C${rail} ${edge} ${rail} ${edge} ${(rail+dx)/2} ${edge} S${dx} ${dy+(above?8:-8)} ${dx} ${dy} L${k} ${v}`;
-   lines.push(`<path data-string="${i}" data-midi="${midi}" class="${active===i?'current':''}" d="${d}"/>`);if(!lines.some(s=>s.startsWith(`<polygon data-tip="${midi}"`))){const sign=dy<v?-1:1;lines.push(`<polygon data-tip="${midi}" points="${k},${v} ${k-2.6},${v+sign*4} ${k+2.6},${v+sign*4}" fill="var(--prim)"/>`);}}
-  svg.innerHTML=lines.join('');this.waveKeys=[...targets.keys()].map(m=>keys.querySelector(`[data-range-midi="${m}"]`));keys.querySelectorAll('.wave-key').forEach(k=>{if(!this.waveKeys.includes(k)){k.classList.remove('wave-key','linked-key');k.style.removeProperty('--wave');}});this.updateWaves(Tuner.displayFreq>0?freqToMidi(Tuner.displayFreq,Tuner.a4):NaN);
+  const pegs=buttons.map(button=>button.getBoundingClientRect());
+  this.placeStringBadges(origin,targets,selected);
+  byId('tuner-range-targets').style.visibility='visible';
+  const v=(above?keyboard.bottom:keyboard.top)-box.top,sign=above?1:-1;
+  const edge=side?(keyboard.left>head.left?head.right:head.left)-box.left:(above?head.top:head.bottom)-box.top;
+  for(const [i,a] of pegs.entries()){
+   const midi=Tuner.targetStrings[i]?.midi,dot=targets.get(midi);
+   if(!dot||!a.width)continue;
+   const dy=dot.y-box.top,dx=dot.center+origin.left-box.left;
+   const cx=a.left+a.width/2;
+   let d;
+   if(plain&&side){
+    // Leave through the row gap, then turn toward the badge outside the keyboard.
+    const x=cx-box.left,y=(above?a.bottom:a.top)-box.top,lane=y+sign*3;
+    d=`M${x} ${y} Q${x} ${lane} ${x+Math.sign(edge-x)*6} ${lane} C${edge} ${lane} ${edge} ${lane} ${edge} ${(lane+dy)/2} S${edge} ${dy} ${dx} ${dy}`;
+   }else{
+    // Only take a straight exit when no other button lies between this row and the keys.
+    const direct=plain&&!pegs.some(b=>sign*(a.top-b.top)>1&&cx>=b.left&&cx<=b.right);
+    const left=cx<head.left+head.width/2,dir=left?-1:1;
+    const x=(direct?cx:(left?a.left:a.right))-box.left;
+    const y=(direct?(above?a.top:a.bottom):a.top+a.height/2)-box.top;
+    const offset=direct?0:plain?3:6+(i%4)*2;
+    const rail=Math.min(box.width-2,Math.max(2,x+dir*offset));
+    d=side?`M${x} ${y} C${edge} ${y} ${dx} ${y} ${dx} ${dy}`:`M${x} ${y} Q${rail} ${y} ${rail} ${y-sign*7} C${rail} ${edge} ${rail} ${edge} ${(rail+dx)/2} ${edge} S${dx} ${dy+sign*8} ${dx} ${dy}`;
+   }
+   lines.push(`<path data-string="${i}" data-midi="${midi}" class="${active===i?'current':''}" d="${d}"/>`);
+  }
+  // Same-pitch strings share a single leader and key tip, regardless of their tuning order.
+  for(const [midi,dot] of targets){
+   const x=dot.center+origin.left-box.left,y=dot.y-box.top-sign*8,k=dot.keyX-box.left;
+   const selectedClass=midi===selected?'current':'';
+   lines.push(`<path class="key-leader ${selectedClass}" data-joint="${midi}" d="M${x} ${y} L${k} ${v+sign*3}"/>
+    <polygon class="${selectedClass}" data-joint="${midi}" data-tip="${midi}" points="${k},${v} ${k-1.8},${v+sign*3.6} ${k+1.8},${v+sign*3.6}" fill="var(--prim)"/>`);
+  }
+  svg.innerHTML=lines.join('');
+  this.waveKeys=Array.from(targets.values(),dot=>dot.key);
+  keys.querySelectorAll('.wave-key').forEach(k=>{if(!this.waveKeys.includes(k)){k.classList.remove('wave-key','linked-key');k.style.removeProperty('--wave');}});
+  this.updateWaves(Tuner.displayFreq>0?freqToMidi(Tuner.displayFreq,Tuner.a4):NaN);
  },
  updateWaves(m){if(!this.waveKeys?.length)return;const lock=Tuner.targetStrings[Tuner.lockedString]?.midi,nearest=Number.isFinite(m)?this.waveKeys.reduce((a,b)=>Math.abs(+a.dataset.rangeMidi-m)<=Math.abs(+b.dataset.rangeMidi-m)?a:b):null;
   for(const k of this.waveKeys){const pitch=+k.dataset.rangeMidi,on=lock==null||lock===pitch,focus=lock==null?k===nearest:lock===pitch,level=on?(Number.isFinite(m)?(focus?.38+.62*Math.max(0,1-Math.abs(m-pitch)/1.5):.18):focus?.94:.44):0;k.classList.toggle('wave-key',on);k.classList.toggle('linked-key',focus);const v=level.toFixed(2);if(k.style.getPropertyValue('--wave')!==v)k.style.setProperty('--wave',v);}
@@ -195,14 +253,27 @@ const Shell={
    :state==='in-tune'?'琴弦已准':state==='uncertain'?'请核对弦号与八度':'拧紧方向　左侧 ↺ · 右侧 ↻';
   return direction;
  },
+ layoutStrings(head){
+  const count=Tuner.targetStrings.length;
+  const plain=!head.querySelector('.headstock-svg')||head.classList.contains('headstock-art-hidden');
+  head.classList.toggle('multi-strings',plain);
+  head.style.setProperty('--string-cols',Math.min(4,Math.max(1,Math.ceil(count/2))));
+  head.querySelector('.headstock-heading strong').textContent=plain?'琴弦':'琴头';
+  this.scheduleLinks?.();
+ },
  syncHeadstock(){
-  const head=byId('tuner-headstock');if(!head)return;const count=Tuner.targetStrings.length,supported=count===6||count===4,half=count/2;head.classList.toggle('multi-strings',!supported);
+  const head=byId('tuner-headstock');if(!head)return;const count=Tuner.targetStrings.length,supported=count===6||count===4,half=count/2;
   if(head.dataset.strings!==String(count)){
    head.dataset.strings=String(count);head.querySelector('.headstock-art').innerHTML=supported?this.headstockSVG(count):'';
    head.setAttribute('aria-label',count?`${count} 弦调音`:'半音阶调音');this.bindHeadstockControls();
+   this.layoutStrings(head);
   }
   byId('strings-container').querySelectorAll('.s-btn').forEach((b,i)=>{
-   b.style.setProperty('--peg-col',i<half?1:3);b.style.setProperty('--peg-row',i<half?half-i:i-half+1);
+   // The audio engine and piano links share low-to-high indices. Only the plain rack reverses them.
+   b.style.setProperty('--string-no',count-i);
+   if(supported){
+    b.style.setProperty('--peg-col',i<half?1:3);b.style.setProperty('--peg-row',i<half?half-i:i-half+1);
+   }
    const {baseName,name,midi}=Tuner.targetStrings[i];
    if(noteToMidi(baseName)!==midi){
     const label=b.querySelector('.string-full');b.title=label.textContent;label.textContent=`${baseName} → ${name}`;
@@ -226,21 +297,27 @@ window.AppShell=Shell;
 
 // Keep all dial geometry in the upper semicircle. Per frame only the needle changes.
 Tuner.drawGauge=function(){
- const svg=byId('tuner-gauge-svg');if(!svg)return;
+ const svg=this.gaugeDial?.isConnected ? this.gaugeDial : (this.gaugeDial=byId('tuner-gauge-svg'));
+ if(!svg)return;
  if(svg.dataset.shellGauge!=='true'){
   svg.setAttribute('viewBox','0 0 260 150');svg.setAttribute('role','img');svg.setAttribute('aria-label','半圆调音表盘，左低右高，中央为准音');
   const cx=130,cy=130,R=110,p=(r,c)=>{const a=(180+(c+50)*1.8)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];};
   let content='<path d="M20 130 A110 110 0 0 1 240 130" fill="none" stroke="var(--gauge-arc)" stroke-width="8" stroke-linecap="round"/><path d="M120.4 20.4 A110 110 0 0 1 139.6 20.4" fill="none" stroke="var(--prim)" stroke-width="8" stroke-linecap="round"/>';
   for(let c=-50;c<=50;c+=5){const major=c%10===0,a=p(R-11,c),b=p(R-(major?22:16),c);content+=`<path d="M${a[0]} ${a[1]} L${b[0]} ${b[1]}" stroke="${c===0?'var(--prim)':'var(--gauge-tick)'}" stroke-width="${c===0?2.4:1.1}"/>`;}
   for(const c of [-50,-25,0,25,50]){const a=p(R-34,c);content+=`<text x="${a[0]}" y="${a[1]+4}" text-anchor="middle" fill="var(--text-sub)" font-size="9">${c>0?'+':''}${c}</text>`;}
-  content+='<g id="gauge-needle"><path d="M130 130 V45" stroke="var(--prim)" stroke-width="2.5" stroke-linecap="round"/><circle cx="130" cy="130" r="5" fill="var(--prim)"/></g>';
   svg.innerHTML=content;svg.dataset.shellGauge='true';svg.dataset.static='true';
  }
  const angle=Math.round(100*Math.max(-90,Math.min(90,Number(this.needleAngle)||0)))/100;
  if(!this.gaugeNeedle?.isConnected)this.gaugeNeedle=byId('gauge-needle');
- const transform=`rotate(${angle} 130 130)`;
- if(this.gaugeNeedle.getAttribute('transform')!==transform)this.gaugeNeedle.setAttribute('transform',transform);
+ const needle=this.gaugeNeedle;
+ const idle=!this.displayFreq && angle===0 && !this.needleSpeed;
+ if(needle.classList.contains('idle')!==idle)needle.classList.toggle('idle',idle);
+ const transform='rotate('+angle+'deg)';
+ if(needle.style.transform!==transform)needle.style.transform=transform;
 };
+document.addEventListener('visibilitychange',()=>{
+ byId('tuner-gauge-svg')?.classList.toggle('paused',document.hidden);
+});
 const renderStrings=Tuner.renderStrings.bind(Tuner);Tuner.renderStrings=function(...args){const result=renderStrings(...args);Shell.syncHeadstock();return result;};
 // Re-evaluate only the automatic board direction after a viewport change.
 Shell.syncInstrumentLayout=function(){
@@ -329,7 +406,92 @@ const scoreZoom=SightSinging.applyScoreZoom.bind(SightSinging);SightSinging.appl
  scoreZoom();if(innerWidth<1000)return;
  byId('sight-score')?.querySelectorAll('.sight-staff-score.polished').forEach(svg=>{const view=svg.getAttribute('viewBox').split(' ').map(Number),width=Math.max(620,Math.min(920,view[2]*1.5))*this.scoreZoom/100;svg.style.setProperty('width',`min(100%,${width}px)`,'important');svg.style.setProperty('min-width','0','important');svg.style.marginInline='auto';});
 };
-// Prevent double activation while the single entrance is initializing audio and pages.
-const start=App.startApp.bind(App);App.startApp=async function(){if(this._shellStarting)return;this._shellStarting=true;const b=document.querySelector('.start-btn');if(b)b.disabled=true;try{return await start();}catch(error){this._shellStarting=false;if(b)b.disabled=false;toast('音频暂未启用，请再次进入');throw error;}};
+// The APK loads only its own HTTPS assets. The Activity calls these lifecycle
+// hooks directly; no native methods are exposed to JavaScript.
+if(PACKAGED_ANDROID){
+ const visible=el=>el?.getClientRects().length>0;
+ window.UltraAndroid={
+  paused:false,
+  interrupt(){
+   AudioEngine.noteEpoch++;AudioEngine.previewEpoch++;
+   if(!App._readyV34)return;
+   Metro.stop();Metro.stopBpmHold();window.DrumWorkshop?.stop();window.DrumWorkshop?.stopBpmHold();
+   if(App.currentPage==='practice')SightSinging.leavePractice();
+   if(App.currentPage==='instrument')InstrumentPage.releasePerformance();
+   if(App.currentPage==='ear')EarTraining.leavePage?.();
+   if(App.currentPage==='chord'){ChordExplore.cancelNoteTaps();ChordLib.cancelAudition();ChordExplore.stopArrangement();}
+   // New notes use a fresh gain node. Sources already scheduled on the old
+   // node stay silent even after the system resumes this audio context.
+   if(AudioEngine.masterGainNode){
+    AudioEngine.masterGainNode.disconnect();
+    if(!this.paused)AudioEngine.connectOutput();
+   }
+  },
+  pause(){
+   if(this.paused)return;
+   this.paused=true;
+   this.interrupt();
+   AudioEngine.releaseMicrophone();
+   if(AudioEngine.ctx?.state==='running')void AudioEngine.ctx.suspend();
+  },
+  resume(){
+   if(!this.paused||document.hidden)return;
+   this.paused=false;
+   const audio=AudioEngine;
+   if(!App._readyV34)return;
+   if(!audio.ctx){window.UltraEntry?.restoreMic();return;}
+   if(audio.masterGainNode)audio.connectOutput();
+   if(App.currentPage==='tuner')window.UltraEntry?.restoreMic();
+   else void audio.resumeOutput();
+  },
+  back(){
+   if(window.UltraLab?.busy){
+    window.UltraLab.leave('tuner');
+    App.goPage('settings');
+    return true;
+   }
+   const quick=byId('quick-theme');
+   if(visible(quick)){
+    if(quick.hidePopover)quick.hidePopover();else quick.hidden=true;
+    return true;
+   }
+   if(visible(byId('music-tip-card'))&&!document.querySelector('dialog[open]:not(#music-tip-card),#support-modal,#contact-modal')){window.MusicTips.close();return true;}
+   const dialog=Array.from(document.querySelectorAll('dialog[open]')).pop();
+   if(dialog){dialog.close();return true;}
+   const modal=Array.from(document.querySelectorAll('.practice-modal,.bass-wheel-modal,#info-modal,#voicing-gallery,#cof-fretboard-modal')).filter(visible).pop();
+   if(modal){
+    if(modal.id==='info-modal')Settings.hideInfo();
+    else if(modal.id==='sight-settings-modal')SightSinging.closeSettingsModal(false);
+    else if(modal.id==='release-custom-tuning-modal')CustomTuningEditor.close();
+    else if(modal.id==='voicing-gallery')ChordLib.closeVoicingGallery();
+    else if(modal.id==='cof-fretboard-modal')CirclePage.closeFretboardModal();
+    else if(modal.id==='drum-event-modal')byId('drum-event-done').click();
+    else if(modal.id==='rhythm-composer-modal')byId('rhythm-close').click();
+    else{
+     // Prefer the existing backdrop/cancel path. Some transient sheets
+     // (capo, layout, library) have only a simple remove button.
+     modal.click();
+     if(modal.isConnected)modal.remove();
+    }
+    return true;
+   }
+   if(Metro.visualPanel){Metro.visualPanel.querySelector('[data-close]').click();return true;}
+   if(window.DrumWorkshop?.expanded){void DrumWorkshop.expand();return true;}
+   if(byId('tuning-panel')?.classList.contains('open')){Tuner.closePicker();return true;}
+   if(visible(document.querySelector('#chord-tuning-visual.open'))){ChordLib.closeTuningPicker();return true;}
+   if(visible(document.querySelector('#explore-tuning-visual.open'))){ChordExplore.closeTuningPicker();return true;}
+   if(visible(document.querySelector('.board-menu:not([hidden]),#instrument-tuning-bar[aria-expanded=true]'))){
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+    return true;
+   }
+   // The open diagnostics section belongs to the tuner sheet, not the back stack.
+   const panel=Array.from(document.querySelectorAll('.page.active details[open]:not(#tuner-diagnostics)')).filter(visible).pop();
+   if(panel){panel.open=false;return true;}
+   if(byId('analysis-panel')?.classList.contains('show')){Practice.closeAnalysis();return true;}
+   if(App._readyV34&&App.currentPage!=='tuner'){App.goPage('tuner');return true;}
+   return false;
+  }
+ };
+}
 Shell.init();
 })();

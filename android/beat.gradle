@@ -1,0 +1,36 @@
+// One NDK translation unit, built directly with clang++ to support non-ASCII checkouts.
+ext.beatTargets = [
+    'arm64-v8a': 'aarch64-linux-android',
+    'armeabi-v7a': 'armv7a-linux-androideabi',
+    'x86': 'i686-linux-android',
+    'x86_64': 'x86_64-linux-android'
+]
+def host = System.getProperty('os.name')
+def windows = host.startsWith('Windows')
+def platform = windows ? 'windows-x86_64' : (host == 'Mac OS X' ? 'darwin-x86_64' : 'linux-x86_64')
+def ndk = providers.environmentVariable('ANDROID_NDK_HOME').orElse(
+    androidComponents.sdkComponents.sdkDirectory.map { it.dir("ndk/${android.ndkVersion}").asFile.path }
+)
+def outputsRoot = layout.buildDirectory.dir('generated/beat/jniLibs')
+def api = android.defaultConfig.minSdk
+def beat = tasks.register('buildNativeBeat') {
+    inputs.files(fileTree('src/main/cpp') { include '*.h', '*.cpp' }, file('beat.gradle'))
+    inputs.property('ndk', ndk)
+    inputs.property('minApi', api)
+    outputs.dir(outputsRoot)
+    doLast {
+        def clang = new File(ndk.get(), "toolchains/llvm/prebuilt/${platform}/bin/clang++" + (windows ? '.exe' : ''))
+        beatTargets.each { abi, triple ->
+            def output = outputsRoot.get().dir(abi).asFile
+            output.mkdirs()
+            providers.exec {
+                commandLine clang, "--target=${triple}${api}", '-std=c++17', '-fPIC', '-shared', '-O2',
+                        '-static-libstdc++', '-fvisibility=hidden', '-Wall', '-Wextra', '-Werror',
+                        '-Wl,-soname,libultra_beat.so,--no-undefined,-z,max-page-size=16384,-z,common-page-size=16384,-s',
+                        'src/main/cpp/BeatNative.cpp', '-laaudio', '-o', new File(output, 'libultra_beat.so')
+            }.result.get().assertNormalExitValue()
+        }
+    }
+}
+android.sourceSets.main.jniLibs.srcDir(outputsRoot.get().asFile)
+tasks.named('preBuild') { dependsOn beat }

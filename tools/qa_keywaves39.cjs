@@ -70,9 +70,8 @@ async function checkKeys(keys, name, expected) {
       if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => new Promise(() => {});
     });
     await page.goto(/^https?:/.test(entry) ? entry : pathToFileURL(path.resolve(entry)).href);
-    await page.locator('.start-btn').click();
     await page.locator('#start-mask').waitFor({state: 'hidden'});
-    await page.waitForFunction(() => App._readyV34 && !App._suppressSaveV34);
+    await page.waitForFunction(() => document.documentElement.dataset.coreReady === 'true' && App._readyV34 && !App._suppressSaveV34);
     await page.evaluate(() => Tuner.stopLoop());
     const keys = page.locator('.tuner-range-keys');
     await keys.locator('.wave-key').nth(5).waitFor();

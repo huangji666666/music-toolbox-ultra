@@ -43,7 +43,8 @@ async function renderKit(rate) {
   }
   const mixtures = [];
   for (const [kick, other] of [['drum_dry_kick','drum_t06_hat'], ['accent_cc0_03','accent_cc0_49'],
-    ['accent_cc0_03','accent_cc0_21'], ['drum_classic_kick','drum_t04_hat'], ['drum_classic_kick','drum_t05_hat']]) {
+    ['accent_cc0_03','accent_cc0_21'], ['drum_classic_kick','drum_t04_hat'], ['drum_classic_kick','drum_t05_hat'],
+    ['drum_cedar_kick','drum_cedar_hat'], ['drum_brush_kick','drum_brush_hat'], ['drum_pulse_kick','drum_pulse_hat']]) {
     const state = drums.defaultState();
     state.signature = '4/4';
     state.tracks.forEach((track, i) => {
@@ -95,7 +96,7 @@ async function renderWithoutCalibration() {
       console.log(rate, result.count, 'filter delay in ms', result.delay, 'raw/click/drum maxima', ...['raw','click','drum'].map(worst));
       console.table(result.mixtures);
       assert.deepEqual(errors, []);
-      assert.equal(result.count, 167);
+      assert.equal(result.count, 191); // 144 WAV hits + 47 legacy percussion samples
       const outliers = rows.filter(([,r]) => r.click < -.03 || r.click > 1 || r.drum < -.03 || r.drum > 1);
       assert.deepEqual(outliers, [], 'onsets outside 1 ms of beat');
       assert(result.mixtures.every(m => Math.abs(m.after) <= 1 && m.mix <= 1 && m.mix >= -.03));

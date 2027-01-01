@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.22)
+project(ultra_beat LANGUAGES CXX)
+add_library(ultra_beat SHARED BeatNative.cpp)
+target_compile_features(ultra_beat PRIVATE cxx_std_17)
+target_compile_options(ultra_beat PRIVATE -Wall -Wextra -Werror -fvisibility=hidden)
+target_link_options(ultra_beat PRIVATE -Wl,-z,max-page-size=16384)
+target_link_libraries(ultra_beat PRIVATE aaudio)

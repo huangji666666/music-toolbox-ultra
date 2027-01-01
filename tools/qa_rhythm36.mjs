@@ -24,7 +24,7 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.argv[2]&&process.argv[2]!=='-'?pathToFileURL(path.resolve(process.argv[2])).href:`http://127.0.0.1:${server.address().port}/index.html`);
   assert(await page.evaluate(()=>!!(window.AudioContext||window.webkitAudioContext)),`${engine} 没有 Web Audio，无法验证真实音频`);
-  await page.click('.start-btn');await page.waitForSelector('#start-mask',{state:'hidden'});await page.click('nav [data-page=metro]');
+  await page.waitForFunction(()=>document.documentElement.dataset.coreReady==='true');await page.locator('.tuner-svg').click();await page.waitForSelector('#start-mask',{state:'hidden'});await page.click('nav [data-page=metro]');
   const checks=await page.evaluate(async()=>{
     const m=Metro,w=DrumWorkshop,a=AudioEngine,stats={},errors=[];
     const check=(ok,note)=>{if(!ok)errors.push(note)};

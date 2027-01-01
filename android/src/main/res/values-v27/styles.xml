@@ -1,0 +1,6 @@
+<resources>
+    <style name="ToolboxTheme" parent="ToolboxBase">
+        <item name="android:windowLightNavigationBar">@bool/light_navigation</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+    </style>
+</resources>

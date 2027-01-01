@@ -160,17 +160,32 @@
   for(const [action,pc,minor] of [['circleC',0,false],['circleG',7,false],['circleAm',9,true]])routes[action]=['circle','在五度圈查看',()=>{if(CirclePage.selectedKey!==pc||CirclePage.selectedMinor!==minor)CirclePage.selectKey(pc,minor);}];
 
   const pill=document.createElement('aside');pill.id='music-tip-pill';pill.className='music-tip-pill';
-  pill.innerHTML='<button class="music-tip-toggle" data-ui="lightbulb" type="button" title="学习小贴士" aria-label="学习小贴士" aria-expanded="false"></button>';
+  pill.innerHTML='<button class="music-tip-toggle" data-ui="lightbulb" type="button" title="工具箱信息与乐理贴士" aria-label="工具箱信息与乐理贴士" aria-expanded="false"></button>';
   const host=document.createElement('div');host.id='music-tip-stream';host.className='music-tip-stream';
   byId('theme-toggle-btn').after(pill);document.body.append(host);
-  const close=()=>{byId('music-tip-card')?.remove();pill.firstChild.setAttribute('aria-expanded','false');};
+  const about=byId('toolbox-about');
+  const close=()=>{
+    const card=byId('music-tip-card');
+    if(!card)return;
+    if(card.open)card.close?.();
+    document.querySelector('.hub-backdrop')?.remove();
+    about.hidden=true;
+    document.body.append(about);
+    card.remove();
+    pill.firstChild.setAttribute('aria-expanded','false');
+  };
+  about.querySelector('#hub-close').onclick=close;
+  document.addEventListener('pointerdown',e=>{
+    if(!e.target.closest?.('#music-tip-card,#music-tip-pill,.practice-modal,dialog'))close();
+  },true);
   const syncVisibility=()=>{host.hidden=get(hiddenKey,'0')==='1'||get(foldedKey,'0')==='1';host.replaceChildren();const opt=document.querySelector('#music-tip-settings-v21 [data-auto]');if(opt)opt.checked=get(hiddenKey,'0')!=='1';};
   const setStream=state=>{localStorage.setItem(hiddenKey,state==='off'?'1':'0');localStorage.setItem(foldedKey,state==='fold'?'1':'0');syncVisibility();close();if(!host.hidden)spawn();};
   const show=item=>{
+    const scroll=byId('music-tip-card')?.scrollTop||0;
     close();if(!item)return;selected=item;
     const [destination,label,act]=routes[item.action];
-    const card=document.createElement('section');card.id='music-tip-card';card.className='music-tip-card';card.setAttribute('role','dialog');card.setAttribute('aria-label','学习小贴士');
-    card.innerHTML='<div class="music-tip-card-head"><strong></strong><button aria-label="收起小贴士">×</button></div><p></p><small></small><div class="music-tip-card-actions"></div>';
+    const card=document.createElement('dialog');card.id='music-tip-card';card.className='music-tip-card';card.setAttribute('role','dialog');card.setAttribute('aria-label','工具箱信息与乐理贴士');
+    card.innerHTML='<div class="music-tip-card-head"><strong></strong></div><p></p><small></small><div class="music-tip-card-actions"></div>';
     card.querySelector('strong').textContent=item.title;card.querySelector('p').textContent=item.text;card.querySelector('small').textContent=`${scenes[scene]} · `;
     const source=item.source;
     if(source&&/^https?:\/\//.test(source[1])){const link=document.createElement('a');link.textContent=source[0];link.href=source[1];link.target='_blank';link.rel='noopener';card.querySelector('small').append(link);}else card.querySelector('small').append('音乐工具箱 Ultra 原创练习');
@@ -180,8 +195,28 @@
     if(item.notes)button('试听示例',async()=>{await AudioEngine.init();await AudioEngine.prepareInstrument('piano');item.notes.forEach((midi,i)=>setTimeout(()=>{if(card.isConnected)AudioEngine.playInstrument(midi,.4,.2,'ear');},item.action==='harmonic'?0:i*290));});
     button('换一条',()=>show(draw()));button('收藏',b=>{let saved;try{saved=JSON.parse(get('music_toolbox_tip_favorites_v20','[]'));}catch{saved=[];}localStorage.setItem('music_toolbox_tip_favorites_v20',JSON.stringify([...new Set([...saved,item.id])].slice(-80)));b.textContent='已收藏';});
     button(host.hidden?'开启弹幕':'收起弹幕',()=>setStream(host.hidden?'on':'fold'));const streamButton=card.lastChild.lastChild;if(!host.hidden){streamButton.title='短按收起，长按关闭自动弹幕';let hold;streamButton.onpointerdown=e=>{if(e.button===0)hold=setTimeout(()=>{setStream('off');toast('自动弹幕已关闭，可在设置中开启');},650);};streamButton.onpointerup=streamButton.onpointercancel=streamButton.onpointerleave=()=>clearTimeout(hold);}
-    card.querySelector('.music-tip-card-head button').onclick=close;
-    pill.firstChild.setAttribute('aria-expanded','true');document.body.append(card);icons(card);host.replaceChildren();placeCard();
+    card.prepend(about);
+    about.hidden=false;
+    pill.firstChild.setAttribute('aria-expanded','true');
+    document.body.append(card);
+    icons(card);
+    host.replaceChildren();
+    placeCard();
+    if (card.showModal) {
+      card.addEventListener('cancel',event=>{event.preventDefault();close();});
+      card.addEventListener('click',event=>{
+        if(event.target!==card)return;
+        const box=card.getBoundingClientRect();
+        if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)close();
+      });
+      card.showModal();
+    } else {
+      const backdrop=document.createElement('div');
+      backdrop.className='hub-backdrop';
+      card.before(backdrop);
+      card.setAttribute('open','');
+    }
+    card.scrollTop=scroll;
   };
   let context=null;
   pill.firstChild.onclick=()=>byId('music-tip-card')?close():show(context||draw());
@@ -190,15 +225,20 @@
   const automatic=document.createElement('label');automatic.innerHTML='自动弹幕<input type="checkbox" data-auto>';settings.prepend(automatic);automatic.lastChild.onchange=e=>setStream(e.target.checked?'on':'off');
   const guides=settings.querySelector('[data-guide]');guides.checked=get('mtu-guide-v23','1')==='1';guides.onchange=()=>localStorage.setItem('mtu-guide-v23',guides.checked?'1':'0');
   const limit=(v,min,max)=>Math.max(min,Math.min(v,max));
-  function bounds(){return {w:innerWidth,h:innerHeight,top:Math.max(8,document.querySelector('.top-bar').getBoundingClientRect().bottom+5),bottom:Math.min(innerHeight-8,document.querySelector('nav').getBoundingClientRect().top-5)};}
-  function placeCard(){const card=byId('music-tip-card');if(!card)return;const r=pill.getBoundingClientRect(),b=bounds(),h=card.offsetHeight;Object.assign(card.style,{left:`${limit(r.left+22-card.offsetWidth/2,8,b.w-card.offsetWidth-8)}px`,top:`${limit(r.bottom+h+6<b.bottom?r.bottom+6:r.top-h-6,b.top,b.bottom-h)}px`,right:'auto',bottom:'auto'});}
+  function bounds(){return {w:innerWidth,h:innerHeight,top:Math.max(8,document.querySelector('.top-bar').getBoundingClientRect().bottom+5),bottom:innerHeight-Math.max(10,parseFloat(getComputedStyle(document.body).getPropertyValue('--safe-b'))||0)};}
+  function placeCard(){
+    const card=byId('music-tip-card');
+    if(!card)return;
+    const b=bounds(),right=Math.max(10,innerWidth-pill.getBoundingClientRect().right);
+    Object.assign(card.style,{right:right+'px',top:(b.top+3)+'px',bottom:'auto',maxHeight:Math.max(100,b.bottom-b.top-6)+'px'});
+  }
   window.addEventListener('resize',placeCard);
   for(const option of position.options)option.selected=option.value===get(positionKey,'spread');
   position.onchange=()=>{localStorage.setItem(positionKey,position.value);host.replaceChildren();spawn();};
-  const obstacles='button,select,input,textarea,summary,label,a,[role="button"],svg,canvas,#tuner-headstock,#tuner-range,.ear-display,#sight-score,.drum-grid,.music-tip-toggle';
+  const obstacles='.tuning-bar,.tuner-picker-row,button,select,input,textarea,summary,label,a,[role="button"],svg,canvas,#tuner-headstock,#tuner-range,.ear-display,#sight-score,.drum-grid,.music-tip-toggle';
   const spawn=(hint='')=>{
     if(typeof hint!=='string')hint='';const reduced=document.documentElement.dataset.motion==='reduced'||matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if((host.hidden||reduced)&&!hint||document.hidden||byId('music-tip-card'))return;
+    if((host.hidden||reduced)&&!hint||document.hidden||byId('music-tip-card')||byId('start-mask')?.offsetWidth)return;
     const page=byId(`page-${scene}`);if(!page?.classList.contains('active')||[...document.querySelectorAll('dialog[open],.practice-modal:not([hidden]),.metro-visual-panel,#study-flyout:not([hidden]),.tuner-settings-fold[open],.start-screen:not([hidden]):not(.hide)')].some(e=>e.getClientRects().length)){host.replaceChildren();return;}
     if(hint){hideHint();host.dataset.guide='true';}const area=host.getBoundingClientRect();if(!area.width||!area.height)return;
     const blocks=[...page.querySelectorAll(obstacles+',output,.tuner-display,#instrument-stage,#fret-game'),pill,document.querySelector('.top-bar'),document.querySelector('nav')].filter(Boolean).map(node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height);for(const n of page.querySelectorAll('p,h2,h3,h4,article>strong')){const range=document.createRange();range.selectNodeContents(n);blocks.push(...range.getClientRects());}
@@ -234,6 +274,6 @@
   function commonIcons(){for(const [s,id] of Object.entries(mappings)){for(const b of document.querySelectorAll(s)){if(b.querySelector('svg:not(.ui-glyph)'))continue;if(s==='.special-tuning-open'&&!b.dataset.ui)b.textContent='';b.dataset.ui=id;}}icons();}
   const navIcons={tuner:'activity',metro:'timer',chord:'layers',instrument:'guitar',ear:'ear',practice:'music-2',theory:'book-open',circle:'disc-3',settings:'settings-2'};
   for(const b of document.querySelectorAll('nav [data-page]')){const wrap=b.querySelector('.nav-icon');if(wrap&&navIcons[b.dataset.page]){wrap.replaceChildren();wrap.dataset.ui=navIcons[b.dataset.page];}}
-  window.MusicTips={items,icons,commonIcons,spawnDanmaku:spawn,show:()=>show(context||draw()),get current(){return selected;},memoryCards:()=>items.filter(i=>['board','improv','locate','grid','harmonic','backbeat'].includes(i.action)||i.action==='fretGame'&&i.scene==='theory').map(i=>[i.title,i.text,()=>{const [page,,fn]=routes[i.action];App.goPage(page);if(page==='metro')DrumWorkshop.switchTab('metro');fn?.(i); }])};
+  window.MusicTips={items,close,icons,commonIcons,spawnDanmaku:spawn,show:()=>show(context||draw()),get current(){return selected;},memoryCards:()=>items.filter(i=>['board','improv','locate','grid','harmonic','backbeat'].includes(i.action)||i.action==='fretGame'&&i.scene==='theory').map(i=>[i.title,i.text,()=>{const [page,,fn]=routes[i.action];App.goPage(page);if(page==='metro')DrumWorkshop.switchTab('metro');fn?.(i); }])};
   document.querySelector('nav').addEventListener('click',()=>requestAnimationFrame(commonIcons));document.addEventListener('DOMContentLoaded',commonIcons,{once:true});commonIcons();syncVisibility();changeScene();
 })();

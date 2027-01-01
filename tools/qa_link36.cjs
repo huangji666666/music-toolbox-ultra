@@ -12,7 +12,7 @@ async function main(){
  const p=await browser.newPage({viewport:{width:390,height:844}});
  const errors=[];p.on('pageerror',e=>errors.push(e.stack));
  await p.addInitScript(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('test','NotAllowedError')}});
- const start=async()=>{await p.goto(entry);await p.locator('.start-btn').click();await p.waitForFunction(()=>App._readyV34&&!App._suppressSaveV34);};
+ const start=async()=>{await p.goto(entry);await p.waitForSelector('#start-mask',{state:'hidden'});await p.waitForFunction(()=>document.documentElement.dataset.coreReady==='true');await p.locator('.tuner-svg').click();await p.waitForFunction(()=>App._readyV34&&!App._suppressSaveV34);};
  await start();
  const check=await p.evaluate(()=>{
    const records=SPECIAL_TUNINGS_V1.records,bad=[];

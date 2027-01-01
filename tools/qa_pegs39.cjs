@@ -44,11 +44,19 @@ async function sample({duration, midi}) {
     page.on('pageerror', error => errors.push(error.message));
     await page.addInitScript(() => {
       localStorage.setItem('music_toolbox_danmaku_hidden_v21', '1');
-      if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => new Promise(() => {});
+      if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = async () => AudioEngine.ctx.createMediaStreamDestination().stream;
     });
     await page.goto(pathToFileURL(path.resolve(entry)).href);
-    await page.locator('.start-btn').click();
-    await page.waitForFunction(() => App._readyV34 && !App._suppressSaveV34);
+    await page.waitForSelector('#start-mask', {state: 'hidden'});
+    await page.waitForFunction(() => document.documentElement.dataset.coreReady === 'true' && App._readyV34 && !App._suppressSaveV34);
+    if (await page.evaluate(() => !!(navigator.mediaDevices && (window.AudioContext || window.webkitAudioContext)))) {
+      await page.locator('#tuner-mic-retry').click();
+      await page.waitForFunction(() => AudioEngine.micStream?.active && Tuner.animId);
+    } else {
+      assert.equal(engine, 'webkit');
+      console.log('WebKit: visual fixture, pitches injected directly into Tuner.acceptPitch');
+      await page.evaluate(() => AudioEngine.showMicRetry(false));
+    }
     await page.evaluate(() => Tuner.stopLoop());
     const read = (duration = 0, midi) => page.evaluate(sample, {duration, midi});
     const initial = (await read())[0];
@@ -120,7 +128,8 @@ async function sample({duration, midi}) {
     const visible = await page.evaluate(() => {
       const box = id => document.getElementById(id).getBoundingClientRect();
       const warning = box('snap-warning');
-      return warning.width > 0 && warning.top >= Math.max(box('tuner-gauge-svg').bottom, box('note-display').bottom)
+      return warning.width > 0 && box('note-display').width > 0 &&
+        warning.top >= Math.max(box('tuner-gauge-svg').bottom, box('note-display').bottom)
         && document.getElementById('snap-warning').textContent.includes('勿继续拧紧');
     });
     assert(visible, 'Warning below the needle and pitch');

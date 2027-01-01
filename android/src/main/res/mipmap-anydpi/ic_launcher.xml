@@ -1,0 +1,7 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@android:color/white" />
+    <foreground>
+        <inset android:drawable="@drawable/bento" android:inset="21%" />
+    </foreground>
+    <monochrome android:drawable="@drawable/bento_monochrome" />
+</adaptive-icon>

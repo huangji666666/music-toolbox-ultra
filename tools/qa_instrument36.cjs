@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');
  const p=await browser.newPage({viewport:{width:375,height:667}});const errors=[];
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5000);
  await p.addInitScript(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('test','NotAllowedError')}});
- const start=async()=>{await p.goto(pathToFileURL(path.resolve(process.argv[2]||'index.html')).href);await p.locator('.start-btn').click();await p.waitForFunction(()=>document.documentElement.dataset.coreReady==='true')};
+ const start=async()=>{await p.goto(pathToFileURL(path.resolve(process.argv[2]||'index.html')).href);await p.waitForSelector('#start-mask',{state:'hidden'});await p.waitForFunction(()=>document.documentElement.dataset.coreReady==='true');await p.locator('.tuner-svg').click();await p.waitForFunction(()=>document.documentElement.dataset.coreReady==='true')};
  await start();
  const id=await p.evaluate(()=>{
    Settings.setTunerGate(9);Settings.setPracticeGate(13);Settings.setReverb(24);Settings.setReverbType('hall');Settings.setReverbDecay(3.2);Tuner.setA4(460);

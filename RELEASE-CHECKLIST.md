@@ -1,18 +1,34 @@
-# 音乐工具箱 Ultra · 13.5.40 发布检查
+# 音乐工具箱 Ultra · 13.5.45 发布检查
 
+- 分别用 chromium、webkit 运行 `node tools/qa_motion45.cjs chromium` 和 `node tools/qa_strings45.cjs chromium`。核对 60/120 Hz 小幅反向、慢扫、回弹中途再次拨弦、减少动效、针尖与轴心。可设置 MTU_TEST_ZIP 仅在本地按 animation.csv 时间戳回放；反向计数以有输入时偏转至少 0.5° 为准。真机另看实际刷新节奏。
+- 逐弦录制时任选起始弦，弹奏、制音后手动换弦；验证提前结束、暂停续录、60 秒自动结束和旧包回读。核对本地时间文件名、勾选设备资料、邮件附件和取消。无邮箱应用时验证导出 ZIP。未经用户操作不发送。
+- 安卓出包前跑 `node tools/qa_pitch42_bridge.cjs`，用本机签名覆盖上一版，核对 A4、麦克风和反馈包中的 WAV 边界。
+
+- 使用 Chromium 和 WebKit 分别运行 node tools/qa_adaptive44.cjs 与 node tools/qa_motion44.cjs（引擎名作为第一个参数）。检查轻弹、磕碰、持续噪声、换弦、真假八度、滑音、门限迁移、长帧和 60–144 Hz。使用标准调弦的逐弦录音做回归时，设置 MTU_TEST_ZIP 为本地诊断包路径，启用 Rust 工具链。录音和反馈不得加入发布物。
+
+- 分别用 chromium 和 webkit 运行 node tools/qa_tuner43.cjs 与 node tools/qa_diagnostics43.cjs（引擎名作为第一个参数）。校验 88 键、半音边界、无输入静止流光、开发者工具位置和录制引导。Chromium 另跑 110 Hz 采样、暂停续录、算法对比、导出回读、损坏 ZIP 和拒绝权限。
+- 运行 node tools/qa_pitch42_bridge.cjs。用 JDK 21 编译 tools/qa_pitch43_pcm.java 与 PitchClip.java，再运行 com.huangji.musictoolboxultra.qa_pitch43_pcm。安卓实测开关首次默认、保留手动关闭、状态栏、前后台释放、原生 ZIP 的时长与分段对应。检查白键和黑键波纹各自在键面内移动。
+
+- 分别运行 `node tools/qa_entry42.cjs chromium` 与 `node tools/qa_entry42.cjs webkit`，也可追加单文件路径。检查首次欢迎自动收起、再次直达、系统切换、手动优先、首次授权与拒绝重试。320、390 像素竖屏和 844 像素横屏下验证灯泡面板日夜分层、背景点击隔离、赞助与联系入口。导出、恢复并检查自定义调弦和编排。
+- 按[原生调音与节拍](./music-core/README.md)核对 44.1 与 48 kHz 的音高和节拍。检查四种 ABI 的库、16 KB 对齐、应用签名与所有内置资源。分别验证拒绝通知、普通播放、后台播放、媒体键和高级渐速实时通知。
+- 按[安卓更新说明](./android/UPDATES.md)检查相同版本、跨版日志、损坏文件、断点续传和签名。在系统安装框中先取消，确认回到「新版已准备好」并能直接再次安装；确认升级后保留主题、A4 和练习数据。正式包与测试签名包分开验收。
+
+- 运行 `node tools/qa_percussion41.cjs` 和 `node tools/qa_audio41.cjs`，验证三套鼓组的逐轨试听、锁定和存取，三种乐器音色及各功能独立选择。冷启动检查解码并发上限、切页撤销试听、加载中更换音色、损坏采样重试及混响开关。
+- 分别运行 `node tools/qa_mobile41.cjs chromium` 和 `node tools/qa_mobile41.cjs webkit`。在小屏、横屏和平板上编辑第八轨、翻到下一段，检查展开再还原后最后一格仍可见，核对视唱滚动与调弦弹层退出。
+- 构建站点后，在 `android` 目录运行 `./gradlew verifyLocal`（Windows 使用 `gradlew.bat`）。检查签名、原生库和全部内置文件。30 MB 上限仅适用于网页和单文件。安装 APK，飞行模式冷启动，验证拒绝与重试录音权限、九页切换、音频焦点、系统返回、横竖屏及后台释放。详见[安卓验收步骤](./android/README.md)。
 - 在高 G 尤克里里的 C 和弦图与「展开全部」中核对空弦音程 5、R、3 和音名 G、C、E。检查全夹、蜘蛛夹、根音和禁弦标记，刷新后保留手选模式。
 - 生成单文件后分别运行 `node tools/qa_explore40.cjs chromium` 和 `node tools/qa_explore40.cjs webkit`。1447 × 859 下横向显示完整 12 品。验证屏幕旋转、手动选方向、缩放、24 品滚动、选音、双击禁弦和编排。
 - 手机预留上下安全区，检查琴头与钢琴互换后琴弦按钮和琴键可触达。点音名上方的 A4 控件，用滑杆、加减键调节并刷新，检查读数、保存和点空白处收起。
-- 用 `node tools/qa_attacks39.cjs` 在 44.1 和 48 kHz 下离线渲染 167 个打击采样。以首次达到各自峰值 5% 的采样点为音头，检查节拍器和编排两路相对计划拍点的偏差不超过 1 毫秒。检查五组叠音、校准失败后的首拍。真机另听外放和耳机。
+- 用 `node tools/qa_attacks39.cjs` 在 44.1 和 48 kHz 下离线渲染 191 个打击采样。以首次达到各自峰值 5% 的采样点为音头，检查节拍器和编排两路相对计划拍点的偏差不超过 1 毫秒。检查八组叠音、校准失败后的首拍。真机另听外放和耳机。
 - 分别以 `chromium`、`webkit` 为参数运行 `node tools/qa_pegs39.cjs` 和 `node tools/qa_keywaves39.cjs`。检查弦钮外框、转向、手动拖动、减少动效、相邻黑白键、锁弦和警告。滑夹到十二品轻拨一弦，确认 E5 的正负偏差都能推动表针。
 - 在手机横竖屏、平板和桌面检查八种舞台、五套主题、日夜模式、玻璃、亮度、停止和返回。13/8 密集灯条要看得清当前拍。开启减少动效，检查前进节奏块达到 100%。播放作品时核对矩阵亮灯和实际鼓轨。
 - 检查调弦、变调夹、渐速、鼓轨、和弦、训练、游戏、练耳和视唱的浮层。320 × 668 下切换精简版和高级版，确认能直接看到「开始」和「完成并退出」。
-- 用 13.5.39 的离线快照测试更新、下载中断、同版本复查、重新打开、离线启动与回退。
+- 用 13.5.41 的离线快照测试更新、下载中断、同版本复查、重新打开、离线启动与回退。用 WebKit 在新版下载中暂缓返回一个资源，再点检查更新，确认保留下载进度；恢复传输后必须能从灯泡面板切换版本。
 
 - `node tools/build_standalone.mjs`、`node tools/build_release.mjs`、`node tools/build_release.mjs --check`、`npm run qa`、`node tools/build_site.mjs`。分别核对站点和单文件不超过 30 MB。
 - 通过 Playwright 运行 `tools/qa_tuner36.cjs`、`tools/qa_display37.cjs`、`tools/qa_harmony36.cjs`、`tools/qa_link36.cjs`、`tools/qa_instrument36.cjs`、`tools/qa_rhythm36.mjs`、`tools/qa_sight36.mjs`、`tools/qa_glass36.cjs`。`NODE_PATH` 指向含 Playwright 的依赖目录。Chromium 可执行路径使用 `CHROMIUM_PATH`、`QA_BROWSER`、`PW_EXECUTABLE`，对照页另可指定 `WEBKIT_PATH`。
 - 切换五套主题的浅色和深色，检查琴头弦钮、按钮圆角和选中高光。验证四弦与六弦的拖动、复位、锁弦和变调夹显示。检查「更多练耳」选中状态和小屏视唱的谱面按钮。
-- 检查自动 D2 对六弦 E2、锁弦与解除、A4 改动、无信号复位。检查全局按钮与弹窗、关闭后重启、六组动态标签、静止停止绘制、切页释放、减少动效、上下文恢复及无 WebGL2 回退。离线冷启动后打开 `glass` 和 `glass.html`。
+- 检查自动 D2 对六弦 E2、锁弦与解除、A4 改动、无信号复位。检查全局按钮与弹窗、关闭后重启、六组动态标签、静止停止绘制、切页复用画布、减少动效、上下文恢复及无 WebGL2 回退。离线冷启动后打开 `glass` 和 `glass.html`。
 - iPhone Safari、主屏幕独立模式及 Android Chrome 检验扬声器回声、真实乐器换弦、蓝牙切换、切后台返回、折射动画和持续演奏的发热。对比同一设备开关前后的节拍稳定性。
 
 ## 13.5.35 发布检查

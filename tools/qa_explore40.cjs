@@ -18,7 +18,7 @@ const target = process.argv[3] || path.join(__dirname, `../Music-Toolbox-Ultra-v
       if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => new Promise(()=>{});
     });
     const enter = async () => {
-      await page.locator('.start-btn').click();
+      await page.waitForSelector('#start-mask',{state:'hidden'});await page.waitForFunction(()=>document.documentElement.dataset.coreReady==='true');
       await page.locator('nav [data-page=chord]').click();
       await page.locator('.chord-page-tabs button').last().click();
     };

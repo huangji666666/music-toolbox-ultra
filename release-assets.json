@@ -1,29 +1,49 @@
 {
   "schema": 1,
-  "version": "13.5.40",
-  "build": "2026.12.14.1",
-  "cache": "music-toolbox-ultra-v13.5.40-20261214-1",
-  "generatedAt": "2026-12-14T00:00:00.000Z",
+  "version": "13.5.45",
+  "build": "2027.01.01.3",
+  "cache": "music-toolbox-ultra-v13.5.45-20270101-3",
+  "generatedAt": "2027-01-01T00:00:00.000Z",
   "assets": [
     {
+      "url": "./app-android.js",
+      "bytes": 10991,
+      "sha256": "088ed81dce46464e4f6590fa10bdca4dce0724d97daa59c684784cfb2fea7b61"
+    },
+    {
+      "url": "./app-data.js",
+      "bytes": 11798,
+      "sha256": "ca6badf141c76f6bd0d7238b3768c8f7988df4b5649935f498debadc2693e1db"
+    },
+    {
+      "url": "./app-entry.css",
+      "bytes": 15015,
+      "sha256": "23c186cd58750bc00b6e0863fd6e00d9ffd1eacc7280b6556941bdb85602b2bf"
+    },
+    {
+      "url": "./app-entry.js",
+      "bytes": 15266,
+      "sha256": "7e94001be513cf578cee1a1f13ca3509a3481f56846bb88325a0af4b10fda2c2"
+    },
+    {
       "url": "./app-final.css",
-      "bytes": 114417,
-      "sha256": "3392e40fea7cb5a1c798943475896fc6361bf3b3df59dcdcd421824b22b4595e"
+      "bytes": 116101,
+      "sha256": "23251a0d62c5a70af3a6ec05b5dcf30beda1e4556f46c5cdd13980519f7e41c5"
     },
     {
       "url": "./app-final.js",
-      "bytes": 482591,
-      "sha256": "6ca3f0bd1c4b293fae6021ca426240ed2792d5b092b5a55944363f53411219b7"
+      "bytes": 486745,
+      "sha256": "ba2400078d80fd7bedce7863a42600b2b9c44d1c835782756dac236adb418599"
     },
     {
       "url": "./app-shell.css",
-      "bytes": 115503,
-      "sha256": "d0c5d59b165d7fb93f206d7fc216e4eb038a3f31e9949773e64f0decbc644168"
+      "bytes": 116601,
+      "sha256": "20ed3af29986a133777f39de299a06030ad806e8f76f1df763fd38effa1203c0"
     },
     {
       "url": "./app-shell.js",
-      "bytes": 40218,
-      "sha256": "d8e847292a76c27d4917476ceb2229c2681fd0452542aa573334d6d517e9f8f3"
+      "bytes": 46663,
+      "sha256": "2f94f8d6ee8faf3a67a810807b1e91e3b97522ef0a44b41e4e6abefd3c41a902"
     },
     {
       "url": "./assets/contact-douyin.jpg",
@@ -69,6 +89,86 @@
       "url": "./assets/drums/bright-snare.wav",
       "bytes": 20286,
       "sha256": "cb2c57acaf4dbd4ba6e6a4df7a315c438d8ca3caa343fc1d9b9d3c1c0150e951"
+    },
+    {
+      "url": "./assets/drums/brush-bass.wav",
+      "bytes": 23148,
+      "sha256": "448f4f62bf90166fb1c2a2cdfb24abcc857146b1875baaa45f84e98e45846997"
+    },
+    {
+      "url": "./assets/drums/brush-clap.wav",
+      "bytes": 9964,
+      "sha256": "19486760cf31b51287c239f133313a564d48eebc2a2924572e6f9a8247571e31"
+    },
+    {
+      "url": "./assets/drums/brush-crash.wav",
+      "bytes": 34604,
+      "sha256": "501cda25d87d1aed687e21931350b217c9eed7947a7accec0d1c4eb14c2b5612"
+    },
+    {
+      "url": "./assets/drums/brush-hat.wav",
+      "bytes": 6956,
+      "sha256": "7304d1416a2e2d86533fcd8f58654ac016684d2e547f90096b503bb092280748"
+    },
+    {
+      "url": "./assets/drums/brush-kick.wav",
+      "bytes": 12268,
+      "sha256": "e3dcb924f9e72b7bf4abda635497088590e766473fff1ffe0ed89a78e7d9e1ed"
+    },
+    {
+      "url": "./assets/drums/brush-openhat.wav",
+      "bytes": 16172,
+      "sha256": "36da8c6b789f4cc7f4c495879c0f5dcee39d4ccf019d7187ba7fcdcb9980f9ae"
+    },
+    {
+      "url": "./assets/drums/brush-rim.wav",
+      "bytes": 5996,
+      "sha256": "3bd473e87fc03752e43a84e603c07c77240f3440896feb5feb700d57b14337fb"
+    },
+    {
+      "url": "./assets/drums/brush-snare.wav",
+      "bytes": 15148,
+      "sha256": "d3958762f7393630f093abcb0509d10b7663043a5822b962a1d3307ff8a2bcfa"
+    },
+    {
+      "url": "./assets/drums/cedar-bass.wav",
+      "bytes": 20204,
+      "sha256": "479130f1fb0be0bfc78925b59991592d16caf8fbcf17fe1ab4564868d27b8749"
+    },
+    {
+      "url": "./assets/drums/cedar-clap.wav",
+      "bytes": 9324,
+      "sha256": "36e518f3efb97136bfedc647c8fc8a6849240af8c703230752cc044e6f99e447"
+    },
+    {
+      "url": "./assets/drums/cedar-crash.wav",
+      "bytes": 26412,
+      "sha256": "d65319a3bad92d7a77cf3c490ce7e759d02eb8e856de384bf3347c998c033263"
+    },
+    {
+      "url": "./assets/drums/cedar-hat.wav",
+      "bytes": 4908,
+      "sha256": "4df39e67663ad96eac5542ac2ebf2774424cc9e00f9c9c553c31fd1835f1e956"
+    },
+    {
+      "url": "./assets/drums/cedar-kick.wav",
+      "bytes": 9836,
+      "sha256": "b9c0719c6e41b4dea133c06bbdbc5440fb2844a110ede72d32c02cd5e8c56555"
+    },
+    {
+      "url": "./assets/drums/cedar-openhat.wav",
+      "bytes": 14700,
+      "sha256": "5d8647011b80fd10dd6045c97559276f74c1dd01f91df19721c7cae8c966b83a"
+    },
+    {
+      "url": "./assets/drums/cedar-rim.wav",
+      "bytes": 6252,
+      "sha256": "40ad24b5c55fc35f2e2bb1546bd184d0ffc5c244039347152724708b6f7ca496"
+    },
+    {
+      "url": "./assets/drums/cedar-snare.wav",
+      "bytes": 10924,
+      "sha256": "d35ba92d4aa86a24045eaf77beb1b407878ded2a62aba233bcaa85f1894f57de"
     },
     {
       "url": "./assets/drums/classic-bass.wav",
@@ -231,6 +331,46 @@
       "sha256": "915f6933cdbd7dbab90818adc986724f28ba4cffc682e22673944b8af3480105"
     },
     {
+      "url": "./assets/drums/pulse-bass.wav",
+      "bytes": 20908,
+      "sha256": "f0e82474f96f9a7bb85c6b1f9e4893c14fb3ce6f1be1396a8ac60e5f9f7540a6"
+    },
+    {
+      "url": "./assets/drums/pulse-clap.wav",
+      "bytes": 7660,
+      "sha256": "959c371d3b3201c9c33fdfb4c7df2aed15c4fee932eb8d5500e2b59df4156108"
+    },
+    {
+      "url": "./assets/drums/pulse-crash.wav",
+      "bytes": 24364,
+      "sha256": "501811d7893b31b6f8c70a78b667f6814a3bcc3115f8286d8a1da01498153836"
+    },
+    {
+      "url": "./assets/drums/pulse-hat.wav",
+      "bytes": 3564,
+      "sha256": "971ee9b04e3b204efa119ee9ad6da1d23706ace883af3da0c3ac065907f4c2e2"
+    },
+    {
+      "url": "./assets/drums/pulse-kick.wav",
+      "bytes": 8940,
+      "sha256": "ba2e7935a7bdfaa99aa79f597ec47daaa3e37668147a9f5656407ce34b8f1575"
+    },
+    {
+      "url": "./assets/drums/pulse-openhat.wav",
+      "bytes": 11116,
+      "sha256": "5b1d3705fc963b61b5922c08f38bad43993097e1f74a5de1f856311c93d335a7"
+    },
+    {
+      "url": "./assets/drums/pulse-rim.wav",
+      "bytes": 4076,
+      "sha256": "c2509b3ed1c4240e14e69b4ff972730cc02e67bcd0c22f96ad8e976f12196756"
+    },
+    {
+      "url": "./assets/drums/pulse-snare.wav",
+      "bytes": 7660,
+      "sha256": "4152f73c5e28b3003be2ada7d1552d39b0fc902eb155d5893a33dbd5dd3a2588"
+    },
+    {
       "url": "./assets/drums/punch-bass.wav",
       "bytes": 37088,
       "sha256": "cebdad67e8b842f01998dc484973566308c7a80186045e6343eee3c677478d52"
@@ -379,6 +519,11 @@
       "url": "./assets/drums/tight-snare.wav",
       "bytes": 16238,
       "sha256": "0868fdebd39511836650e0a6c1063fb4ae19ae19eb0fb465a4c45869b3c543a3"
+    },
+    {
+      "url": "./assets/jszip-3.10.1.min.js",
+      "bytes": 97630,
+      "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e"
     },
     {
       "url": "./assets/metronome-accent-cc0/01.wav",
@@ -646,9 +791,24 @@
       "sha256": "701a56ed7e7931b2f968750efc58501ab1772fe5935211a81cebd0e646582eee"
     },
     {
+      "url": "./developer-tools.css",
+      "bytes": 5869,
+      "sha256": "1f6f9d8d96878935cbd47148fec23bcaf8f1b93ee348a44be4c8a4985d610d93"
+    },
+    {
+      "url": "./developer-tools.js",
+      "bytes": 36675,
+      "sha256": "fad8e3ab88951d49d6d29fabc38243ad41336a5014da0483fc0bda5f59e6f362"
+    },
+    {
+      "url": "./diagnostics.js",
+      "bytes": 22252,
+      "sha256": "1e9180ee93c1f0ed81433ce222f376c2510afe429a0563ab6dd25d852fb1ac73"
+    },
+    {
       "url": "./drum-workshop.js",
-      "bytes": 46380,
-      "sha256": "b51ad6e310b4ab256fe676a37a2dd40c79d24dd8996886b2a302ecc73d204d7f"
+      "bytes": 46432,
+      "sha256": "07125617d31add925227299a78fc4909061a2a26a600f5fc9169a2a07fc0cf51"
     },
     {
       "url": "./ear-progressions.js",
@@ -707,13 +867,13 @@
     },
     {
       "url": "./index.html",
-      "bytes": 4558192,
-      "sha256": "c41136968b40e4bb3b137d7228681a98e1bcb321d839fc10d6833dd50b6e2816"
+      "bytes": 4576900,
+      "sha256": "b03b1117814c47e85e7af844f0a1dbbaad96a5f10e0b5dbde8a8ca34f8786a01"
     },
     {
       "url": "./learning-tips.js",
-      "bytes": 43522,
-      "sha256": "43a6ea4a7d45d7ec419559a63728fea31057bc9e33d065c1a168db11a521d9d3"
+      "bytes": 44645,
+      "sha256": "9bd34936856b254cf0bef3c8f6844065f8fb0cd04486d0256f19d1ef3a1e8ebf"
     },
     {
       "url": "./licenses/C01-muted-strum-CC0.txt",
@@ -732,8 +892,8 @@
     },
     {
       "url": "./licenses/README.md",
-      "bytes": 752,
-      "sha256": "58c9bb59421e9973dfdb5fe935867e697b8c138354d1d452f5d762da689c83c4"
+      "bytes": 958,
+      "sha256": "2ce3faa931aa1cb2bc813baae66e04327d93cecdff538780281d42df59732322"
     },
     {
       "url": "./licenses/drum-sources.json",
@@ -744,6 +904,11 @@
       "url": "./licenses/expanded-drum-sources.json",
       "bytes": 13220,
       "sha256": "fa5a503bf5f0245b7bca790750322765c427fb5c1e392261c17495aa75a7fe3a"
+    },
+    {
+      "url": "./licenses/jszip-3.10.1.md",
+      "bytes": 33753,
+      "sha256": "566c953c6090b1218ca6217dd7359d45dde46581968586dc607d59a78af6a9c4"
     },
     {
       "url": "./licenses/learning-sources.json",
@@ -761,14 +926,24 @@
       "sha256": "55befcccbab987cea7e1e75a16e7ea92077f74fdab7831471db9f1ec89d7f2fa"
     },
     {
+      "url": "./licenses/pako-MIT.txt",
+      "bytes": 1104,
+      "sha256": "a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539"
+    },
+    {
+      "url": "./licenses/percussion-sources.json",
+      "bytes": 10042,
+      "sha256": "530e93fa1e7e05bea7a4db4db8d06861764aaebdfcecb6beb23ea092c074826e"
+    },
+    {
       "url": "./licenses/trap-approved-sources.json",
       "bytes": 3374,
       "sha256": "6c8746e476199e8f2ef685a8b41a3132e0fa9fff2f3c3421243a77370b86cbb7"
     },
     {
       "url": "./liquid-glass.js",
-      "bytes": 164818,
-      "sha256": "28a2039e910595d0cb2b9602ed78792e86eb85144254d945fc50482347a443ea"
+      "bytes": 164768,
+      "sha256": "5dd75f7d6e2b18651a75e82b692a00d88d4ffc0184f26ce84c7c24b5e1b0cb69"
     },
     {
       "url": "./manifest.webmanifest",
@@ -793,7 +968,7 @@
     {
       "url": "./version.json",
       "bytes": 108,
-      "sha256": "bf6e5e055e6aba70b56221953875415034d3f3e41d226d170630392c9f29e1ea"
+      "sha256": "4e25a1572320c8cdb0e0b92a74740448612a70d986084cde4fcc921cff963c49"
     }
   ]
 }

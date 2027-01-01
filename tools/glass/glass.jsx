@@ -40,7 +40,9 @@ function Lab({close}){
 }
 function Tabs({host,onError}){
  const canvas=useRef(),controls=useRef({});
- useLayoutEffect(()=>attach(host,canvas.current,null,controls,onError),[host]);
+ // The renderer belongs to this canvas, not the current page.
+ useLayoutEffect(()=>attach(host,canvas.current,null,controls,onError),[]);
+ useLayoutEffect(()=>controls.retarget?.(host),[host]);
  return <canvas ref={canvas} aria-hidden="true"/>;
 }
 let mounted,observe,enabled=false,modal,coatings,loading;
@@ -48,10 +50,16 @@ const tabHosts='.page.active :is(.metro-subtabs,.board-tabs,.practice-mode-tabs,
 function detach(){if(mounted){mounted.root.unmount();mounted.node.remove();mounted=null}}
 function sync(){
  const host=enabled&&coatings&&!modal&&document.querySelector(tabHosts);
- if(host&&mounted?.host===host)return;
- detach();if(!host)return;
- const node=document.createElement('div');node.className='lg-layer';node.setAttribute('aria-hidden','true');host.prepend(node);
- const root=createRoot(node);mounted={root,host,node};
+ if(!mounted){
+  if(!host)return;
+  const node=document.createElement('div');
+  node.className='lg-layer';node.setAttribute('aria-hidden','true');
+  mounted={root:createRoot(node),node,host:null};
+ }
+ if(host===mounted.host&&(!host||mounted.node.parentNode===host))return;
+ const {node,root}=mounted;
+ mounted.host=host;
+ if(host)host.prepend(node);else node.remove();
  root.render(<Tabs host={host} onError={()=>queueMicrotask(()=>{if(mounted?.root===root)detach()})}/>);
 }
 async function enable(on){

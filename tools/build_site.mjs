@@ -7,11 +7,13 @@ const dist = resolve(root, 'dist');
 const manifest = JSON.parse(await readFile(join(root, 'release-assets.json'), 'utf8'));
 const extras = ['sw.js', 'release-assets.json', '_headers', '_redirects', '.nojekyll'];
 const files = new Set([...manifest.assets.map(item => item.url.slice(2)), ...extras]);
+const expectedSizes = new Map(manifest.assets.map(item => [item.url.slice(2),item.bytes]));
 const limit = 30_000_000;
 let bytes = 0, largest = 0;
 for (const file of files) {
     if (!resolve(dist, file).startsWith(dist + sep)) throw Error(`无效发布路径 ${file}`);
     const {size} = await stat(join(root, file));
+    if (expectedSizes.has(file) && size !== expectedSizes.get(file)) throw Error('清单生成后文件已改变，请重建：'+file);
     bytes += size;
     largest = Math.max(largest, size);
 }

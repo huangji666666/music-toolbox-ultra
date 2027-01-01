@@ -1,0 +1,14 @@
+[package]
+name = "ultra-music-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Portable, allocation-free pitch analysis for 音乐工具箱 Ultra"
+
+[lib]
+name = "ultra_music_core"
+crate-type = ["rlib", "staticlib"]
+
+[profile.release]
+panic = "abort"
+codegen-units = 1

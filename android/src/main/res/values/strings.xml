@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">音乐工具箱 Ultra</string>
+    <string name="page_error">无法打开音乐工具箱。请重试，或更新 Android 系统 WebView 后再打开。</string>
+    <string name="retry">重新打开</string>
+    <string name="mic_permission">要调音或录音，请在应用权限中允许使用麦克风。</string>
+    <string name="open_settings">去设置</string>
+    <string name="no_browser">请先安装可打开链接的浏览器。</string>
+</resources>

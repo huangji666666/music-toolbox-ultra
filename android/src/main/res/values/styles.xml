@@ -1,0 +1,14 @@
+<resources>
+    <style name="ToolboxBase" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:colorAccent">#007AFF</item>
+    </style>
+    <style name="ToolboxTheme" parent="ToolboxBase">
+        <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
+    <bool name="light_navigation">true</bool>
+    <color name="surface">#F4F8FE</color>
+</resources>

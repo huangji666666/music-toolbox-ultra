@@ -9,7 +9,7 @@ body[data-theme=light][data-skin]:not([data-skin=glass]){--glass:color-mix(in sr
 body{--shell-panel:color-mix(in srgb,var(--surf) 80%,transparent);--shell-highlight:color-mix(in srgb,var(--prim) 11%,transparent);--shell-line:color-mix(in srgb,var(--prim) 14%,var(--border));--shell-radius:18px;--shell-shadow:0 10px 32px #172a490a;--font:'Segoe UI',-apple-system,BlinkMacSystemFont,'Microsoft YaHei',sans-serif;background-image:radial-gradient(ellipse at 12% 0%,var(--shell-highlight),transparent 60%)!important}
 #toast{bottom:calc(var(--nav-h) + var(--safe-b) + 12px)!important;max-width:min(430px,calc(100vw - 24px));z-index:2600}
 body[data-theme=light]{--bg:#f4f8fe;--surf:#fff;--text:#172943;--text-sub:#566982;--border:#cbd8e7;--glass:#ffffffc7;--gauge-bg:#f4f8fe;--gauge-arc:#d1e3f7;--gauge-tick:#8ca6c1}
-body[data-theme=dark]{--bg:#0e1420;--surf:#1a2434;--text:#e9f0fb;--text-sub:#a8b6cb;--border:#344254;--glass:#182333d9;--gauge-bg:#182333;--gauge-arc:#2a4160;--gauge-tick:#718ba6}
+body[data-theme=dark]{--bg:#171e2b;--surf:#222d3e;--text:#edf3fc;--text-sub:#b6c4d8;--border:#3b4a60;--glass:#233047df;--gauge-bg:#202d40;--gauge-arc:#354f70;--gauge-tick:#859eb8;--gauge-edge:#182436}
 body[data-skin=sea]{--prim:#078aab;--gauge-glow:#078aab40}
 body[data-skin=violet]{--prim:#8365e4;--gauge-glow:#8365e440}
 body[data-skin=amber]{--prim:#a56b11;--gauge-glow:#a56b1140}
@@ -46,7 +46,15 @@ button{transition:background .16s ease,border-color .16s ease,box-shadow .16s ea
 /* The dial, physical strings and pitch rail remain independent readable subjects. */
 .tuner-workspace{display:flex!important;gap:9px!important;align-items:stretch!important;width:100%}
 #page-tuner .tuner-display{width:min(100%,400px)!important;min-width:0!important;max-width:400px;height:auto!important;aspect-ratio:auto!important;margin:0 auto!important;padding:4px 12px 8px;display:flex;flex-direction:column;justify-content:flex-start;background:var(--shell-panel);border:1px solid var(--shell-line);border-radius:22px}
-.tuner-svg{display:block;width:100%!important;height:auto!important;flex-shrink:0}
+.tuner-svg{position:relative;display:block;width:100%!important;height:auto!important;aspect-ratio:260/150;flex-shrink:0}
+#tuner-gauge-svg,#gauge-needle svg{display:block;width:100%;height:100%}
+/* A narrow composited strip shares the dial's (130,130) pivot. Its bounds in
+   dial units are x=122..138 and y=40..136. The ticks stay on the static layer. */
+#gauge-needle{
+ position:absolute;pointer-events:none;left:calc(100% * 122 / 260);top:calc(100% * 40 / 150);
+ width:calc(100% * 16 / 260);height:64%;transform-origin:50% 93.75%;
+}
+#page-tuner.active #gauge-needle:not(.idle){will-change:transform}
 #page-tuner .note-center{position:static!important;transform:none!important;display:flex;align-items:baseline;justify-content:center;gap:0 10px;flex-wrap:wrap;width:100%;margin-top:-5px}
 #page-tuner .main-note{font-size:clamp(30px,5vw,46px)!important;line-height:1.05;min-width:58px}#page-tuner .sub-info{font-size:12px;line-height:1.5}
 #a4-box{pointer-events:auto;flex-basis:100%;font-variant-numeric:tabular-nums}
@@ -454,7 +462,7 @@ nav .nav-icon .ui-glyph{width:22px;height:22px;fill:none!important;stroke:curren
   }
   #page-tuner .tuner-display>.tuner-svg{
     width:100%!important;height:auto!important;aspect-ratio:260/150;
-    max-height:clamp(98px,calc((var(--room) - 328px) * .42),172px);
+    max-width:calc(clamp(98px, (var(--room) - 328px) * .42, 172px) * 260 / 150);justify-self:center;
   }
   #page-tuner .tuner-display>.note-center{display:grid;justify-items:center;gap:0;margin:0}
   #page-tuner .tuner-display .main-note{font-size:30px!important}
@@ -501,6 +509,7 @@ nav .nav-icon .ui-glyph{width:22px;height:22px;fill:none!important;stroke:curren
 #page-tuner #tuner-instruments #tuner-headstock .s-btn{
  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center;flex-wrap:nowrap!important;
  gap:2px;max-height:none!important;min-height:44px!important;border-radius:14px!important;
+ transition-property:background-color,border-color,color,box-shadow;
 }
 #page-tuner #tuner-instruments #tuner-headstock .s-btn .string-index{
  display:inline-flex!important;position:static!important;transform:none!important;margin:0!important;height:auto!important;
@@ -518,7 +527,18 @@ nav .nav-icon .ui-glyph{width:22px;height:22px;fill:none!important;stroke:curren
 }
 #page-tuner #tuner-instruments #tuner-headstock .s-btn:is(.active,.locked) .string-index{color:inherit}
 #page-tuner #tuner-instruments #tuner-headstock.multi-strings .headstock-frame{display:block!important;height:auto!important;width:min(100%,430px)}
-#page-tuner #tuner-instruments #tuner-headstock.multi-strings .strings-rack{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:14px!important}
+#tuner-instruments[data-first=piano] .multi-strings .headstock-heading{justify-content:flex-start}
+#page-tuner #tuner-instruments #tuner-headstock.multi-strings .strings-rack{
+ display:flex!important;flex-wrap:wrap!important;justify-content:center;gap:6px!important;
+ reading-flow:flex-visual;overflow:visible;position:relative!important;inset:auto;z-index:4;
+}
+#page-tuner #tuner-instruments #tuner-headstock.multi-strings .s-btn{
+ order:var(--string-no);flex:0 0 max(min(100%,63px),calc((100% + 6px)/var(--string-cols) - 6px))!important;
+ padding-inline:2px!important;box-sizing:border-box;container-type:inline-size;
+}
+#page-tuner #tuner-instruments #tuner-headstock.multi-strings .s-btn .string-full{
+ font-size:11px!important;font-size:clamp(11px,18cqi,13px)!important;
+}
 #page-tuner #tuner-instruments #tuner-headstock[data-strings="0"] .strings-rack{display:block!important;text-align:center}
 /* The diagram and capo legend share one column. A short screen scrolls the page. */
 #page-chord #chord-lookup-page.active{min-height:min-content;flex:1 0 auto}
@@ -537,7 +557,7 @@ nav .nav-icon .ui-glyph{width:22px;height:22px;fill:none!important;stroke:curren
 #fret-game{flex:0 0 auto;width:100%;font-size:14px}#fret-game :is(.game-picks,.game-question,.game-result,[data-answers]){display:flex;align-items:center;gap:4px;flex-wrap:wrap}#fret-game :is(.game-question,.game-result){justify-content:space-between;min-height:44px}#fret-game [data-record]{color:var(--text-sub)}#fret-game [data-answers] button{min-width:44px}.game-anchor circle:nth-child(2),.study-flash circle:nth-child(2){fill:var(--orange,#ef8724)!important;stroke:var(--text)!important;stroke-width:3px!important}.study-flash circle:nth-child(2){fill:#e9871a!important;filter:drop-shadow(0 0 4px #ffa441)}.piano-key.study-flash{background:#f5a635!important}
 /* 舞台面板和全局按钮共用玻璃材质。 */
 .glass-controls .metro-visual-panel :is(button:not([data-play]),select,.stage-light,.stage-switches input:not(:checked)+span){background-color:var(--shell-panel)}
-.glass-controls .metro-visual-panel :is(.stage-light,.stage-switches span){background-image:var(--lg-pill,none),linear-gradient(152deg,var(--wash),transparent 65%);background-size:100% 100%;box-shadow:inset 0 1px 1px var(--glint),inset 0 -1px 3px var(--rim)}
+.glass-controls .metro-visual-panel :is(.stage-light,.stage-switches span){background-image:var(--lg-pill,none),var(--sheen);background-size:100% 100%;box-shadow:inset 0 1px 1px var(--glint),inset 0 -1px 3px var(--rim)}
 .glass-controls .metro-visual-panel .metro-visual-stage{box-shadow:var(--shell-shadow),inset 0 1px 1px var(--glint);background:radial-gradient(ellipse at 50% 40%,var(--shell-highlight),transparent 85%),var(--shell-panel)}
 body:has(#metro-visual-panel) #quick-theme{z-index:12001}
 @media(prefers-reduced-motion:reduce){.metro-ramp-open::before{animation:none!important}}html[data-motion=reduced] .metro-ramp-open::before{animation:none!important}
@@ -548,27 +568,34 @@ body:has(#metro-visual-panel) #quick-theme{z-index:12001}
 html body #music-tip-stream[data-guide=true]{display:block!important}
 #tuner-range .tuner-range-target{top:var(--rail-y);font-variant-numeric:tabular-nums;transition:none}
 #tuner-range .tuner-range-keys button{appearance:none;-webkit-appearance:none}
-/* Each key keeps its opaque face and stacking order. Two identical bands
-   on a double-height background loop by exactly one key length. */
+/* Keep each key opaque and stationary. Only the ink moves, clipped inside
+   its own key so a white key can never paint across a black one. */
 #page-tuner.active #tuner-range .wave-key{
  --wave-tint:var(--prim);
  --wave-peak:color-mix(in srgb,var(--wave-tint) min(100%,calc(var(--wave,.44)*var(--wave-gain,100%))),transparent);
  --wave-halo:color-mix(in srgb,var(--wave-peak) 36%,transparent);
- background-image:repeating-linear-gradient(180deg,transparent 0 4%,var(--wave-halo) 18%,var(--wave-peak) 24% 26%,var(--wave-halo) 32%,transparent 46% 50%);
+ --ink:repeating-linear-gradient(180deg,transparent 0 4%,var(--wave-halo) 18%,var(--wave-peak) 24% 26%,var(--wave-halo) 32%,transparent 46% 50%);
+ overflow:hidden;
+ background-image:var(--ink);
  background-size:100% 200%;
  background-origin:border-box;
  background-repeat:no-repeat;
- animation:key-ink 2s linear infinite;
 }
 #page-tuner.active #tuner-range .black.wave-key{
  --wave-tint:color-mix(in srgb,var(--prim) 62%,white);
  --wave-gain:160%;
  border-inline-color:transparent;
 }
-#page-tuner.active #tuner-instruments[data-first=piano] .wave-key{animation-direction:reverse}
-@keyframes key-ink{from{background-position:0 100%}to{background-position:0 0}}
-html[data-motion=reduced] #page-tuner.active #tuner-range .wave-key{animation:none}
-@media(prefers-reduced-motion:reduce){#page-tuner.active #tuner-range .wave-key{animation:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) #page-tuner.active #tuner-range .wave-key{background-image:none}
+ html:not([data-motion=reduced]) #page-tuner.active #tuner-range .wave-key::after{
+  content:'';pointer-events:none;position:absolute;inset:0;height:200%;background:var(--ink);
+  animation:key-ink 2s linear infinite;will-change:transform
+ }
+ html:not([data-motion=reduced]) #page-tuner.active #tuner-instruments[data-first=piano] .wave-key::after{animation-direction:reverse}
+ @keyframes key-ink{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+}
+
 #page-metro .metro-speed-column #metro-visual-open{height:var(--visual-tile-h,142px);flex-direction:column;gap:10px;border-radius:22px;background:linear-gradient(145deg,color-mix(in srgb,var(--prim) 18%,var(--surf)),var(--surf));color:var(--prim);border:1px solid color-mix(in srgb,var(--prim) 45%,var(--border));box-shadow:none}#page-metro #metro-visual-open .ui-glyph{width:36px;height:36px}@media(min-width:1000px){#page-metro .metro-speed-column{--visual-tile-h:clamp(142px,18vh,220px)}}
 #page-instrument .board-tabs button[aria-expanded]::after,#instrument-header #instrument-tuning-bar::after{content:'';display:inline-block;align-self:center;width:12px;height:12px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}#page-instrument .board-tabs [aria-expanded=true]::after,#instrument-header #instrument-tuning-bar[aria-expanded=true]::after{transform:rotate(180deg)}#instrument-header #instrument-tuning-bar{display:inline-flex;align-items:center;gap:4px}#instrument-header #instrument-tuning-bar::before{content:'调弦'}#page-settings .setting-row.settings-actions{background:transparent!important;border:0!important;box-shadow:none!important;padding:0}
 #drum-workshop #drum-undo,#drum-workshop #drum-redo{flex:0 0 44px!important;min-width:44px;min-height:44px;padding:0}#drum-redo .ui-glyph{transform:scaleX(-1)}#drum-workshop .drum-transport:has(#drum-redo){display:flex;flex-wrap:nowrap;gap:4px}#drum-workshop .drum-transport:has(#drum-redo)>button:not(#drum-undo):not(#drum-redo){flex:1 1 0!important;min-width:0}
@@ -576,7 +603,30 @@ html[data-motion=reduced] #page-tuner.active #tuner-range .wave-key{animation:no
 #page-settings .settings-actions>button{flex:1 1 0!important;width:0;min-width:0;min-height:46px;border-radius:12px;margin:0}html[data-adaptive] #page-instrument.active #instrument-stage{box-sizing:border-box;display:flex;flex-direction:column;height:clamp(170px,calc(100dvh - 322px - var(--safe-t,0px) - var(--safe-b,0px)),760px)!important;overflow:auto}#page-instrument #instrument-stage .virtual-fret-wrap{flex:1 1 0;align-self:stretch;height:100%!important;min-height:0!important}#page-instrument #instrument-stage .virtual-board-scroll{align-self:stretch;overflow:auto}#page-instrument #instrument-stage .virtual-fret-wrap.vertical{grid-template-rows:minmax(0,1fr) auto auto auto!important}#page-instrument #instrument-stage .virtual-board-scroll>svg{flex:none}#page-instrument .virtual-piano{margin-block:auto}#page-instrument .board-answers{flex:none}
 .metro-hero .metro-speed-column{align-self:start;min-width:0;display:grid;gap:8px}.metro-speed-column .bpm-wrapper{transform:none}.metro-speed-column #metro-visual-open{display:flex!important;align-items:center;justify-content:center;gap:5px;width:100%;min-height:44px;margin:0;box-sizing:border-box}
 #page-settings>details.settings-section{box-sizing:border-box;width:100%;flex:none;margin:4px 0;padding:0 12px;border:1px solid var(--border);border-radius:12px;background:var(--surf)}#page-settings>details.settings-section>summary{display:flex;align-items:center;gap:7px;min-height:48px;margin:0;padding:0;font-size:14px;color:var(--text);cursor:pointer;list-style:none}#page-settings>details.settings-section>summary::after{content:'⌄';margin-left:auto;color:var(--text-sub)}#page-settings>details[open].settings-section>summary::after{transform:rotate(180deg)}#page-settings>details[open].settings-section{padding-bottom:10px}#page-settings .settings-actions{width:100%;box-sizing:border-box}#page-settings .settings-community{grid-auto-rows:minmax(56px,auto)}#page-settings .settings-community button{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
-#page-tuner #tuner-instruments #tuner-range .tuner-range-track{--rail-y:calc(12px + var(--badge-extra,0px));height:calc(var(--key-h) + 24px + var(--badge-extra,0px))}#page-tuner #tuner-instruments #tuner-range .tuner-range-keys{top:calc(24px + var(--badge-extra,0px))}#page-tuner #tuner-instruments[data-first=piano] #tuner-range .tuner-range-track{--rail-y:calc(var(--key-h) + 12px)}#page-tuner #tuner-instruments[data-first=piano] #tuner-range .tuner-range-keys{top:0}#tuner-range .tuner-range-target{box-sizing:border-box;display:grid;place-items:center;min-width:18px;width:auto;height:18px;padding:0 3px;border:1px solid var(--surf);border-radius:12px;transform:translate(-50%,-50%);margin:0;box-shadow:none;background:var(--prim);color:white;font:700 11px/1 system-ui;white-space:nowrap;z-index:5}#tuner-range .tuner-range-target.current{background:var(--text);color:var(--surf);outline:2px solid var(--prim)}
+#page-tuner #tuner-range .tuner-range-track{
+ --key-h:40px;--key-rim:1px;--joint:29px;--rail-y:11px;height:calc(var(--key-h) + 29px);overflow:visible
+}
+#page-tuner #tuner-range .tuner-range-track::before{height:2px;transform:translateY(-50%)}
+#page-tuner #tuner-instruments[data-first=piano] .tuner-range-track{
+ --joint:var(--key-h);--rail-y:calc(var(--key-h) + 18px)
+}
+#page-tuner #tuner-range .tuner-range-keys{top:var(--joint);height:var(--key-h);border-width:var(--key-rim)}
+#page-tuner #tuner-instruments[data-first=piano] .tuner-range-keys{top:0}
+#tuner-range .tuner-range-target{
+ box-sizing:border-box;display:grid;place-items:center;min-width:18px;width:auto;height:18px;padding:0 3px;
+ border:1px solid var(--surf);border-radius:12px;transform:translate(-50%,-50%);margin:0;box-shadow:none;
+ background:var(--prim);color:white;font:700 11px/1 system-ui;white-space:nowrap;z-index:5
+}
+#tuner-range .tuner-range-target.current{background:var(--text);color:var(--surf);border-color:var(--prim);box-shadow:0 0 0 1px var(--prim)}
+@media(max-width:374px){
+ #tuner-range .tuner-range-target{min-width:16px;height:16px;font-size:10.5px;padding-inline:2px}
+}
+#tuner-range [data-tune-state="in-tune"] .tuner-range-target.current{background:#087847;color:white;border-color:#75f5a6;box-shadow:0 0 0 1px #18bd6a,0 0 7px #18bd6a66}
+#page-tuner #tuner-links .key-leader{stroke-opacity:.77;stroke-width:1}
+#page-tuner #tuner-links .key-leader.current{stroke-width:1.6;stroke-opacity:1}
+#page-tuner #tuner-links[data-tune-state="in-tune"] .key-leader.current{stroke:var(--pitch-ok)}
+#page-tuner #tuner-links[data-tune-state="in-tune"] polygon.current{fill:var(--pitch-ok)}
+
 #instrument-header{display:none}body:has(#page-instrument.active) #instrument-header{display:flex;align-items:center;gap:4px;margin-inline:6px auto;min-width:0}#instrument-header select,#instrument-header .tuning-bar{font:600 12px/1.15 system-ui;color:var(--text);background:var(--surf);border:1px solid var(--border);border-radius:8px;min-height:44px;padding:2px 6px;width:auto;max-width:100%;margin:0}#instrument-header .instrument-tuning-picker{width:auto;margin:0}#instrument-header .tb-left,#instrument-header .tb-arrow{display:none}#instrument-header .tuning-bar::before{content:'调弦 ⌄'}#instrument-header #instrument-tuning-visual.open{position:fixed;top:calc(var(--safe-t,0px) + 47px);left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 16px));max-height:55dvh;overflow:auto;box-sizing:border-box;z-index:2500;background:var(--surf);box-shadow:0 6px 22px #15223636}body:has(#page-instrument.active) .top-bar{z-index:100;gap:2px}body:has(#page-instrument.active) #page-title{white-space:nowrap}body:has(#page-instrument.active) .watermark-top{display:block;margin-inline:0 3px}
 #page-instrument .board-tabs{position:relative;gap:6px}#page-instrument .board-tabs button{display:flex;align-items:center;justify-content:center;gap:7px}#page-instrument .board-tabs button::after{content:'⌄';font-size:13px;color:var(--text-sub)}#page-instrument .board-menu{position:absolute!important;top:54px;right:8px;z-index:40;width:min(350px,calc(100% - 16px));max-height:min(55dvh,420px);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surf);box-shadow:0 6px 22px #15223636}#page-instrument #study-flyout{left:8px;right:auto}#page-instrument .board-menu[hidden],#page-instrument .board-status [hidden],#page-instrument .board-answers[hidden],#page-instrument .game-picks [hidden]{display:none!important}#page-instrument{position:relative}#page-instrument .board-menu .game-picks{display:grid;gap:8px}#game-flyout label{display:flex;align-items:center;justify-content:space-between}#page-instrument .board-menu :is(button,select,summary){min-height:44px}#page-instrument .board-menu summary{display:flex;align-items:center;color:var(--prim);cursor:pointer}#game-flyout [data-record]{display:block;padding-top:8px;color:var(--text-sub)}#study-flyout .study-caption{display:none}#page-instrument .board-status{width:100%;height:48px;min-height:48px;flex:none;display:grid;align-items:center;border-block-end:1px solid var(--border)}#page-instrument .board-training-line,#page-instrument #fret-game .game-question{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;height:44px;min-width:0}#page-instrument .board-status strong,#page-instrument .board-status output{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.2;font-size:13px}#page-instrument .board-status strong{flex:1}#page-instrument .board-status output{color:var(--prim)}#page-instrument .board-status .game-question:has(output:not(:empty)) strong{display:none}#page-instrument .board-status button{min-width:44px;min-height:44px;margin-left:auto;color:var(--prim);background:var(--surf);border:1px solid var(--border);border-radius:8px}#page-instrument .board-answers:not(:empty){display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}#page-instrument .board-answers button{min-height:44px;font-size:12px;color:var(--text);background:var(--surf);border:1px solid var(--border);border-radius:6px}
 #page-instrument[data-tab=game] .instrument-toolbar .game-picks{flex:1}#page-instrument[data-tab=game] .instrument-toolbar .game-picks>[data-kind]{flex:1 1 auto;width:146px!important;max-width:156px!important;min-width:103px!important}#page-instrument[data-tab=game] .board-feedback{width:100%}#page-instrument[data-tab=game] .board-feedback output{flex:1}
@@ -588,13 +638,13 @@ html[data-motion=reduced] #page-tuner.active #tuner-range .wave-key{animation:no
  #page-tuner #tuner-range{padding-block:clamp(3px,calc((var(--room) - 535px) * .05),8px)}
  #page-tuner #tuner-range-reading{margin-top:1px}
 }
-#page-tuner #tuner-range .tuner-range-track{--key-h:40px;--rail-y:5px;height:calc(var(--key-h) + 18px)}#page-tuner #tuner-range .tuner-range-keys{height:var(--key-h);top:15px}#page-tuner #tuner-instruments[data-first=piano] .tuner-range-track{--rail-y:calc(var(--key-h) + 8px)}#page-tuner #tuner-instruments[data-first=piano] .tuner-range-keys{top:0}#page-tuner #tuner-range-pointer{top:var(--rail-y);bottom:auto;height:11px;transform:translate(-50%,-45%)}#page-tuner #tuner-range-pointer b{display:none}#page-tuner #tuner-instruments[data-first=piano] #tuner-range-pointer::before{top:auto;bottom:0;border-color:transparent transparent var(--orange)}#page-tuner #tuner-instruments #tuner-headstock[data-string=off] .s-btn .string-index,#tuner-headstock[data-note=off] .string-full{display:none!important}#tuner-headstock[data-note=off][data-string=off] .s-btn::after{content:'●';color:var(--prim)}
+#page-tuner #tuner-instruments #tuner-headstock[data-string=off] .s-btn .string-index,#tuner-headstock[data-note=off] .string-full{display:none!important}#tuner-headstock[data-note=off][data-string=off] .s-btn::after{content:'●';color:var(--prim)}
 @media(min-width:700px){#page-tuner #tuner-range .tuner-range-track{--key-h:54px}}
 .release-notice .release-list{display:grid;gap:10px}.release-list h3{margin:0 0 2px;color:var(--text);font-size:13px}.release-list section{padding:0;border:none;background:none}.release-notice summary::after{content:'⌄';margin-left:auto}.release-notice details[open] summary::after{content:'⌃'}
 #page-tuner #tuner-instruments .tuner-quick-controls{width:44px!important;height:44px;flex:0 0 44px;display:block!important;margin:0!important;padding:0!important;border:0;background:none;z-index:8}#page-tuner #tuner-instruments .tuner-settings-fold{border:0;background:none;padding:0}#page-tuner #tuner-instruments .tuner-settings-fold>summary{width:44px;height:44px;padding:0;display:grid;place-items:center;color:var(--prim);cursor:pointer;list-style:none}#page-tuner .tuner-settings-fold>summary::after,#page-tuner .tuner-settings-fold>summary::-webkit-details-marker{display:none}#page-tuner #tuner-instruments .tuner-settings-fold[open]>.tuner-settings-body,#study-flyout,#board-settings[open]>div{position:fixed;z-index:2500;width:min(350px,calc(100vw - 16px));box-sizing:border-box;overflow:auto;overscroll-behavior:contain;display:grid!important;grid-template-columns:1fr!important;gap:8px;padding:12px!important;border:1px solid var(--border);border-radius:12px;background:var(--surf);color:var(--text);box-shadow:0 7px 22px #15223630;text-align:left;white-space:normal}#page-tuner .tuner-settings-fold:not([open])>.tuner-settings-body{display:none!important}#page-tuner #tuner-instruments .tuner-settings-body #tuner-diagnostics{display:block!important;width:100%;box-sizing:border-box}#page-tuner .tuner-settings-body .tuner-quick-display{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}#page-tuner .tuner-settings-body select{min-height:44px}#page-tuner .tuner-settings-body #tuner-diagnostics label{display:flex;flex-direction:row;justify-content:space-between;align-items:center}
 #study-flyout{max-height:52dvh}#study-flyout>button,.game-options summary{min-height:44px}#study-flyout[hidden],#page-instrument[data-tab=game] #study-flyout,#caged-learning-modal[hidden]{display:none!important}#page-instrument .board-tabs~#caged-learning-modal:not([hidden]){position:fixed!important;inset:calc(var(--top-h,50px) + 8px) 8px auto auto;display:block;z-index:2600;max-width:min(640px,calc(100vw - 16px));background:none;backdrop-filter:none}#page-instrument #caged-learning-modal .caged-card{width:100%;max-height:65dvh}#page-instrument #board-settings[open]{flex-basis:auto}#board-settings[open]>div{position:absolute;right:0;top:100%;max-height:48dvh}#board-settings{position:relative}
 #page-settings .settings-community{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}#page-settings #settings-update-check{display:block;min-width:0;padding:0;margin:0;border:none;background:none;box-shadow:none}#page-settings #settings-update-check button{width:100%;height:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:2px;flex-direction:column;color:var(--text);font-size:12px}#settings-update-check output{font-size:10px;color:var(--text-sub)}#settings-update-check progress{height:3px;width:75%;accent-color:var(--prim)}#settings-update-check progress[hidden]{display:none}
-#drum-workshop .drum-primary{grid-template-columns:1.24fr 1.05fr minmax(49px,.55fr) .86fr}#drum-workshop .drum-primary input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:5px;border:1px solid var(--border);border-radius:10px;background:var(--surf);color:var(--text)}@media(max-height:500px){.drum-expanded #drum-workshop .drum-primary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#drum-workshop .drum-primary{grid-template-columns:1.24fr 1.05fr minmax(49px,.55fr) .86fr}#drum-workshop .drum-primary input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:5px;border:1px solid var(--border);border-radius:10px;background:var(--surf);color:var(--text)}
 body #music-tip-stream .music-tip-danmaku{animation-name:mtu-stage-drift!important;background:color-mix(in srgb,var(--surf) 64%,transparent)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}html[data-motion=reduced] #music-tip-stream .music-tip-danmaku{backdrop-filter:none;-webkit-backdrop-filter:none}
 #metro-ramp-modal{position:fixed!important;inset:auto;display:block;box-sizing:border-box;width:min(330px,calc(100vw - 16px));height:auto;overflow:auto;overscroll-behavior:contain;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surf)!important;color:var(--text);box-shadow:0 6px 24px #182b412b;z-index:3000;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none;transform:none}
 #metro-ramp-modal .practice-modal-card{width:100%;max-width:none;max-height:none;overflow:visible;margin:0;padding:0;border:0;box-shadow:none;background:none;transform:none;animation:none}#metro-ramp-modal h3{margin:0}.ramp-dismiss-hint{display:block;font-size:12px;color:var(--text-sub);margin:3px 0 8px}.bpm-wrapper .metro-ramp-open{width:112px;min-width:112px;max-width:112px;box-sizing:border-box;white-space:nowrap}
@@ -675,8 +725,24 @@ body[data-theme="dark"] #tuner-range-reading[data-tune-state="flat"]{color:#ffb3
 #tuner-range-reading[data-tune-state="sharp"]{background:color-mix(in srgb,var(--red) 11%,transparent);color:#c81e2c}
 body[data-theme="dark"] #tuner-range-reading[data-tune-state="sharp"]{color:#ff6961}
 
-/* 钢琴键音高指针图层置顶 + 镂空炫光不遮挡下方弦号 */
-#page-tuner #tuner-range .tuner-range-track{overflow:visible}
+/* The dial rests at zero. A single crest travels from the hub to the tip. */
+#gauge-needle .needle-sheen{display:none;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) #page-tuner.active #tuner-gauge-svg:not(.paused) + #gauge-needle.idle .needle-sheen{display:block}
+ html:not([data-motion=reduced]) #page-tuner.active #tuner-gauge-svg:not(.paused) + #gauge-needle.idle .needle-crest{will-change:transform;animation:needle-current 1.85s cubic-bezier(.3,.08,.38,.96) infinite}
+ @keyframes needle-current{from{transform:translate(130px,162px)}to{transform:translate(130px,44px)}}
+}
+/* Clip the translated plane, not the glow at A0/C8. Otherwise the invisible
+   right half of the plane creates a horizontally scrollable tuner page. */
+#tuner-range .tuner-pointer-clip{
+ --bleed:9px;position:absolute;inset:0 calc(-1 * var(--bleed));overflow:hidden;z-index:12;pointer-events:none
+}
+#tuner-range .tuner-pointer-plane{
+ position:absolute;inset:0 calc(var(--bleed) + var(--key-rim));pointer-events:none
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduced]) #tuner-range .tuner-pointer-plane.glide{transition:transform 52ms linear}
+}
 #page-tuner #tuner-range #tuner-range-targets{pointer-events:none!important}
 #page-tuner #tuner-range #tuner-range-pointer{
   --ptr-core:#ea580c;
@@ -684,18 +750,19 @@ body[data-theme="dark"] #tuner-range-reading[data-tune-state="sharp"]{color:#ff6
   --ptr-glow:rgba(249,115,22,.82);
   --ptr-flare:rgba(251,191,36,.48);
   position:absolute!important;
-  top:var(--rail-y)!important;
+  top:var(--joint)!important;
+  left:0;
   bottom:auto!important;
-  width:24px!important;
-  height:24px!important;
+  width:9px!important;
+  height:9px!important;
   margin:0;
   box-sizing:border-box;
   border-radius:50%;
   background:transparent!important;
-  border:2.2px solid var(--ptr-core);
-  box-shadow:0 0 0 1px var(--ptr-rim),0 0 10px 2px var(--ptr-glow),0 0 22px 5px var(--ptr-flare);
+  border:2px solid var(--ptr-core);
+  box-shadow:0 0 0 1px var(--ptr-rim),0 0 5px 1px var(--ptr-glow);
   transform:translate(-50%,-50%)!important;
-  transition:left .08s linear,border-color .14s ease,box-shadow .14s ease;
+  transition:border-color .14s ease!important;
   z-index:12!important;
   pointer-events:none!important;
   overflow:visible;
@@ -734,74 +801,24 @@ body[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer[data-tune-
 }
 #page-tuner #tuner-range #tuner-range-pointer,#page-tuner #tuner-range #tuner-range-pointer *{pointer-events:none!important}
 #page-tuner #tuner-range #tuner-range-pointer b{display:none!important}
-/* 镂空径向炫光光晕：中心完全透明，确保弦号 100% 锐利 */
+/* A compact flare stays at the key edge, never on top of the numbers. */
 #page-tuner #tuner-range #tuner-range-pointer .ptr-flare{
-  position:absolute;
-  inset:-10px;
-  border-radius:50%;
-  background:radial-gradient(circle,transparent 0 44%,color-mix(in srgb,var(--ptr-core) 30%,transparent) 55%,color-mix(in srgb,var(--ptr-flare) 62%,transparent) 70%,transparent 100%);
-  mix-blend-mode:normal;
+  position:absolute;inset:-4px;border-radius:50%;
+  background:radial-gradient(circle,transparent 0 25%,var(--ptr-flare) 49%,transparent 72%);
 }
-body[data-theme="dark"] #page-tuner #tuner-range #tuner-range-pointer .ptr-flare{
-  inset:-12px;
-  background:radial-gradient(circle,transparent 0 42%,color-mix(in srgb,var(--ptr-core) 58%,transparent) 53%,var(--ptr-flare) 70%,transparent 100%);
-  mix-blend-mode:screen;
-}
-/* 上下锐利高亮光针（不穿过圆环内部数字区） */
-#page-tuner #tuner-range #tuner-range-pointer::before,
-#page-tuner #tuner-range #tuner-range-pointer::after{
-  content:'';
-  position:absolute;
-  left:50%;
-  width:0;
-  height:0;
-  transform:translateX(-50%);
-  filter:drop-shadow(0 0 4px var(--ptr-glow)) drop-shadow(0 0 8px var(--ptr-flare));
-}
-#page-tuner #tuner-range #tuner-range-pointer::before{
-  top:auto;
-  bottom:calc(100% - 1px);
-  border-left:4.5px solid transparent;
-  border-right:4.5px solid transparent;
-  border-top:6px solid var(--ptr-core);
-  border-bottom:0;
-}
-#page-tuner #tuner-range #tuner-range-pointer::after{
-  top:calc(100% - 1px);
-  bottom:auto;
-  border-left:4.5px solid transparent;
-  border-right:4.5px solid transparent;
-  border-bottom:6px solid var(--ptr-core);
-  border-top:0;
-}
-#page-tuner #tuner-instruments[data-first=piano] #tuner-range-pointer::before{
-  top:auto;
-  bottom:calc(100% - 1px);
-  border-left:4.5px solid transparent;
-  border-right:4.5px solid transparent;
-  border-top:6px solid var(--ptr-core);
-  border-bottom:0;
-}
-/* 仅覆盖琴键区域的锐利垂直光束，在数字轨道外断开 */
+#page-tuner #tuner-range #tuner-range-pointer::before{content:none}
 #page-tuner #tuner-range #tuner-range-pointer .ptr-beam{
-  position:absolute;
-  left:50%;
-  width:2.5px;
-  transform:translateX(-50%);
-  border-radius:999px;
-  top:calc(100% + 1px);
-  height:calc(var(--key-h,40px) - 2px);
+  position:absolute;left:50%;width:2px;transform:translateX(-50%);border-radius:999px;
+  top:100%;height:calc(var(--key-h) - 4px);
   background:linear-gradient(to bottom,var(--ptr-core),color-mix(in srgb,var(--ptr-core) 65%,transparent) 58%,transparent);
-  box-shadow:0 0 7px 1px var(--ptr-glow),0 0 14px 2px var(--ptr-flare);
+  box-shadow:0 0 4px 1px var(--ptr-glow),0 0 9px 1px var(--ptr-flare);
 }
 #page-tuner #tuner-instruments[data-first=piano] #tuner-range #tuner-range-pointer .ptr-beam{
-  top:auto;
-  bottom:calc(100% + 1px);
-  background:linear-gradient(to top,var(--ptr-core),color-mix(in srgb,var(--ptr-core) 65%,transparent) 58%,transparent);
+  top:auto;bottom:100%;transform:translateX(-50%) rotate(180deg)
 }
 @keyframes mtu-ptr-breathe{
-  0%,100%{box-shadow:0 0 0 1px var(--ptr-rim),0 0 9px 2px var(--ptr-glow),0 0 18px 4px var(--ptr-flare)}
-  50%{box-shadow:0 0 0 1.4px var(--ptr-rim),0 0 13px 3px var(--ptr-glow),0 0 26px 6px var(--ptr-flare)}
+  0%,100%{box-shadow:0 0 0 1px var(--ptr-rim),0 0 5px 1px var(--ptr-glow)}
+  50%{box-shadow:0 0 0 1px var(--ptr-rim),0 0 9px 2px var(--ptr-glow)}
 }
 html[data-motion=reduced] #page-tuner #tuner-range #tuner-range-pointer{animation:none}
 @media(prefers-reduced-motion:reduce){#page-tuner #tuner-range #tuner-range-pointer{animation:none}}
@@ -836,12 +853,15 @@ html[data-motion=reduced] #page-tuner #tuner-range #tuner-range-pointer{animatio
 @media(max-width:390px){.metro-hero{padding-inline:10px}}
 @media(max-width:340px){.metro-hero{padding-inline:4px;gap:5px;grid-template-columns:124px minmax(0,1fr)}}
 
-#drum-workshop .drum-transport>button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+#drum-workshop .drum-transport>button{display:inline-flex;align-items:center;justify-content:center;gap:0}
+#drum-workshop .drum-transport>button .ui-glyph{margin-right:4px}
 @media(max-width:359px){#drum-workshop .drum-transport>button[data-ui="settings-2"] .ui-glyph{display:none}}
 
 /* The note, its octave and cents stay in the existing readout column. */
 #page-tuner{--pitch-ok:#087943}
 body[data-theme=dark] #page-tuner{--pitch-ok:#52e59a}
+#tuner-mic-retry[hidden],#page-tuner .note-center.mic-retry :is(.main-note,.sub-info){display:none!important}
+#page-tuner #tuner-mic-retry{min-height:44px;font-size:14px;letter-spacing:normal;color:var(--prim);pointer-events:auto;white-space:nowrap}
 #note-display::after{content:attr(data-octave);font-size:.52em;letter-spacing:0;margin-inline-start:.06em}
 #note-display.tuned{color:var(--pitch-ok);text-shadow:0 0 14px color-mix(in srgb,var(--pitch-ok) 22%,transparent)}
 #cents-display{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -860,6 +880,7 @@ body.glass-controls{
  --track-depth:#253c5910;--coating-strength:.92;--on-accent:#fff;
  --glint:#ffffffce;--rim:color-mix(in srgb,var(--prim) 7%,transparent);
  --wash:color-mix(in srgb,var(--prim) 5%,transparent);
+ --sheen:linear-gradient(#ffffff0a,transparent);
  --tile:linear-gradient(145deg,color-mix(in srgb,var(--prim) 9%,var(--surf)),var(--surf));
 }
 body.glass-controls[data-theme=dark]{
@@ -871,7 +892,7 @@ body.glass-controls[data-theme=dark]{
 .glass-controls :is(button,.tuning-bar,.tuning-card,.nav-item,.toggle-switch,div[role=button],span[role=button],.piano-key,.metro-switch i,summary):not(:where(.drum-step,.metro-ramp-open,.chord-root-ruler-tick,.drum-track-details>summary,.drum-extra-controls>summary,#instrument-tuning-bar,.lg-ready>button))::before,
 .glass-controls :is(.metro-ramp-open,.chord-root-ruler-tick,.drum-track-details>summary,.drum-extra-controls>summary)::after{
  content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
- background:var(--lens,var(--lg-pill,none)) center/100% 100% no-repeat,linear-gradient(152deg,var(--wash),transparent 55%,var(--wash));
+ background:var(--lens,var(--lg-pill,none)) center/100% 100% no-repeat,var(--sheen);
  box-shadow:inset 0 1px 1px var(--glint),inset 0 -1px 3px var(--rim);
  opacity:calc(var(--film,.82) * var(--coating-strength));transition:opacity .18s ease;
 }
@@ -887,7 +908,7 @@ body.glass-controls[data-theme=dark]{
 .glass-controls #drum-workshop button.drum-step{background-image:var(--lg-square,none);background-size:100% 100%;transition:none}
 .glass-controls .tuner-range-keys button::before{box-shadow:none;background:var(--lg-square,none) center/100% 100% no-repeat}
 .glass-controls :is(select,input[type=button],#instrument-header #instrument-tuning-bar){
- background-image:var(--lg-pill,none),linear-gradient(148deg,var(--wash),transparent 65%);background-size:100% 100%;
+ background-image:var(--lg-pill,none),var(--sheen);background-size:100% 100%;
  border-color:var(--shell-line);border-radius:13px;box-shadow:none;
 }
 .glass-controls :is(button,.tuning-card):disabled{--film:.18}
@@ -923,6 +944,7 @@ body.glass-controls[data-theme=dark]{
 .glass-controls :is(.chord-type-row,.instrument-technique-palette) button:not(.active),
 .glass-controls .ear-choice-btn:not(.correct,.wrong){border-color:var(--shell-line);box-shadow:none}
 .glass-controls :is(.special-tuning-open,.compact-capo-button,.tuning-bar){border-radius:16px}
+.glass-controls .tuning-bar{color:var(--text)}
 .glass-controls :is(.tuning-bar .tb-badge,.chord-play-hint,.chord-root-ruler-value,.chord-type-row button.active,.chord-root-row button.active,.start-btn,.ear-play-btn){color:var(--on-accent);box-shadow:0 3px 9px var(--shell-highlight)}
 .glass-controls :is(#tuner-swap,.tuner-diagnostics-toggle){border-radius:15px;--film:.5;background:var(--wash)}
 .glass-controls .chord-svg-area:is(:hover,:focus-visible){background:var(--wash);box-shadow:none}

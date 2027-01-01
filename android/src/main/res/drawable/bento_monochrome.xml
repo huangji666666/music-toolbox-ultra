@@ -1,0 +1,22 @@
+<!-- Alpha mask of icons/app-icon.svg for Android's themed launcher icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1200" android:viewportHeight="1200">
+    <group android:translateX="88" android:translateY="88">
+        <path android:fillColor="#fff" android:fillType="evenOdd"
+            android:pathData="M296 220 H728 A76 76 0 0 1 804 296 V416 A76 76 0 0 1 728 492 H296 A76 76 0 0 1 220 416 V296 A76 76 0 0 1 296 220 Z
+                M316 342 a22 22 0 0 1 44 0 v28 a22 22 0 0 1 -44 0 Z
+                M394 308 a22 22 0 0 1 44 0 v96 a22 22 0 0 1 -44 0 Z
+                M472 286 a22 22 0 0 1 44 0 v140 a22 22 0 0 1 -44 0 Z
+                M550 316 a22 22 0 0 1 44 0 v80 a22 22 0 0 1 -44 0 Z
+                M628 342 a22 22 0 0 1 44 0 v28 a22 22 0 0 1 -44 0 Z" />
+        <path android:strokeColor="#fff" android:strokeWidth="23"
+            android:pathData="M296 540 H418 a64 64 0 0 1 64 64 V728 a64 64 0 0 1 -64 64 H296 a64 64 0 0 1 -64 -64 V604 a64 64 0 0 1 64 -64 Z
+                M606 540 H728 a64 64 0 0 1 64 64 V728 a64 64 0 0 1 -64 64 H606 a64 64 0 0 1 -64 -64 V604 a64 64 0 0 1 64 -64 Z" />
+        <path android:strokeColor="#fff" android:strokeWidth="26" android:strokeLineCap="round"
+            android:pathData="M320 596 V662 a37 37 0 0 0 74 0 V596 M357 699 V742" />
+        <path android:strokeColor="#fff" android:strokeWidth="24"
+            android:pathData="M743.0 666.0 A76 76 0 0 1 736.4 697.1 M728.5 710.7 A76 76 0 0 1 704.9 731.9 M690.5 738.3 A76 76 0 0 1 658.9 741.6 M643.5 738.3 A76 76 0 0 1 616.0 722.4 M605.5 710.7 A76 76 0 0 1 592.6 681.6 M591.0 666.0 A76 76 0 0 1 597.6 634.9 M605.5 621.3 A76 76 0 0 1 629.1 600.1 M643.5 593.7 A76 76 0 0 1 675.1 590.4 M690.5 593.7 A76 76 0 0 1 718.0 609.6 M728.5 621.3 A76 76 0 0 1 741.4 650.4" />
+        <path android:fillColor="#fff" android:pathData="M643 666 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0" />
+    </group>
+</vector>

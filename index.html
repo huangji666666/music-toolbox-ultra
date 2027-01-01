@@ -327,6 +327,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;op
     background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(22px) saturate(140%)}
 .page{gap:var(--page-gap);padding:var(--page-gap) var(--page-pad);scrollbar-width:none}
 .page::-webkit-scrollbar{display:none}
+:where(.mode-group,.chord-root-row,.chord-type-row,.cof-view-tabs,.ear-level-select,nav) :where(button,select,[role="button"]){--control-scale:.9}
+:where(#play-btn,.ear-play-btn,#rec-btn,.btn-big-blue,.btn-big-red,.chord-svg-area){--control-scale:1.14}
 .btn-ios,.mode-group button,.chord-root-row button,.chord-type-row button,.cof-view-tabs button,
 .cof-direction-bar button,.ear-level-select button,.theory-topic-btn,.setting-row select{
     min-height:calc(var(--tap) * var(--control-scale,1));
@@ -396,8 +398,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,[role="button"]:fo
 @media (min-width:700px){:root{--max-w:720px;--page-pad:20px;--nav-h:64px}.page{border-inline:1px solid rgba(255,255,255,.04)}.theory-categories{grid-template-columns:repeat(3,1fr)}}
 @media (orientation:landscape) and (max-height:600px){
     :root{--max-w:900px;--nav-h:48px;--page-pad:12px;--page-gap:4px}
-    #page-tuner{display:none}.page.active{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(300px,1.2fr);grid-auto-rows:min-content;align-content:start}
-    #page-tuner.active{display:grid}.strings-rack{grid-column:2}.tuner-display{grid-column:1;grid-row:1/4}.a4-control{grid-column:1;grid-row:4}
+    #page-settings.active,#page-ear.active{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);grid-auto-rows:min-content;align-content:start}
+    #page-tuner.active{display:grid;grid-auto-rows:min-content;align-content:start}.strings-rack{grid-column:2}.tuner-display{grid-column:1;grid-row:1/4}.a4-control{grid-column:1;grid-row:4}
     .cof-svg{max-width:min(230px,50vh);max-height:min(230px,50vh)}
 }
 
@@ -525,7 +527,7 @@ nav::-webkit-scrollbar{display:none}.nav-item{min-width:40px}
 .metro-hero .bpm-ring{inset:8px;border-radius:22px!important;border-width:2px!important}
 .bpm-stepper{position:relative;z-index:2;width:calc(100% - 24px);display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;gap:5px}.bpm-stepper>div{text-align:center}.bpm-step{width:34px;height:34px;border:1px solid rgba(10,132,255,.3);border-radius:50%;background:color-mix(in srgb,var(--surf) 90%,var(--prim) 10%);color:var(--prim);font-size:21px;font-weight:650;line-height:1;box-shadow:0 4px 12px rgba(10,132,255,.10)}.bpm-step:active{transform:scale(.92);background:rgba(10,132,255,.16)}
 .metro-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metro-actions #play-btn,.metro-actions .tap-btn{width:100%!important;height:52px!important;border-radius:16px!important}
-.metro-control-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%}
+.metro-control-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(165px,1fr);gap:7px;width:100%}
 .metro-field{display:flex;flex-direction:column;gap:4px;min-width:0;color:var(--text-sub);font-size:10px;font-weight:700}
 .metro-field select,.metro-field button{width:100%;min-width:0;min-height:40px;border:1px solid var(--border);border-radius:13px;background:var(--surf);color:var(--text);padding:7px 9px;font-size:12px;text-align:left}
 .metro-inline-selects{display:grid;grid-template-columns:minmax(68px,.75fr) minmax(92px,1.25fr);gap:5px}.metro-inline-selects select{padding-inline:7px}.metro-accent-guide{grid-column:1/-1;min-height:24px;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:-2px;padding:3px 8px;border-radius:9px;background:rgba(10,132,255,.06);color:var(--text-sub);font-size:9px}.metro-accent-guide strong{color:var(--prim)}
@@ -653,8 +655,27 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
 </style>
 <link rel="stylesheet" href="./app-final.css">
 <link rel="stylesheet" href="./app-shell.css">
+<link rel="stylesheet" href="./app-entry.css">
+<link rel="stylesheet" href="./developer-tools.css">
 </head>
-<body data-theme="light">
+<body>
+<script>
+(() => {
+    let selected='light', skin, visited;
+    try {
+        if (localStorage.getItem('protuner_theme_manual') === 'false') selected = 'auto';
+        else selected = localStorage.getItem('protuner_theme') || 'light';
+        skin = localStorage.getItem('music_toolbox_skin');
+        visited = localStorage.getItem('music_toolbox_welcomed') === '1';
+    } catch {}
+    const dark = selected === 'dark' || (selected !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    const body = document.body;
+    body.dataset.theme = dark ? 'dark' : 'light';
+    body.dataset.skin = skin || 'glass';
+    if (visited || (window.top && window !== window.top)) body.dataset.returning = 'true';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#171e2b' : '#f4f8fe';
+})();
+</script>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><symbol id="ui-lightbulb" viewBox="0 0 24 24">
   <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
   <path d="M9 18h6" />
@@ -874,29 +895,65 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
   <path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1" />
 </symbol></defs></svg>
 
-<div id="start-mask">
-    <div class="start-content">
-        <div class="start-eyebrow">离线音乐工作台 · BY 黄鸡</div>
-        <h1 class="start-title">音乐工具箱 <span>Ultra</span></h1>
-        <p class="start-desc">调音 · 节奏 · 和声 · 视唱<br>每一次练习，都更从容。</p>
-        <div class="start-audio-tag">SCI-FI FOUR-SINE GLOW · LOW-LOAD AUDIO</div>
-        <div class="start-features">
-            <h3>你的音乐工作台</h3>
-            <ul>
-                <li><strong>调音器：</strong>支持吉他、贝斯、尤克里里、半音阶，含七弦吉他、六弦贝斯等特调</li>
-                <li><strong>练习：</strong>高精度音高识别，智能降噪防抖，有效/无效音判定</li>
-                <li><strong>和弦库：</strong>权威和弦指型，支持标调与特调，和弦探索</li>
-                <li><strong>节拍器：</strong>多种音色、拍号、细分与自定义节拍</li>
-                <li><strong>五度圈：</strong>上下行升降号推演，指板音阶可视化</li>
-                <li><strong>练耳：</strong>渐进式训练：单音→音程→和弦色彩</li>
-                <li><strong>乐理：</strong>分类互动教学，SVG 可视化演示</li>
-            </ul>
+<div id="start-mask" role="presentation">
+    <div class="welcome-mark">
+        <img class="toolbox-symbol" src="./icons/app-icon.svg" width="88" height="88" alt="">
+        <h1>音乐工具箱 <span>Ultra</span></h1>
+        <p>调音 · 节奏 · 和声 · 视唱</p>
+        <small>BY 黄鸡</small>
+    </div>
+</div>
+<section id="toolbox-about" hidden aria-label="音乐工具箱信息">
+        <div class="hub-brand"><img class="toolbox-symbol" src="./icons/app-icon.svg" alt="" width="42" height="42">
+            <div><strong>音乐工具箱 <span>Ultra</span></strong><small>BY 黄鸡 · v13.5.45</small></div>
+            <button id="hub-close" aria-label="收起音乐工具箱信息" type="button">×</button>
         </div>
         <section class="release-notice" aria-label="本次更新公告">
-            <div><strong>本次更新</strong><small>v13.5.40</small></div>
-            <p>和弦图标出空弦音 · 探索指板可横竖切换 · 手机调音器更紧凑</p>
-            <details><summary>展开全部更新 · 13.5.14 至 13.5.40</summary><div class="release-list">
-                <section><h3>本轮新增 · 13.5.40</h3><ul>
+            <div><strong>本次更新</strong><small>v13.5.45</small></div>
+            <p>表针柔和回正 · 按弦号排列 · 自由录音与邮件反馈</p>
+            <details><summary>展开全部更新 · 13.5.14 至 13.5.45</summary><div class="release-list">
+                <section><h3>本轮新增 · 13.5.45</h3><ul>
+                    <li>调音表针减轻连续小幅抖动，换向时先减速，静音后轻弹回正。</li>
+                    <li>隐藏琴头或使用七、八弦时，按键从左上方第 1 弦开始，逐行排列。</li>
+                    <li>按自己的节奏逐弦采样，随时暂停、换弦或结束，最长录制 60 秒。</li>
+                    <li>反馈包文件名包含本地时分秒，可通过邮箱分享录音和问题说明。</li>
+                </ul></section>
+                <section><h3>13.5.44</h3><ul>
+                    <li>调音器根据底噪、乐音强度和延音自动调整门限，保留手动调节。</li>
+                    <li>换弦时先确认新音，过滤短暂的倍频和半频，表针连续减速转向。</li>
+                    <li>反馈录音可增强试听响度，导出的原始录音保持原音量。</li>
+                    <li>诊断报告区分候选、过门和实际采纳的读数，补充麦克风和刷新率信息。</li>
+                </ul></section>
+                <section><h3>13.5.43</h3><ul>
+                    <li>琴弦数字沿同一行避让，指引线与音高光标对准对应琴键。</li>
+                    <li>稳定半音交界处的表针，静音时沿针身流过细光。</li>
+                    <li>减少琴键波纹重绘，弹幕避开调弦选择栏。</li>
+                    <li>新增开发者工具，逐弦引导录音，支持试听、分析、导出与导入反馈包。</li>
+                    <li>新装默认白色主题，仍可手动切换或跟随系统。</li>
+                    <li>安卓顶栏延伸至摄像头区域，适配高刷新率；默认启用原生调音、低延迟节拍与后台节拍。</li>
+                </ul></section>
+                <section><h3>13.5.42</h3><ul>
+                    <li>欢迎页首次打开后自动收起，再次启动直接进入调音器。</li>
+                    <li>右上角灯泡整合更新记录、赞助、反馈与当前页面的乐理贴士。</li>
+                    <li>日夜模式分开调整浮窗底色、边缘与投影，点背景收起，不误触琴键。</li>
+                    <li>修正强泛音导致的八度误判，改善低音衰减时的读数。</li>
+                    <li>安卓版新增原生调音、低延迟节拍与后台播放，可在系统通知中暂停和结束。</li>
+                    <li>安卓版从 GitHub 检查安装包，支持跨版日志、断点续传和签名校验。</li>
+                    <li>首次使用调音时再授权，节拍器与乐器可独立发声。</li>
+                    <li>启动时恢复主题，新增跟随系统，提亮夜间玻璃底色。</li>
+                    <li>标签切换复用玻璃画布，减少切页时的重复绘制准备。</li>
+                    <li>支持导出和恢复本地调弦、编排、收藏及个人设置。</li>
+                </ul></section>
+                <section><h3>13.5.41</h3><ul>
+                    <li>和弦、节拍器等页面的玻璃按钮去掉蓝色波纹，保留主题色和边缘高光。</li>
+                    <li>新增原木敲击、爵士鼓刷、数码脉冲三套鼓组，共 24 个打击音色。</li>
+                    <li>新增暖调电钢琴、拇指琴、管风琴，支持按功能单独选择。</li>
+                    <li>按需并行加载音色，平衡旧采样音量，修复首次抢拍、切换漏拍和试听串音。</li>
+                    <li>手机横屏可直接翻看鼓轨和节奏，展开再还原仍保留原位置。</li>
+                    <li>清除数据前增加确认，只清理本工具箱的记录。</li>
+                    <li>推出安卓离线版，安装后可直接调音、打拍和练习。</li>
+                </ul></section>
+                <section><h3>13.5.40</h3><ul>
                     <li>空弦圆圈直接显示音程或音名，首次使用默认显示音程。</li>
                     <li>和弦探索指板随屏幕比例自动排布，也可手动切换横向或纵向，保留选音和禁弦。</li>
                     <li>调音器将 A4 基准音控件移至音名上方，给手机上的琴头和钢琴留出更多空间。</li>
@@ -1042,22 +1099,26 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             </div></details>
         </section>
         <div class="start-update-check" id="start-update-check" data-state="checking" aria-live="polite">
-            <div class="start-update-head"><i class="start-update-dot"></i><strong id="start-update-status">检查更新 · 自检中</strong><small id="start-update-version">v13.5.40</small></div>
+            <div class="start-update-head"><i class="start-update-dot"></i><strong id="start-update-status">检查更新 · 自检中</strong><small id="start-update-version">v13.5.45</small></div>
             <div class="start-update-progress" role="progressbar" aria-label="离线素材与版本检查进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="12"><i id="start-update-progress"></i></div>
             <div class="start-update-detail" id="start-update-detail">正在核对离线素材与版本信息；可直接进入，不必等待。</div>
             <button class="start-update-action" id="start-update-action" onclick="PWAUpdate.apply()">更新本地素材</button>
             <a href="./repair.html?reset=1" id="offline-repair" hidden>修复离线缓存</a>
         </div>
-        <div class="start-actions" role="group" aria-label="应用操作">
-            <button class="start-btn" onclick="App.startApp()" aria-label="进入应用并启用麦克风">进入应用</button>
-            <button class="start-install-btn" id="start-install-btn" type="button" onclick="PWAInstall.open()" hidden>添加到桌面</button>
+        <div id="hub-download" hidden></div>
+        <div class="hub-actions">
+            <button type="button" onclick="MusicTips.close();ContactSupport.openSponsor()">赞助支持</button>
+            <button id="hub-update" type="button">检查更新</button>
+            <button type="button" onclick="MusicTips.close();ContactSupport.openContact()">联系反馈</button>
+        </div>
+        <div class="hub-tools">
+            <button type="button" id="hub-help">功能说明</button>
+            <button type="button" id="hub-diagnostics">反馈问题</button>
+            <button type="button" id="start-install-btn" onclick="PWAInstall.open()" hidden>添加到桌面</button>
         </div>
         <div class="start-install-hint" id="start-install-hint" aria-live="polite" hidden></div>
-        <div class="start-community"><button type="button" onclick="ContactSupport.openContact()">联系与反馈</button><button type="button" onclick="ContactSupport.openSponsor()">捐赠支持</button></div>
-        <div class="start-reset-row"><button class="start-reset-btn" id="start-reset-btn" type="button" onclick="App.resetApplication()">重置缓存</button></div>
-    </div>
-    <div class="start-watermark">BY 黄鸡</div>
-</div>
+        <div class="start-reset-row" hidden><button class="start-reset-btn" id="start-reset-btn" type="button" onclick="App.resetApplication()">重置缓存</button></div>
+</section>
 <div id="toast">提示信息</div>
 <div id="info-modal" onclick="Settings.hideInfo()">
     <div class="info-content" onclick="event.stopPropagation()">
@@ -1111,7 +1172,27 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
         <select id="preset-sel" style="display:none" onchange="Tuner.setPreset(this.value)"></select>
         <div class="tuner-workspace">
         <div class="tuner-display">
-            <svg id="tuner-gauge-svg" class="tuner-svg" viewBox="0 0 260 260"></svg>
+            <div class="tuner-svg">
+                <svg id="tuner-gauge-svg" viewBox="0 0 260 150"></svg>
+                <div id="gauge-needle" aria-hidden="true">
+                    <svg viewBox="122 40 16 96" preserveAspectRatio="none">
+                        <defs>
+                          <clipPath id="needle-track"><rect x="123" y="44" width="14" height="86"/></clipPath>
+                          <linearGradient id="needle-sheen" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="-32">
+                            <stop stop-color="white" stop-opacity="0"/><stop offset=".54" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+                          </linearGradient>
+                        </defs>
+                          <path d="M130 130 V45" stroke="var(--prim)" stroke-width="2.5" stroke-linecap="round"/>
+                          <g clip-path="url(#needle-track)" class="needle-sheen">
+                            <g class="needle-crest" fill="none" stroke-linecap="round">
+                              <path d="M0 0 C0 -9 5 -10 0 -16 S0 -23 0 -32" stroke="var(--prim)" stroke-width="3.4" opacity=".36"/>
+                              <path d="M0 0 C0 -9 5 -10 0 -16 S0 -23 0 -32" stroke="url(#needle-sheen)" stroke-width="1.55"/>
+                            </g>
+                          </g>
+                          <circle cx="130" cy="130" r="5" fill="var(--prim)"/>
+                    </svg>
+                </div>
+            </div>
             <div class="note-center">
                 <details id="a4-box">
                     <summary title="调整 A4 基准音高"><span>A4 <b id="a4-reference">440</b> Hz</span></summary>
@@ -1125,6 +1206,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
                     </div>
                 </details>
                 <div class="main-note" id="note-display">--</div>
+                <button id="tuner-mic-retry" class="btn-ios" type="button" hidden onclick="UltraEntry.requestMic()">轻点启用麦克风</button>
                 <div class="sub-info" id="freq-display">— Hz</div>
                 <div class="sub-info" id="cents-display" style="color:var(--text-sub);font-weight:700">—</div>
             </div>
@@ -1288,7 +1370,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
                     <span class="tb-left"><span class="tb-badge" id="chord-tb-badge">STD</span><span><span class="tb-name" id="chord-tb-name">标准调弦</span><span class="tb-en" id="chord-tb-en">Standard</span></span></span>
                     <svg class="tb-arrow" viewBox="0 0 24 24" width="18" height="18"><polyline points="6 9 12 15 18 9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
                 </button>
-                <div class="tuning-panel chord-tuning-panel" id="chord-tuning-visual" aria-label="图形化调弦预设"></div>
+                <div class="tuning-panel chord-tuning-panel" id="chord-tuning-visual" inert aria-label="图形化调弦预设"></div>
             </div><button type="button" class="special-tuning-open" onclick="SpecialTuningSearch.open()" aria-label="搜索特殊调弦曲目">⌕</button><button type="button" class="compact-capo-button" id="chord-capo-button" onclick="GlobalCapo.open('chord')">无夹</button></div>
             <div class="capo-toolbar legacy-capo-controls" aria-hidden="true"><select id="chord-capo-mode" onchange="ChordLib.setCapoMode(this.value)"><option value="none">无变调夹</option><option value="full">全变调夹</option><option value="spider">蜘蛛变调夹</option></select><select id="chord-capo-fret" onchange="ChordLib.setCapoFret(this.value)"><option value="0">夹位：无</option><option value="1">夹 1 品</option><option value="2">夹 2 品</option><option value="3">夹 3 品</option><option value="4">夹 4 品</option><option value="5">夹 5 品</option><option value="6">夹 6 品</option><option value="7">夹 7 品</option><option value="8">夹 8 品</option><option value="9">夹 9 品</option><option value="10">夹 10 品</option><option value="11">夹 11 品</option><option value="12">夹 12 品</option></select></div>
             <div class="spider-config" id="chord-spider-config"></div>
@@ -1318,7 +1400,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             <div class="explore-controls">
                 <div class="compact-tuning-toolbar chord-compact-toolbar"><div class="explore-tuning-picker">
                     <button class="tuning-bar chord-tuning-bar" id="explore-tuning-bar" onclick="ChordExplore.toggleTuningPicker()" aria-expanded="false"><span class="tb-left"><span class="tb-badge" id="explore-tb-badge">STD</span><span><span class="tb-name" id="explore-tb-name">标准调弦</span><span class="tb-en" id="explore-tb-en">Standard</span></span></span><svg class="tb-arrow" viewBox="0 0 24 24" width="18" height="18"><polyline points="6 9 12 15 18 9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
-                    <div class="tuning-panel chord-tuning-panel explore-tuning-panel" id="explore-tuning-visual" aria-label="和弦探索调弦预设"></div>
+                    <div class="tuning-panel chord-tuning-panel explore-tuning-panel" id="explore-tuning-visual" inert aria-label="和弦探索调弦预设"></div>
                 </div><button type="button" class="special-tuning-open" onclick="SpecialTuningSearch.open()" aria-label="搜索特殊调弦曲目">⌕</button><button type="button" class="compact-capo-button" id="explore-capo-button" onclick="GlobalCapo.open('explore')">无夹</button></div>
                 <div class="capo-toolbar legacy-capo-controls" aria-hidden="true"><select id="capo-mode-sel" onchange="ChordExplore.setCapoMode(this.value)"><option value="none">无变调夹</option><option value="full">全变调夹</option><option value="spider">蜘蛛变调夹</option></select><select id="capo-sel" onchange="ChordExplore.setCapo(this.value)"><option value="0">夹位：无</option><option value="1">夹 1 品</option><option value="2">夹 2 品</option><option value="3">夹 3 品</option><option value="4">夹 4 品</option><option value="5">夹 5 品</option><option value="6">夹 6 品</option><option value="7">夹 7 品</option><option value="8">夹 8 品</option><option value="9">夹 9 品</option><option value="10">夹 10 品</option><option value="11">夹 11 品</option><option value="12">夹 12 品</option></select></div>
                 <div class="spider-config" id="explore-spider-config"></div>
@@ -1443,7 +1525,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
         <div class="instrument-tone-note" id="instrument-tone-note">演奏音色支持推弦、揉弦与滑音</div>
         <div class="instrument-tuning-picker" id="instrument-tuning-picker">
             <button class="tuning-bar chord-tuning-bar" id="instrument-tuning-bar" onclick="InstrumentPage.toggleTuningPicker()" aria-expanded="false"><span class="tb-left"><span class="tb-badge" id="instrument-tb-badge">STD</span><span><span class="tb-name" id="instrument-tb-name">标准调弦</span><span class="tb-en" id="instrument-tb-en">Standard</span></span></span><svg class="tb-arrow" viewBox="0 0 24 24" width="18" height="18"><polyline points="6 9 12 15 18 9" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
-            <div class="tuning-panel chord-tuning-panel" id="instrument-tuning-visual" aria-label="虚拟乐器调弦预设"></div>
+            <div class="tuning-panel chord-tuning-panel" id="instrument-tuning-visual" inert aria-label="虚拟乐器调弦预设"></div>
         </div>
         <div class="instrument-session-strip">
             <div class="instrument-map-info" id="instrument-map-info"><strong>自由演奏</strong><small>点按编排 · 演奏手势</small></div>
@@ -1519,7 +1601,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             </div>
             <div class="setting-row">
                 <span class="setting-label">全局音色</span>
-                <select id="set-global-voice" onchange="Settings.setGlobalVoice(this.value,true)"><option value="guitar" selected>古典吉他分区采样</option><option value="piano">钢琴分区采样</option><option value="sine">正弦波</option><option value="triangle">三角波</option><option value="square">方波</option></select>
+                <select id="set-global-voice" onchange="Settings.setGlobalVoice(this.value,true)"></select>
             </div>
             <div class="setting-row voice-toggle-row"><button class="btn-ios" id="voice-advanced-toggle" onclick="Settings.toggleVoiceOverrides()">展开各功能独立音色</button></div>
             <div class="voice-advanced" id="voice-overrides">
@@ -1539,8 +1621,8 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             </div>
             <div class="setting-row">
                 <span class="setting-label">调音器门限</span>
-                <input type="range" min="1" max="50" value="6" id="set-tuner-gate" oninput="Settings.setTunerGate(this.value)">
-                <span class="setting-val" id="set-tuner-gate-val">0.006</span>
+                <input type="range" min="0" max="50" value="0" id="set-tuner-gate" aria-label="调音器门限，最左为自动" aria-valuetext="自动" oninput="Settings.setTunerGate(this.value)">
+                <span class="setting-val" id="set-tuner-gate-val">自动</span>
             </div>
             <div class="setting-row">
                 <span class="setting-label">练习模式门限</span>
@@ -1555,7 +1637,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
             <div class="setting-row">
                 <span class="setting-label">主题</span>
                 <select id="set-theme" onchange="Settings.setTheme(this.value)">
-                    <option value="light">亮色</option><option value="dark">暗色</option>
+                    <option value="auto">跟随系统</option><option value="light">日间</option><option value="dark">夜间</option>
                 </select>
             </div>
             <div class="setting-row"><span class="setting-label">界面自适应</span><label class="adaptive-toggle"><input type="checkbox" id="set-adaptive-layout" checked onchange="Settings.setAdaptiveLayout(this.checked)"><span>按浏览器可用空间自动排版</span></label></div>
@@ -1565,7 +1647,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
                 <svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>关于
             </div>
             <div class="setting-row">
-                <span class="setting-label">音乐工具箱 Ultra v13.5.40</span>
+                <span class="setting-label">音乐工具箱 Ultra v13.5.45</span>
                 <span class="setting-val" style="color:var(--text-sub)">BY 黄鸡</span>
             </div>
             <div class="setting-row"><span class="setting-label">内嵌采样许可</span><span class="setting-val" style="color:var(--text-sub);max-width:62%;text-align:right">FreePats · Sonic Pi · VCSL · Virtuosity Drums · C01 自然制音 · CC0 1.0</span></div>
@@ -1611,7 +1693,7 @@ html[data-layout="short"]{--nav-h:50px;--page-gap:3px;--page-pad:8px}html[data-l
     </div>
 </nav>
 
-<script>
+<script id="mtu-core">
 /* ============================================================
    全局数据层 & 常量
    ============================================================ */
@@ -1792,7 +1874,8 @@ const PIANO_SAMPLE_ZONES = [
     [104,105,105,'piano_A7'],[106,108,107,'piano_B7']
 ].map(([lo,hi,root,asset])=>({lo,hi,root,asset}));
 const GUITAR_SAMPLE_ROOTS = [[31,'guitar_G1'],[32,'guitar_Gs1'],[33,'guitar_A1'],[34,'guitar_As1'],[35,'guitar_B1'],[36,'guitar_C2'],[37,'guitar_Cs2'],[38,'guitar_D2'],[39,'guitar_Ds2'],[40,'guitar_E2'],[41,'guitar_F2'],[43,'guitar_G2'],[45,'guitar_A2'],[47,'guitar_B2'],[48,'guitar_C3'],[50,'guitar_D3'],[52,'guitar_E3'],[53,'guitar_F3'],[54,'guitar_Fs3'],[55,'guitar_G3'],[56,'guitar_Gs3'],[57,'guitar_A3'],[58,'guitar_As3'],[59,'guitar_B3'],[60,'guitar_C4'],[61,'guitar_Cs4'],[62,'guitar_D4'],[63,'guitar_Ds4'],[64,'guitar_E4'],[65,'guitar_F4'],[66,'guitar_Fs4'],[67,'guitar_G4'],[69,'guitar_A4'],[70,'guitar_As4'],[71,'guitar_B4'],[72,'guitar_C5'],[73,'guitar_Cs5'],[74,'guitar_D5'],[75,'guitar_Ds5'],[76,'guitar_E5'],[77,'guitar_F5'],[78,'guitar_Fs5'],[79,'guitar_G5'],[80,'guitar_Gs5'],[81,'guitar_A5'],[82,'guitar_As5'],[83,'guitar_B5'],[84,'guitar_C6']].map(([root,asset])=>({root,asset}));
-const CORE_SAMPLE_NAMES=['metro_20','metro_30','metro_32','elec_tick','elec_wood','drum_cowbell','drum_heavy_kick','drum_cymbal_closed','bd_808','elec_snare','perc_snap','hat_sci','guit_harmonics'];
+// Theory and sight-reading can play these hits without opening the metronome.
+const CORE_SAMPLE_NAMES=['metro_20','metro_30','metro_32','elec_tick'];
 
 function enharmonic(pc) {
     const s = NOTE_NAMES[pc], f = NOTE_NAMES_FLAT[pc];
@@ -1915,10 +1998,15 @@ function fullNoteLabel(note, keyRoot = 0) {
 
 /* 按屏幕比例、可用高度与触控方式计算统一控件尺度。 */
 const LayoutEngine = {
-    timer: null, enabled: true,
+    enabled: true,
     init() {
         try{const saved=JSON.parse(localStorage.getItem('protuner_settings')||'{}');this.enabled=saved.adaptiveLayout!==false;}catch(e){this.enabled=true;}
-        const schedule = () => { clearTimeout(this.timer); this.timer = setTimeout(()=>this.apply(), 60); };
+        let queued=false;
+        const schedule=()=>{
+            if(queued)return;
+            queued=true;
+            requestAnimationFrame(()=>{queued=false;this.apply();});
+        };
         this.apply();
         // iOS/Android 首次进入时 visualViewport 可能在地址栏收合前给出旧尺寸；分阶段复算，避免首屏模式按钮错位而刷新后才正常。
         [90,260,720].forEach(ms=>setTimeout(()=>this.apply(),ms));
@@ -1938,7 +2026,6 @@ const LayoutEngine = {
         root.dataset.aspect=w/h>1.35?'wide':w/h<.53?'tall':'standard';
         const desktopBoost=device==='wide-desktop'?1.08:device==='desktop'?1.04:1,density=this.enabled?Math.max(.84,Math.min(device==='phone'?1.12:1.18,shortest/390))*desktopBoost:1,heightFactor=this.enabled?Math.max(.78,Math.min(1.08,h/780)):1,scale=Math.sqrt(density*heightFactor),tap=this.enabled?(coarse?Math.max(38,Math.min(50,shortest*.112)):Math.max(33,Math.min(46,shortest*.09))):(coarse?44:38);
         root.style.setProperty('--ui-scale',scale.toFixed(3));root.style.setProperty('--tap',tap.toFixed(1)+'px');
-        document.querySelectorAll('button,select,[role="button"]').forEach(el=>{let importance=1;if(el.matches('#play-btn,.ear-play-btn,#rec-btn,.btn-big-blue,.btn-big-red,.chord-svg-area'))importance=1.14;else if(el.closest('.mode-group,.chord-root-row,.chord-type-row,.cof-view-tabs,.ear-level-select,nav'))importance=.9;el.style.setProperty('--control-scale',importance);});
         if(typeof InstrumentPage!=='undefined')requestAnimationFrame(()=>InstrumentPage.clampPalette?.());
     }
 };
@@ -1946,6 +2033,29 @@ const LayoutEngine = {
 /* ============================================================
    音频引擎 AudioEngine（改进版：YIN + HPS 双重检测 + 自适应噪声门 + 置信度评分）
    ============================================================ */
+// Relative partial amplitudes, attack and decay in seconds. A custom timbre
+// needs one oscillator and one envelope, just like the built-in waveforms.
+const VOICES={
+    guitar:{label:'古典吉他分区采样',short:'吉他'}, piano:{label:'钢琴分区采样',short:'钢琴'},
+    tine:{label:'暖调电钢琴',short:'电钢琴',partials:[0,1,.28,.10,.025,.11,.012,.036],attack:.004,decay:.83,level:1.02},
+    kalimba:{label:'拇指琴',partials:[0,1,.04,.06,.28,.10,0,0,.025,.055],attack:.002,decay:.29,level:1.05},
+    organ:{label:'管风琴',partials:[0,1,.67,.38,.26,.025,.12,.01,.056],attack:.021,decay:7,level:.88},
+    sine:{label:'正弦波'}, triangle:{label:'三角波'}, square:{label:'方波'}
+};
+const hasVoice=voice=>Object.prototype.hasOwnProperty.call(VOICES,voice);
+
+const PACKAGED_ANDROID=globalThis.location?.origin==='https://appassets.androidplatform.net';
+
+function clearToolboxData(){
+    const owned=/^(mtu_(?:native_pitch|native_beat|bg_beat|update_wifi|update_channel)_v42$|protuner_|music[-_]toolbox[-_]ultra|music_toolbox_|xingxian[-_]|mtu-(?:tips-folded|guide-v23|fret-record-v1)$)/;
+    for(const storage of [localStorage,sessionStorage]){
+        for(let i=storage.length-1;i>=0;i--){
+            const key=storage.key(i);
+            if(owned.test(key))storage.removeItem(key);
+        }
+    }
+}
+
 const AudioEngine = {
     ctx: null, micStream: null, micSourceNode: null, analyser: null,
     inputGainNode: null, masterGainNode: null, compressorNode: null, limiterNode: null,
@@ -1973,26 +2083,26 @@ const AudioEngine = {
     oneShotTimes:new Map(),
     introEndsAt: 0,
     engine: 'sample',
-    sampleBuffers: new Map(), samplePromises: new Map(), sampleLoadPromise: null, samplesReady: false,
+    sampleBuffers: new Map(), samplePromises: new Map(),
+    pendingDecodes: [], activeDecodes: 0,
+
+    resumeOutput() {
+        const ctx=this.ctx;
+        if(!ctx||ctx.startRendering||window.UltraAndroid?.paused)return;
+        if(ctx.state==='suspended'||ctx.state==='interrupted')return ctx.resume();
+    },
 
     async init() {
-        if (this.ctx) {
-            if (this.ctx.state === 'suspended') await this.ctx.resume();
-            return;
-        }
+        if (this.ctx) return this.resumeOutput();
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) { toast('当前浏览器不支持 Web Audio'); return; }
         const hint = this.latencyHint === 'balanced' ? 'balanced' : this.latencyHint === 'playback' ? 'playback' : 'interactive';
         // 采用设备原生采样率，避免 iPhone/Android 上的额外重采样与延迟。
         try { this.ctx = new AC({ latencyHint: hint }); }
         catch (e) { this.ctx = new AC(); }
-        if (this.ctx.state === 'suspended') await this.ctx.resume();
-        this.masterGainNode = this.ctx.createGain();
-        this.masterGainNode.gain.value = this.masterGain;
-        this.convolver = this.ctx.createConvolver();
+        const resumed = this.resumeOutput();
         this.reverbGainNode = this.ctx.createGain();
         this.reverbGainNode.gain.value = 0;
-        this._generateReverbImpulse();
         this.compressorNode = this.ctx.createDynamicsCompressor();
         this.compressorNode.threshold.value = -14;
         this.compressorNode.ratio.value = 3;
@@ -2005,9 +2115,7 @@ const AudioEngine = {
         this.limiterNode.attack.value = 0.001;
         this.limiterNode.knee.value = 0;
         this.limiterNode.release.value = 0.075;
-        this.masterGainNode.connect(this.compressorNode);
-        this.masterGainNode.connect(this.convolver);
-        this.convolver.connect(this.reverbGainNode);
+        this.connectOutput();
         this.reverbGainNode.connect(this.compressorNode);
         this.compressorNode.connect(this.limiterNode);
         this.limiterNode.connect(this.ctx.destination);
@@ -2020,11 +2128,17 @@ const AudioEngine = {
         this.timeBuf = new Float32Array(this.analyser.fftSize);
         this.freqBuf = new Uint8Array(this.analyser.frequencyBinCount);
         this.setBufferQuality(this.bufferQuality);
-        if (this.engine === 'sample') await this.loadEmbeddedSamples(CORE_SAMPLE_NAMES);
         this.updateDeviceStatus();
+        if (App._readyV34) {
+            this.prepareMutedC01();
+            Metro._prepareCurrentSounds().catch(error=>console.warn('拍点音色未能预载', error));
+        }
+        const samples=this.engine === 'sample' && this.loadEmbeddedSamples(CORE_SAMPLE_NAMES);
+        await Promise.all([resumed,samples]);
     },
 
     async ensureMicrophone() {
+        if(window.UltraAndroid?.paused)return false;
         if(this._micPromise){
             if(this._micRequestEpoch===(this._micEpoch||0))return this._micPromise;
             const reentryEpoch=this._micEpoch||0;
@@ -2038,11 +2152,12 @@ const AudioEngine = {
         try{return await pending;}finally{if(this._micPromise===pending)this._micPromise=null;}
     },
     async _openMicrophone() {
-        const initialEpoch=this._micEpoch||0;
-        try { await this.init(); }
-        catch (error) { console.warn('音频引擎初始化失败',error); toast('音频初始化失败，请重新进入页面'); return false; }
-        if(initialEpoch!==(this._micEpoch||0))return false;
-        if(!this.ctx||!this.analyser||!this.inputGainNode)return false;
+        // Start capture in the gesture itself; iOS can keep resume() pending until input is allowed.
+        this.init().catch(error => {
+            console.warn('音频初始化失败',error);
+            this.showMicRetry(true);
+        });
+        if(!this.ctx||!this.analyser||!this.inputGainNode){this.showMicRetry(true);return false;}
         const live=this.micStream?.getAudioTracks?.().some(track=>track.readyState==='live'&&!track.muted);
         if(live&&this.micSourceNode){
             if(App.currentPage==='tuner'&&Tuner.animId==null)Tuner.startLoop();
@@ -2070,13 +2185,28 @@ const AudioEngine = {
             this.micStream=stream;this.micSourceNode=this.ctx.createMediaStreamSource(stream);this.micSourceNode.connect(this.inputGainNode);stream.getAudioTracks().forEach(track=>{try{track.contentHint='music';}catch(error){}});this.applyCaptureProfile();
             const recover=()=>{if(this.micStream!==stream||performance.now()-(this._lastMicRecovery||-Infinity)<15000||(this._micRecoveries||0)>=3)return;if(document.visibilityState==='visible'&&typeof App!=='undefined'&&(App.currentPage==='tuner'||Practice?.isRecording||SightSinging?.recording)){this._lastMicRecovery=performance.now();this._micRecoveries=(this._micRecoveries||0)+1;setTimeout(()=>{if(this.micStream===stream)this.ensureMicrophone();},120);}};
             stream.getAudioTracks().forEach(track=>{track.addEventListener('ended',recover,{once:true});track.addEventListener('mute',()=>setTimeout(()=>{if(track.muted)recover();},380));});
-            this.cachedPitch=null;this.lastDetectionAt=0;this.updateDeviceStatus();
+            this.cachedPitch=null;this.lastDetectionAt=0;this.showMicRetry(false);this.updateDeviceStatus();
+            window.UltraEntry?.micGranted();
             if(App.currentPage==='tuner'){TunerAssist.sync();Tuner.startLoop();}
             return true;
         } catch (error) {
             if(requestEpoch!==this._micEpoch)return false;
-            this.micError=error.name||'Error';console.warn('麦克风访问不可用',error);this.releaseMicrophone(false);toast(error.name==='NotAllowedError'?'麦克风权限未开启，请在浏览器中允许':error.name==='NotFoundError'?'未找到麦克风，请连接输入设备':'麦克风连接失败，请检查占用或重新连接');return false;
+            this.micError=error.name||'Error';
+            window.UltraEntry?.micFailed(this.micError);
+            console.warn('麦克风访问不可用',error);
+            this.releaseMicrophone(false);
+            this.showMicRetry(true);
+            const denied=PACKAGED_ANDROID?'请在系统设置中允许麦克风权限':'请在浏览器中允许麦克风权限';
+            toast(error.name==='NotAllowedError'?denied:error.name==='NotFoundError'?'未找到麦克风，请连接输入设备':'麦克风连接失败，请检查占用或重新连接');
+            return false;
         }
+    },
+
+    showMicRetry(show) {
+        const button=document.getElementById('tuner-mic-retry');
+        if(!button)return;
+        button.hidden=!show;
+        button.parentElement.classList.toggle('mic-retry',show);
     },
 
     releaseMicrophone(restorePlayback=true) {
@@ -2097,7 +2227,7 @@ const AudioEngine = {
         const out = Number.isFinite(this.ctx.outputLatency) ? this.ctx.outputLatency * 1000 : null;
         const latency = [base, out].filter(Number.isFinite).reduce((a,b) => a+b, 0);
         const latencyText = latency > 0 ? ` · 播放延迟约 ${Math.round(latency)} ms` : '';
-        const mic=this.micStream?.active?' · 麦克风已启用':' · 播放模式',profile=this.captureProfiles[this.captureProfile]?.label||'标准原声';
+        const mic=window.UltraPitch?.active?' · '+this.captureBackend:this.micStream?.active?' · 麦克风已启用':' · 播放模式',profile=this.captureProfiles[this.captureProfile]?.label||'标准原声';
         el.textContent = `${this.engine === 'sample' ? 'QualitySampler' : 'SineSynth'} · ${Math.round(this.ctx.sampleRate / 100) / 10}kHz${latencyText}${mic} · ${profile}`;
     },
 
@@ -2114,26 +2244,60 @@ const AudioEngine = {
         return this.applyCaptureProfile();
     },
 
-    async decodeEmbeddedSample(name) {
-        if(!this.ctx||!EMBEDDED_AUDIO_ASSETS[name])return null;
-        if(this.sampleBuffers.has(name))return this.sampleBuffers.get(name);
+    // Share in-flight work between the player, previews and drum tracks. Limit the
+    // number of live response buffers and decoder jobs, even for a large import.
+    async runDecode(job) {
+        if(this.activeDecodes >= 4)await new Promise(resolve=>this.pendingDecodes.push(resolve));
+        else this.activeDecodes++;
+        try{return await job();}
+        finally{
+            const next=this.pendingDecodes.shift();
+            if(next)next();
+            else this.activeDecodes--;
+        }
+    },
+
+    loadSample(name,url,meta=null) {
+        if(!this.ctx||!url)return Promise.resolve(null);
+        if(this.sampleBuffers.has(name))return Promise.resolve(this.sampleBuffers.get(name));
         if(this.samplePromises.has(name))return this.samplePromises.get(name);
-        const promise=(async()=>{
-            const uri=EMBEDDED_AUDIO_ASSETS[name],raw=atob(uri.slice(uri.indexOf(',')+1)),bytes=new Uint8Array(raw.length);
-            for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-            const buffer=await this.ctx.decodeAudioData(bytes.buffer);
-            if (/^(metro_|bd_|drum_|elec_|hat_|perc_)/.test(name)) this.markBeatAttack(buffer);
+        const ctx=this.ctx;
+        const promise=this.runDecode(async()=>{
+            let bytes;
+            if(url.startsWith('data:')){
+                const encoded=url.slice(url.indexOf(',')+1);
+                if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(encoded).buffer;
+                else{
+                    const raw=atob(encoded),data=new Uint8Array(raw.length);
+                    for(let i=0;i<data.length;i++)data[i]=raw.charCodeAt(i);
+                    bytes=data.buffer;
+                }
+            }else{
+                const response=await fetch(url,{cache:'force-cache'});
+                if(!response.ok)throw new Error('HTTP '+response.status);
+                bytes=await response.arrayBuffer();
+            }
+            const buffer=await ctx.decodeAudioData(bytes);
+            if(meta||/^(metro_|bd_|drum_|elec_|hat_|perc_)/.test(name))this.preparePercussion(buffer,meta);
+            else if(/^(guitar|piano)_/.test(name))this.markInstrumentAttack(buffer);
             this.sampleBuffers.set(name,buffer);
             return buffer;
-        })().catch(err=>{console.warn('采样解码失败',name,err);return null;}).finally(()=>this.samplePromises.delete(name));
-        this.samplePromises.set(name,promise);return promise;
+        }).catch(error=>{
+            console.warn('采样解码失败',name,error);
+            return null;
+        }).finally(()=>this.samplePromises.delete(name));
+        this.samplePromises.set(name,promise);
+        return promise;
+    },
+
+    decodeEmbeddedSample(name) {
+        return this.loadSample(name,EMBEDDED_AUDIO_ASSETS[name]);
     },
 
     async loadEmbeddedSamples(names=CORE_SAMPLE_NAMES) {
-        if (!this.ctx) return false;
-        const requested=[...new Set(names)].filter(name=>EMBEDDED_AUDIO_ASSETS[name]);
-        try { await Promise.all(requested.map(name=>this.decodeEmbeddedSample(name))); this.samplesReady=true;this.updateDeviceStatus();return true; }
-        catch(err){console.warn('内嵌采样解码失败，回退到合成',err);return false;}
+        if(!this.ctx)return false;
+        const buffers=await Promise.all([...new Set(names)].map(name=>this.decodeEmbeddedSample(name)));
+        return buffers.every(Boolean);
     },
 
     setEngine(name) {
@@ -2160,6 +2324,21 @@ const AudioEngine = {
         }
         const lead=Math.round(buffer.sampleRate*.00025);
         this.beatOffsets.set(buffer,Math.max(0,first-lead)/buffer.sampleRate);
+    },
+
+    // Retain the low-level pick / hammer transient; skip only the quiet
+    // pre-roll. Instrument samples have a much softer edge than a drum hit.
+    markInstrumentAttack(buffer) {
+        const limit=Math.min(buffer.length,Math.ceil(buffer.sampleRate*.08));
+        let first=limit;
+        for(let c=0;c<buffer.numberOfChannels;c++){
+            const data=buffer.getChannelData(c);
+            let peak=0;
+            for(let i=0;i<limit;i++)peak=Math.max(peak,Math.abs(data[i]));
+            if(peak<.001)continue;
+            for(let i=0;i<first;i++)if(Math.abs(data[i])>=peak*.025){first=i;break;}
+        }
+        if(first<limit)this.beatOffsets.set(buffer,Math.max(0,first/buffer.sampleRate-.0015));
     },
 
     startTimedSource(source, start, end, sources, offset=0) {
@@ -2190,7 +2369,7 @@ const AudioEngine = {
     },
 
     playSample(name, time = null, vol = .35, playbackRate = 1, duration = null, sources) {
-        if (!this.ctx || this.engine !== 'sample') return false;
+        if (!this.ctx || this.engine !== 'sample'||window.UltraAndroid?.paused) return false;
         const buffer=this.sampleBuffers.get(name); if(!buffer) return false;
         const when=time===null?this.ctx.currentTime:Math.max(time,this.ctx.currentTime);
         const src=this.ctx.createBufferSource(), gain=this.ctx.createGain();
@@ -2200,16 +2379,36 @@ const AudioEngine = {
         return true;
     },
 
+    // A cold sample may finish decoding before or after its requested start.
+    // Keep a future deadline, and discard obsolete requests after a page change.
+    noteEpoch:0,
+    playZonedSample(zone,freq,when,volume,duration,fallback) {
+        const rate=freq/midiToFreq(zone.root);
+        const play=()=>this.playSample(zone.asset,when,volume,rate,duration);
+        if(play())return;
+        const epoch=this.noteEpoch,ctx=this.ctx;
+        this.decodeEmbeddedSample(zone.asset).then(buffer=>{
+            if(epoch!==this.noteEpoch||ctx!==this.ctx||this.engine!=='sample')return;
+            if(buffer)play();
+            else fallback(Math.max(when,ctx.currentTime));
+        });
+    },
+
     async prepareInstrument(midis,scope='ear'){
         if(!this.ctx||this.engine!=='sample')return true;
         const voice=this.resolveVoice(scope),assets=new Set();
         (midis||[]).forEach(midi=>{if(voice==='piano'){const z=PIANO_SAMPLE_ZONES.find(x=>midi>=x.lo&&midi<=x.hi)||PIANO_SAMPLE_ZONES.reduce((a,b)=>Math.abs(b.root-midi)<Math.abs(a.root-midi)?b:a,PIANO_SAMPLE_ZONES[0]);assets.add(z.asset);}else if(voice==='guitar'){assets.add(GUITAR_SAMPLE_ROOTS.reduce((a,b)=>Math.abs(b.root-midi)<Math.abs(a.root-midi)?b:a,GUITAR_SAMPLE_ROOTS[0]).asset);}});
-        if(assets.size)await this.loadEmbeddedSamples([...assets]);return true;
+        return assets.size?this.loadEmbeddedSamples([...assets]):true;
     },
 
     async prepareClickSounds(sounds){
-        const flat=(Array.isArray(sounds)?sounds:[sounds]).flat(Infinity).filter(Boolean).map(s=>this._clickAsset(s));
-        return this.loadEmbeddedSamples([...new Set(flat.filter(x=>EMBEDDED_AUDIO_ASSETS[x]))]);
+        const names=[...new Set([sounds].flat(Infinity).filter(Boolean).map(s=>this._clickAsset(s)))];
+        if(!this.ctx)return false;
+        const loaded=await Promise.all(names.map(name=>window.MTU_ACCENT_SAMPLE_META?.[name]
+            ?this.loadAccentSample(name):this.decodeEmbeddedSample(name)));
+        const missing=names.filter((name,i)=>!loaded[i]);
+        if(missing.length)throw new Error('音色未能加载：'+missing.join(', '));
+        return true;
     },
 
     _clickAsset(soundType){
@@ -2257,9 +2456,19 @@ const AudioEngine = {
         const src=this.ctx.createBufferSource(),hp=this.ctx.createBiquadFilter(),lp=this.ctx.createBiquadFilter(),gain=this.ctx.createGain();src.buffer=this._mutedNoiseBuffer;src.playbackRate.value=.88+Math.random()*.28;hp.type='highpass';hp.frequency.value=520+Math.random()*180;lp.type='lowpass';lp.frequency.value=2800+Math.random()*900;gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(Math.max(.01,intensity*.62),when+.002);gain.gain.exponentialRampToValueAtTime(.0001,when+.075);src.connect(hp);hp.connect(lp);lp.connect(gain);gain.connect(this.masterGainNode);src.start(when);src.stop(when+.1);
     },
 
+    previewEpoch:0,
     async previewClick(sound){
-        try{if(!this.ctx)await this.init();await this.prepareClickSounds(sound);this.playClick(this.ctx.currentTime+.015,true,sound,.78);}
-        catch(error){console.warn('节拍器音色试听失败',error);toast('音色试听失败，请检查本地素材');return false;}
+        const token=++this.previewEpoch;
+        try{
+            if(!this.ctx)await this.init();
+            await this.prepareClickSounds(sound);
+            if(token!==this.previewEpoch)return false;
+            return this.playClick(this.ctx.currentTime+.015,true,sound,.78);
+        }catch(error){
+            console.warn('节拍器音色试听失败',error);
+            if(token===this.previewEpoch)toast('音色试听失败，请检查本地素材');
+            return false;
+        }
     },
 
     setInputGain(v) { this.inputGain = v; if (this.inputGainNode) this.inputGainNode.gain.value = v*(this.captureProfiles[this.captureProfile]?.inputBoost||1); },
@@ -2340,7 +2549,7 @@ const AudioEngine = {
         // The opening sound contains 220, 330, 440 and 660 Hz, but no 110 Hz fundamental.
         return energy(1)<.003 && energy(2)>.07 && energy(3)>.04 && energy(4)>.02 && energy(6)>.008;
     },
-    periodicPitch(samples, sr, minHz, maxHz, hybrid) {
+    periodicPitch(samples, sr, minHz, maxHz, hybrid, floor) {
         const stride = Math.max(1, Math.round(sr / 24000));
         const rate = sr / stride, n = Math.floor(samples.length / stride);
         const last = Math.min(Math.ceil(rate / minHz), Math.floor(n / 2) - 2);
@@ -2362,7 +2571,7 @@ const AudioEngine = {
         const rms = Math.sqrt(power / count);
         const capture = this.captureProfiles[this.captureProfile] || this.captureProfiles.standard;
         const silent = {freq:0, confidence:0, rms, valid:false};
-        if (count < 64 || rms < (hybrid ? capture.rmsFloor : .0001)) return silent;
+        if (count < 64 || rms < (hybrid ? (floor ?? capture.rmsFloor) : .0001)) return silent;
         let total = 0, best = first;
         for (let lag = 1; lag <= last + 1; lag++) {
             let diff = 0;
@@ -2398,28 +2607,37 @@ const AudioEngine = {
             const fundamental=this.partialEnergy(samples,period,span,1);
             return fundamental>.008 || fundamental+this.partialEnergy(samples,period,span,multiple+1)>.012;
         };
+        const limit = length - windowSize - 1;
         function refine(estimate, radius = stride) {
-            let center = Math.round(estimate), mid = difference(center);
+            let center = Math.min(limit, Math.max(2, Math.round(estimate))), mid = difference(center);
             for (let i = 0; i < radius + 1; i++) {
                 const l = difference(center - 1), r = difference(center + 1);
-                if (l < mid) { center--; mid = l; continue; }
-                if (r < mid) { center++; mid = r; continue; }
+                if (l < mid && center > 2) { center--; mid = l; continue; }
+                if (r < mid && center < limit) { center++; mid = r; continue; }
                 const curvature = l + r - 2 * mid;
-                const dx = curvature > 0 ? (l-r) / (2*curvature) : 0;
+                const dx = curvature > 0 ? Math.max(-.5, Math.min(.5, (l-r) / (2*curvature))) : 0;
                 return {period:center + dx, error:Math.max(0, mid - .25*(l-r)*dx)};
             }
             return {period:center, error:mid};
         }
         let candidate = refine(best * stride);
-        // A strong second or third partial can pass the first YIN threshold.
-        // Require materially better waveform agreement before choosing a lower note.
+        // A strong partial can give the first trough at 1/2, 1/3 or 2/3 of
+        // the true period. A short bass window can also shift that trough.
         if (candidate.error > .008) {
-            const initial = candidate;
-            for (const multiple of [2,3]) {
-                if (initial.period * multiple > sr / minHz) break;
-                const lower = refine(initial.period * multiple, stride * multiple);
-                if (lower.error >= initial.error * .42) continue;
-                if (supportsLower(lower.period, multiple)) {
+            const initial = candidate, maxPeriod = sr / minHz;
+            for (const ratio of [2, 3, 1.5]) {
+                const estimate = initial.period * ratio;
+                if (estimate > maxPeriod * 1.04) continue;
+                let center = Math.min(limit, Math.round(estimate));
+                for (let step = Math.round(estimate * .025); step > stride; step >>= 1) {
+                    const left = Math.max(2, center - step), right = Math.min(limit, center + step);
+                    const lo = difference(left), mid = difference(center), hi = difference(right);
+                    if (lo < mid && lo <= hi) center = left;
+                    else if (hi < mid) center = right;
+                }
+                const lower = refine(center, stride * 2);
+                if (lower.period <= maxPeriod && lower.error < initial.error * .42 &&
+                    supportsLower(lower.period, ratio === 2 ? 2 : 3)) {
                     candidate = lower;
                     break;
                 }
@@ -2429,6 +2647,27 @@ const AudioEngine = {
             const cycles = Math.round(96 / candidate.period);
             const fit = refine(candidate.period * cycles);
             candidate.period = fit.period / cycles;
+        } else if (candidate.period > windowSize / 2 && candidate.error > .0001) {
+            // Normalize adjacent bass cycles so a decaying envelope does not
+            // pull the period estimate toward the louder part of the wave.
+            const center = Math.round(candidate.period), step = Math.max(1, Math.floor(center / 128));
+            if (center + step + windowSize <= length) {
+                function correlation(lag) {
+                    let xx = 0, xy = 0, yy = 0;
+                    for (let i = length - windowSize; i < length; i++) {
+                        const a = samples[i], b = samples[i - lag];
+                        xx += a * a; xy += a * b; yy += b * b;
+                    }
+                    return xx * yy > 0 ? xy / Math.sqrt(xx * yy) : 0;
+                }
+                const l = correlation(center - step), m = correlation(center), r = correlation(center + step);
+                const curve = 2 * m - l - r;
+                if (curve > 0 && m >= l && m >= r) {
+                    const corrected = center + step * (r - l) / (2 * curve);
+                    // Ignore sub-0.1-cent corrections at the interpolation noise floor.
+                    if (Math.abs(corrected - candidate.period) > candidate.period * .000058) candidate.period = corrected;
+                }
+            }
         }
         const freq = sr / candidate.period;
         let confidence = 1 - candidate.error;
@@ -2440,7 +2679,8 @@ const AudioEngine = {
         return {freq,confidence,rms,valid:true};
     },
     detectPitch(sampleRate, minFreq = 50, maxFreq = 2000) {
-        return this.periodicPitch(this.timeBuf, sampleRate, minFreq, maxFreq, true);
+        const floor = App.currentPage === 'tuner' ? Tuner.analysisFloor() : undefined;
+        return this.periodicPitch(this.timeBuf, sampleRate, minFreq, maxFreq, true, floor);
     },
 
     // The caller captures the waveform once, then reuses it for full analysis on a change.
@@ -2494,36 +2734,47 @@ const AudioEngine = {
         return bestBin * binWidth;
     },
 
-    /* 合成音播放（带攻击/释放包络，消除撕裂感） */
-    playTone(freq, duration = 0.3, type = 'sine', vol = 0.3, time = null) {
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        const now = time === null ? this.ctx.currentTime : Math.max(time,this.ctx.currentTime);
-        const atk = this.envelopeAttack;
-        const rel = this.envelopeRelease;
-        g.gain.setValueAtTime(0, now);
-        g.gain.linearRampToValueAtTime(vol, now + atk);
-        g.gain.setValueAtTime(vol, now + Math.max(atk, duration - rel));
-        g.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.connect(g); g.connect(this.masterGainNode);
-        osc.start(now); osc.stop(now + duration + 0.05);
+    toneWaves:new WeakMap(),
+    playTone(freq,duration=.3,type='sine',vol=.3,time=null) {
+        const ctx=this.ctx;
+        if(!ctx)return;
+        void this.resumeOutput();
+        const osc=ctx.createOscillator(),gain=ctx.createGain(),voice=VOICES[type];
+        const start=Math.max(ctx.currentTime,time??0),end=start+duration;
+        if(voice?.partials){
+            let waves=this.toneWaves.get(ctx);
+            if(!waves)this.toneWaves.set(ctx,waves=new Map());
+            if(!waves.has(type)){
+                const imag=Float32Array.from(voice.partials);
+                waves.set(type,ctx.createPeriodicWave(new Float32Array(imag.length),imag));
+            }
+            osc.setPeriodicWave(waves.get(type));
+        }else osc.type=type;
+        osc.frequency.value=freq;
+        const attack=Math.min(voice?.attack??this.envelopeAttack,duration*.3);
+        const sustain=Math.max(attack,duration-Math.min(duration*.4,this.envelopeRelease));
+        const level=vol*(voice?.level??(type==='square'?.62:1));
+        gain.gain.setValueAtTime(0,start);
+        gain.gain.linearRampToValueAtTime(level,start+attack);
+        if(voice?.decay&&level>0){
+            const body=level*Math.exp(-(sustain-attack)/voice.decay);
+            gain.gain.exponentialRampToValueAtTime(Math.max(.00001,body),start+sustain);
+        }else gain.gain.setValueAtTime(level,start+sustain);
+        gain.gain.linearRampToValueAtTime(0,end);
+        osc.connect(gain);gain.connect(this.masterGainNode);
+        osc.start(start);osc.stop(end+.002);
     },
 
     /* 钢琴音色合成（多谐波叠加 + 包络，防撕裂） */
     playPianoNote(freq, duration = 0.8, vol = 0.3, time = null) {
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        void this.resumeOutput();
         if (!this.ctx) return;
         const now = time === null ? this.ctx.currentTime : Math.max(time,this.ctx.currentTime);
         if(this.engine==='sample'){
             const midi=Math.round(freqToMidi(freq,Tuner.a4));
             const zone=PIANO_SAMPLE_ZONES.find(z=>midi>=z.lo&&midi<=z.hi)||PIANO_SAMPLE_ZONES.reduce((best,z)=>Math.abs(z.root-midi)<Math.abs(best.root-midi)?z:best,PIANO_SAMPLE_ZONES[0]);
-            const rate=freq/midiToFreq(zone.root);
-            if(this.playSample(zone.asset,now,vol,rate,duration))return;
-            this.decodeEmbeddedSample(zone.asset).then(buffer=>{if(buffer&&this.engine==='sample')this.playSample(zone.asset,this.ctx.currentTime+.008,vol,rate,duration);});
+            this.playZonedSample(zone,freq,now,vol,duration,
+                at=>this.playTone(freq,duration,'tine',vol,at));
             return;
         }
         const g = this.ctx.createGain();
@@ -2555,17 +2806,13 @@ const AudioEngine = {
     /* 48 音古典吉他分区采样。首次使用只解码最近音区；失败时才回退合成，二者绝不叠播。 */
     playGuitarNote(freq, duration = 1.1, vol = 0.28, time = null) {
         if (!this.ctx) return false;
-        if (this.ctx.state === 'suspended') this.ctx.resume();
+        void this.resumeOutput();
         const now = time === null ? this.ctx.currentTime : Math.max(time,this.ctx.currentTime);
         if(this.engine==='sample'){
             const midi=Math.round(freqToMidi(freq,Tuner.a4));
             const zone=GUITAR_SAMPLE_ROOTS.reduce((best,z)=>Math.abs(z.root-midi)<Math.abs(best.root-midi)?z:best,GUITAR_SAMPLE_ROOTS[0]);
-            const rate=freq/midiToFreq(zone.root);
-            if(this.playSample(zone.asset,now,vol*1.08,rate,duration))return true;
-            this.decodeEmbeddedSample(zone.asset).then(buffer=>{
-                if(buffer&&this.engine==='sample')this.playSample(zone.asset,this.ctx.currentTime+.006,vol*1.08,rate,duration);
-                else this._playGuitarSynth(freq,duration,vol,this.ctx.currentTime+.006);
-            });
+            this.playZonedSample(zone,freq,now,vol*1.08,duration,
+                at=>this._playGuitarSynth(freq,duration,vol,at));
             return true;
         }
         this._playGuitarSynth(freq,duration,vol,now);
@@ -2598,20 +2845,22 @@ const AudioEngine = {
     },
 
     resolveVoice(scope='theory'){
-        const direct=['piano','guitar','sine','triangle','square'].includes(scope)?scope:null;
-        if(direct)return direct;
+        if(hasVoice(scope))return scope;
         const chosen=this.moduleVoices[scope]||'global';
         return chosen==='global'?this.globalVoice:chosen;
     },
 
     setVoiceConfig(globalVoice,moduleVoices={}){
-        const voices=['piano','guitar','sine','triangle','square'];
-        this.globalVoice=voices.includes(globalVoice)?globalVoice:'guitar';
-        Object.keys(this.moduleVoices).forEach(scope=>{const value=moduleVoices[scope];this.moduleVoices[scope]=(value==='global'||voices.includes(value))?value:'global';});
+        this.globalVoice=hasVoice(globalVoice)?globalVoice:'guitar';
+        for(const scope of Object.keys(this.moduleVoices)){
+            const voice=moduleVoices[scope];
+            this.moduleVoices[scope]=hasVoice(voice)?voice:'global';
+        }
         this.theoryInstrument=this.resolveVoice('theory');
     },
 
     playInstrument(midi, duration = .8, vol = .22, instrumentOrScope = 'theory', time = null) {
+        if(window.UltraAndroid?.paused)return;
         const selected = this.resolveVoice(instrumentOrScope);
         const freq = midiToFreq(midi, Tuner.a4);
         if(selected==='guitar')return this.playGuitarNote(freq,duration,vol,time);
@@ -2651,7 +2900,7 @@ const AudioEngine = {
 
     /* 节拍器：采样优先；不可用时无缝回退到合成。 */
     playClick(time, accent, soundType = 'digit', volOverride = null, sources) {
-        if (this.ctx?.state === 'suspended' && !this.ctx.startRendering) this.ctx.resume();
+        void this.resumeOutput();
         if (!this.ctx) return;
         const vol = (volOverride !== null ? volOverride : (accent ? 0.8 : 0.4));
         const asset=this._clickAsset(soundType);
@@ -2797,32 +3046,59 @@ const AudioEngine = {
         }
     },
 
-    /* 启动音效：预渲染成单个轻量 Buffer，避免多振荡器/卷积器在手机首帧撕裂。 */
-    _generateReverbImpulse() {
-        if (!this.ctx) return;
-        const rate = this.ctx.sampleRate;
-        const len = rate * this.reverbDecay;
-        const impulse = this.ctx.createBuffer(2, len, rate);
-        for (let ch = 0; ch < 2; ch++) {
-            const data = impulse.getChannelData(ch);
-            for (let i = 0; i < len; i++) {
-                let factor;
-                if (this.reverbType === 'plate') factor = Math.pow(1 - i / len, 1.5);
-                else if (this.reverbType === 'room') factor = Math.pow(1 - i / len, 2);
-                else factor = Math.pow(1 - i / len, 1.2);
-                data[i] = (Math.random() * 2 - 1) * factor;
-            }
+    connectOutput() {
+        this.masterGainNode=this.ctx.createGain();
+        this.masterGainNode.gain.value=this.masterGain;
+        this.masterGainNode.connect(this.compressorNode);
+        if(this.convolver)this.masterGainNode.connect(this.convolver);
+    },
+
+    // No impulse allocation or convolution at 0% wet. During a slider drag
+    // only the last decay setting needs a fresh stereo impulse.
+    setReverbGain(value) {
+        if(!this.reverbGainNode)return;
+        this.reverbGainNode.gain.value=value;
+        if(value>0){
+            if(!this.convolver)this._generateReverbImpulse();
+        }else if(this.convolver){
+            clearTimeout(this.reverbTimer);
+            this.masterGainNode.disconnect(this.convolver);
+            this.convolver.disconnect();
+            this.convolver=null;
         }
-        this.convolver.buffer = impulse;
+    },
+
+    _generateReverbImpulse() {
+        clearTimeout(this.reverbTimer);
+        if(!this.reverbGainNode?.gain.value)return;
+        const rate=this.ctx.sampleRate;
+        const impulse=this.ctx.createBuffer(2,Math.round(rate*this.reverbDecay),rate);
+        const power=this.reverbType==='plate'?1.5:this.reverbType==='room'?2:1.2;
+        for(let ch=0;ch<2;ch++){
+            const data=impulse.getChannelData(ch);
+            for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,power);
+        }
+        if(!this.convolver){
+            this.convolver=this.ctx.createConvolver();
+            this.convolver.connect(this.reverbGainNode);
+            this.masterGainNode.connect(this.convolver);
+        }
+        this.convolver.buffer=impulse;
     },
 
     setReverbType(type) {
-        this.reverbType = type;
+        if(type===this.reverbType)return;
+        this.reverbType=type;
         this._generateReverbImpulse();
     },
     setReverbDecay(decay) {
-        this.reverbDecay = parseFloat(decay);
-        this._generateReverbImpulse();
+        const value=parseFloat(decay);
+        if(value===this.reverbDecay)return;
+        this.reverbDecay=value;
+        if(this.convolver){
+            clearTimeout(this.reverbTimer);
+            this.reverbTimer=setTimeout(()=>this._generateReverbImpulse(),80);
+        }
     },
 };
 
@@ -3340,7 +3616,8 @@ const Tuner = {
     confirmedStringIdx: -1, pendingMidi: null, lastValidAt: 0,
     // 指针动画
     needleAngle: 0, targetAngle: 0, lastFrameTime: 0,
-    useLinearNeedle: true, linearSmoothing: 0.28,
+    needleSpeed: 0, needleHold: 1, needleTracking: false, noteCrossedAt: null,
+    reducedNeedleMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)'),
 
     init() {
         this.loadPresets();
@@ -3466,7 +3743,7 @@ const Tuner = {
         else if (mode === 'bass') { this.minFreq = 30; this.maxFreq = 600; this.gateThreshold = 0.008; }
         else if (mode === 'uke') { this.minFreq = 60; this.maxFreq = 2000; this.gateThreshold = 0.006; }
         else { this.minFreq = 30; this.maxFreq = 3000; this.gateThreshold = 0.006; }
-        this.gateThreshold=Number(document.getElementById('set-tuner-gate').value)/1000||this.gateThreshold;
+        this.gateThreshold=Number(document.getElementById('set-tuner-gate').value)/1000||.006;
         document.querySelectorAll('#top-mode-switch button').forEach(b => b.classList.remove('active'));
         if (btn) btn.classList.add('active');
         this.loadPresets();
@@ -3534,6 +3811,8 @@ const Tuner = {
 
     setA4(v) {
         this.a4 = Math.max(430, Math.min(450, parseInt(v) || 440));
+        this.noteCrossedAt = null;
+        if (this.displayFreq) this.displayMidi = Math.round(freqToMidi(this.displayFreq, this.a4));
         document.getElementById('a4-reference').textContent = this.a4;
         document.getElementById('a4-display').textContent = this.a4;
         document.getElementById('a4-slider').value = this.a4;
@@ -3559,18 +3838,70 @@ const Tuner = {
         cents.style.color = !this.displayFreq ? 'var(--text-sub)' : this.isTuned ? 'var(--pitch-ok)' : Math.abs(c) < 15 ? 'var(--orange)' : 'var(--red)';
     },
 
+    noteForDisplay(midi, now) {
+        // Around a half step, the closest-note scale wraps from +50 to −50 cents.
+        // Wait for a sustained crossing in this narrow band; never filter the pitch itself.
+        const closest = Math.round(midi), last = this.displayMidi;
+        if (last != null && closest !== last && Math.abs(midi - last) < .54) {
+            if (this.noteCrossedAt == null) this.noteCrossedAt = now;
+            if (now - this.noteCrossedAt < 140) return last;
+        }
+        this.noteCrossedAt = null;
+        return closest;
+    },
+
     updateNeedle(cents, dt) {
-        this.targetAngle = Math.max(-50, Math.min(50, cents)) * 1.8;
-        if (this.useLinearNeedle) {
-            this.needleAngle += (this.targetAngle - this.needleAngle) * (1 - (1 - this.linearSmoothing) ** (60 * dt));
-        } else {
-            // 弹簧阻尼（备用）
-            const k = 120, d = 16;
-            const force = k * (this.targetAngle - this.needleAngle);
-            const vel = (this.needleAngle - (this._prevAngle || 0)) / dt;
-            this.needleAngle += (vel + force / d) * dt;
+        const goal = this.displayFreq ? Math.max(-50, Math.min(50, cents)) * 1.8 : 0;
+        // Keep the measurement and the dial independent. Fast, small reversals
+        // need a softer spring than a new note or an isolated correction.
+        const elapsed = Math.min(.020, Math.max(0, dt));
+        if (goal === this.targetAngle && goal === this.needleAngle && !this.needleSpeed) {
+            this.needleHold += elapsed;
+            this.drawGauge();
+            window.UltraLab?.frame();
+            return;
+        }
+        const changed = goal !== this.targetAngle;
+        if (!this.displayFreq) {
+            this.needleTracking = false;
+            this.needleHold = 1;
+        } else if (changed) {
+            this.needleTracking = this.needleHold < .145 && Math.abs(goal - this.targetAngle) < 25;
+            this.needleHold = 0;
+        }
+        this.needleHold += elapsed;
+        this.targetAngle = goal;
+        const returning = !this.displayFreq;
+        const distance = Math.abs(goal - this.needleAngle);
+        // Restore full response as a correction grows from 4° to 20° or
+        // the reading settles for 100–220 ms. Even tiny offsets reach their mark.
+        const response = Math.max((distance - 4) / 16, (this.needleHold - .10) / .12);
+        const trackingOmega = 14 + 28 * Math.min(1, Math.max(0, response));
+        const omega = returning ? 28 : this.needleTracking ? trackingOmega : 42;
+        const elastic = returning && document.documentElement.dataset.motion !== 'reduced' && !this.reducedNeedleMotion?.matches;
+        const damping = elastic ? .64 : 1;
+        const drag = 2 * damping * omega;
+        const steps = Math.max(1, Math.ceil(elapsed * 480)), h = elapsed / steps;
+        for (let i = 0; i < steps; i++) {
+            // Limit speed in degrees/s and acceleration in degrees/s². Keep
+            // velocity through retargets and through a return interrupted by a pluck.
+            const requested = (goal - this.needleAngle) * omega * omega / drag;
+            const accel = drag * (Math.max(-235, Math.min(235, requested)) - this.needleSpeed);
+            const change = h * Math.max(-8500, Math.min(8500, accel));
+            this.needleAngle += (this.needleSpeed + change / 2) * h;
+            this.needleSpeed += change;
+        }
+        if (Math.abs(this.needleAngle) > 90) {
+            this.needleAngle = Math.sign(this.needleAngle) * 90;
+            this.needleSpeed = 0;
+        }
+        if (Math.abs(this.needleAngle - goal) < (returning ? .04 : .005) &&
+            Math.abs(this.needleSpeed) < (returning ? 1.2 : .15)) {
+            this.needleAngle = goal;
+            this.needleSpeed = 0;
         }
         this.drawGauge();
+        window.UltraLab?.frame();
     },
 
 };
@@ -3679,9 +4010,7 @@ const Practice = {
 
 
     switchSound() {
-        this.sound = this.sound === 'piano' ? 'guitar' : 'piano';
-        Settings.setModuleVoice('practice',this.sound,false);
-        document.getElementById('sound-btn').innerHTML = `<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="14" width="4" height="7" rx="1"/><rect x="10" y="10" width="4" height="11" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>${this.sound === 'piano' ? '钢琴' : '吉他'}`;
+        Settings.setModuleVoice('practice',this.sound==='piano'?'guitar':'piano');
     },
 
     setSensitivity(value) {
@@ -3945,7 +4274,7 @@ const Metro = {
         const ts=document.getElementById('metro-ts-select');if(ts)ts.value=this.signature;
         const sub=document.getElementById('metro-sub-select');if(sub)sub.value=String(this.sub);
         const grid=document.getElementById('metro-grid-resolution');if(grid)grid.value=String(this.gridResolution);
-        this.renderDots();this.renderGroupingControls();this.renderSoundPanel();this.renderSwingControls();this.renderCustomUI();this._prepareCurrentSounds().catch(error=>console.warn('节拍器音色后台预载失败',error));
+        this.renderDots();this.renderGroupingControls();this.renderSoundPanel();this.renderSwingControls();this.renderCustomUI();
     },
     _clone(v){return JSON.parse(JSON.stringify(v));},
     _label(sound){return METRO_SAMPLE_META[sound]?.label||METRO_EXTRA_LABELS[sound]||METRO_SOUND_LABELS[sound]||sound;},
@@ -3955,19 +4284,77 @@ const Metro = {
         const cats=['木质','边击','爵士鼓','镲片'];cats.forEach(cat=>{out+=`<optgroup label="${cat}">`;Object.entries(METRO_SAMPLE_META).filter(([,m])=>m.category===cat).forEach(([id,m])=>out+=`<option value="${id}" ${id===selectedValue?'selected':''}>${id.slice(-2)} · ${m.label}</option>`);out+='</optgroup>';});
         out+='<optgroup label="电子与科幻">';['808kick','808snare','elec_tick','elec_wood','drum_cowbell','drum_heavy_kick','drum_cymbal_closed','bd_808','elec_snare','perc_snap','hat_sci'].forEach(id=>out+=`<option value="${id}" ${id===selectedValue?'selected':''}>${this._label(id)}</option>`);return out+'</optgroup>';
     },
-    async _prepareCurrentSounds(){await AudioEngine.prepareClickSounds([...Object.values(this.slots).flat(),...this.trackSounds]);},
+    _kitSounds(id,slots,tracks){
+        const sounds=[slots.accent,slots.beat,slots.subdivision,slots.swing];
+        if(this.customMode)sounds.push(...tracks);
+        else if(id==='drum_t06')sounds.push(tracks[1]);
+        return sounds;
+    },
+    _prepareCurrentSounds(){
+        return AudioEngine.prepareClickSounds(this._kitSounds(this.kitId,this.slots,this.trackSounds));
+    },
+    // Keep the old kit audible until every newly selected layer is ready.
+    pendingSounds:new Map(),
+    async _selectSound(key,sounds,preview,apply){
+        const pending=this.pendingSounds;
+        if(key==='kit')pending.clear();
+        else pending.delete('kit');
+        const live=this.playing||this._starting||this.ramp?.running||this.ramp?.pending;
+        if(!live){
+            pending.delete(key);
+            apply();
+            AudioEngine.prepareClickSounds(sounds).catch(error=>console.warn('节拍器音色后台预载失败',error));
+            void AudioEngine.previewClick(preview);
+            return true;
+        }
+        const request=AudioEngine.prepareClickSounds(sounds);
+        pending.set(key,request);
+        try{
+            await request;
+        }catch(error){
+            if(pending.get(key)!==request)return false;
+            pending.delete(key);
+            document.getElementById('metro-kit-select').value=this.kitId;
+            this.renderSwingControls();
+            console.warn('播放中切换音色失败',error);
+            toast('新音色加载失败，继续使用原音色');
+            return false;
+        }
+        if(pending.get(key)!==request)return false;
+        pending.delete(key);
+        apply();
+        return true;
+    },
     setBpm(v){this.bpm=Math.max(30,Math.min(300,parseInt(v)||120));const value=document.getElementById('bpm-val'),slider=document.getElementById('bpm-slider');if(value)value.textContent=this.bpm;if(slider)slider.value=this.bpm;},
     adjustBpm(delta){this.setBpm(this.bpm+(Number(delta)||0));},
     setKit(id){
-        const kit=METRO_KITS[id]||METRO_KITS.studio;this.kitId=id in METRO_KITS?id:'studio';this.slots={accent:this._clone(kit.accent),beat:kit.beat,subdivision:kit.subdivision,swing:kit.swing};this.trackSounds=this._clone(kit.tracks);
-        document.getElementById('metro-kit-select').value=this.kitId;this.renderSoundPanel();this.renderSwingControls();this.renderCustomUI();this._prepareCurrentSounds().catch(error=>console.warn('节拍器音色后台预载失败',error));this.saveCustom();toast(`已切换：${kit.name}`);
+        const kit=METRO_KITS[id]||METRO_KITS.studio;
+        const names=this._kitSounds(id,kit,kit.tracks);
+        return this._selectSound('kit',names,[kit.accent].flat()[0],()=>{
+            this.kitId=id in METRO_KITS?id:'studio';
+            this.slots={accent:this._clone(kit.accent),beat:kit.beat,subdivision:kit.subdivision,swing:kit.swing};
+            this.trackSounds=this._clone(kit.tracks);
+            document.getElementById('metro-kit-select').value=this.kitId;
+            this.renderSoundPanel();this.renderSwingControls();this.renderCustomUI();
+            this.saveCustom();toast(`已切换：${kit.name}`);
+        });
     },
     setSlot(slot,value){
-        if(slot==='accentLayer'){const first=Array.isArray(this.slots.accent)?this.slots.accent[0]:this.slots.accent;this.slots.accent=[first,value];}
-        else {if(!(slot in this.slots))return;this.slots[slot]=value;}
-        this.kitId='custom';const k=document.getElementById('metro-kit-select');if(k)k.value='custom';AudioEngine.prepareClickSounds(value).catch(error=>console.warn('节拍器音色后台预载失败',error));this.renderSoundPanel(false);this.renderSwingControls();this.saveCustom();
+        if(slot!=='accentLayer'&&!(slot in this.slots))return;
+        return this._selectSound(slot,value,value,()=>{
+            if(slot==='accentLayer')this.slots.accent=[this.pulseSound(),value];
+            else this.slots[slot]=value;
+            this.kitId='custom';document.getElementById('metro-kit-select').value='custom';
+            this.renderSoundPanel();this.renderSwingControls();this.saveCustom();
+        });
     },
-    setTrackSound(index,value){this.trackSounds[index]=value;this.kitId='custom';const k=document.getElementById('metro-kit-select');if(k)k.value='custom';AudioEngine.prepareClickSounds(value).catch(error=>console.warn('节拍器音色后台预载失败',error));this.saveCustom();},
+    setTrackSound(index,value){
+        return this._selectSound('track:'+index,value,value,()=>{
+            this.trackSounds[index]=value;
+            this.kitId='custom';document.getElementById('metro-kit-select').value='custom';
+            this.renderSoundPanel();this.saveCustom();
+        });
+    },
     previewSlot(slot){const value=slot==='accentLayer'?(Array.isArray(this.slots.accent)?this.slots.accent[1]:this.slots.accent):this.slots[slot],sound=Array.isArray(value)?value[0]:value;AudioEngine.previewClick(sound);},
     previewTrack(i){AudioEngine.previewClick(this.trackSounds[i]);},
     toggleSoundPanel(){const p=document.getElementById('metro-sound-panel');if(!p)return;p.classList.toggle('open');const b=document.getElementById('metro-sound-editor-btn');if(b)b.textContent=p.classList.contains('open')?'收起音色':'编辑每个击点 ›';},
@@ -4005,6 +4392,16 @@ const CapoEngine={
     },
     fretOptions(mode,current){const values=mode==='harmonic'?[5,7,12,19,24]:Array.from({length:24},(_,i)=>i+1);return values.map(f=>`<option value="${f}" ${f===Number(current)?'selected':''}>${f} 品</option>`).join('');}
 };
+function setTuningPicker(scope,open){
+    const panel=document.getElementById(scope+'-tuning-visual');
+    const bar=document.getElementById(scope+'-tuning-bar');
+    if(!panel||!bar)return;
+    open??=!panel.classList.contains('open');
+    panel.classList.toggle('open',open);
+    bar.classList.toggle('open',open);
+    bar.setAttribute('aria-expanded',String(open));
+    panel.inert=!open;
+}
 const ChordLib = {
     root: 0, type: 'Maj', tuningName: 'Standard', customTuning: null, customStringCount: 6,
     voicings: [], voicingIdx: 0, capoMode:'none', capoFret:0, spider:[], bassMode:'auto', bassWheelPending:0,
@@ -4109,14 +4506,15 @@ const ChordLib = {
         el.innerHTML=html; this.updateTuningBar();
     },
 
-    toggleTuningPicker(){const bar=document.getElementById('chord-tuning-bar'),panel=document.getElementById('chord-tuning-visual');if(!bar||!panel)return;const open=!panel.classList.contains('open');bar.classList.toggle('open',open);panel.classList.toggle('open',open);bar.setAttribute('aria-expanded',String(open));},
+    toggleTuningPicker(){setTuningPicker('chord');},
+    closeTuningPicker(){setTuningPicker('chord',false);},
     updateTuningBar(){const info=this.customTuning?{badge:'＋',zh:'自定义调弦',en:this.customTuning.join(' ')}:(TUNING_INFO[this.tuningName]||{badge:'♪',zh:this.tuningName,en:this.tuningName});const badge=document.getElementById('chord-tb-badge'),name=document.getElementById('chord-tb-name'),en=document.getElementById('chord-tb-en');if(badge)badge.textContent=info.badge;if(name)name.textContent=info.zh;if(en)en.textContent=info.en;},
 
     setTuning(name) {
         if (name === '__custom__') { this.showCustomTuningDialog(); return; }
         this.tuningName = name; this.customTuning = null; this.spider=CapoEngine.ensure(this.spider,this.getTuningNotes().length);this.renderSpiderConfig();this.generate(); this.renderTuningVisual();
         const sel=document.getElementById('chord-tuning-sel');if(sel)sel.value=name;
-        const bar=document.getElementById('chord-tuning-bar'),panel=document.getElementById('chord-tuning-visual');if(bar)bar.classList.remove('open');if(panel)panel.classList.remove('open');
+        this.closeTuningPicker();
     },
 
     showCustomTuningDialog(forceCount = null) {
@@ -4165,7 +4563,7 @@ const ChordLib = {
         const m = document.getElementById('custom-tuning-modal');
         if (m) m.remove();
         this.spider=CapoEngine.ensure(this.spider,notes.length);this.renderSpiderConfig();this.generate(); this.renderTuningVisual(); this.updateTuningBar();
-        const bar=document.getElementById('chord-tuning-bar'),panel=document.getElementById('chord-tuning-visual');if(bar)bar.classList.remove('open');if(panel)panel.classList.remove('open');
+        this.closeTuningPicker();
         toast('自定义调弦: ' + notes.join(' '));
     },
 
@@ -4304,8 +4702,8 @@ const ChordExplore = {
         ['吉他','贝斯','尤克里里'].forEach(cat=>{const items=Object.entries(TUNINGS).filter(([name,t])=>t.cat===cat&&name!=='Standard');html+=`<div class="tuning-cat">${cat}${cat==='吉他'?'特调':''}</div><div class="tuning-grid">${items.map(([n,t])=>card(n,t)).join('')}</div>`;});el.innerHTML=html;this.updateTuningBar();
     },
     updateTuningBar(){const info=this.customTuning?{badge:'＋',zh:'自定义调弦',en:this.customTuning.join(' ')}:(TUNING_INFO[this.tuningName]||{badge:'♪',zh:this.tuningName,en:this.tuningName});document.getElementById('explore-tb-badge').textContent=info.badge;document.getElementById('explore-tb-name').textContent=info.zh;document.getElementById('explore-tb-en').textContent=info.en;},
-    toggleTuningPicker(){const p=document.getElementById('explore-tuning-visual'),b=document.getElementById('explore-tuning-bar'),open=!p.classList.contains('open');p.classList.toggle('open',open);b.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));},
-    closeTuningPicker(){document.getElementById('explore-tuning-visual')?.classList.remove('open');document.getElementById('explore-tuning-bar')?.classList.remove('open');},
+    toggleTuningPicker(){setTuningPicker('explore');},
+    closeTuningPicker(){setTuningPicker('explore',false);},
     showCustomTuningDialog(forceCount=null){
         document.getElementById('explore-custom-tuning-modal')?.remove();const source=this.customTuning||SharedCustomTuning.load(this.getTuningNotes());this.customStringCount=forceCount?Math.max(4,Math.min(8,parseInt(forceCount))):(source.length||6);const chrom=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];let rows='';
         for(let i=0;i<this.customStringCount;i++){const m=(source[i]||'E2').match(/^([A-G]#?)(\d)$/)||['','E','2'];rows+=`<label class="spider-string-row"><strong>${this.customStringCount-i}弦</strong><select id="ect-note-${i}">${chrom.map(n=>`<option ${n===m[1]?'selected':''}>${n}</option>`).join('')}</select><select id="ect-oct-${i}">${[0,1,2,3,4,5,6].map(o=>`<option ${String(o)===m[2]?'selected':''}>${o}</option>`).join('')}</select></label>`;}
@@ -5848,8 +6246,8 @@ const InstrumentPage={
         const info=this.customTuning?{badge:'＋',zh:'自定义调弦',en:this.customTuning.join(' ')}:(TUNING_INFO[this.tuningName]||{badge:'♪',zh:this.tuningName,en:this.tuningName});
         document.getElementById('instrument-tb-badge').textContent=info.badge;document.getElementById('instrument-tb-name').textContent=info.zh;document.getElementById('instrument-tb-en').textContent=info.en;
     },
-    toggleTuningPicker(){const p=document.getElementById('instrument-tuning-visual'),b=document.getElementById('instrument-tuning-bar');if(!p||!b)return;const open=!p.classList.contains('open');p.classList.toggle('open',open);b.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));},
-    closeTuningPicker(){document.getElementById('instrument-tuning-visual')?.classList.remove('open');const bar=document.getElementById('instrument-tuning-bar');bar?.classList.remove('open');bar?.setAttribute('aria-expanded','false');},
+    toggleTuningPicker(){setTuningPicker('instrument');},
+    closeTuningPicker(){setTuningPicker('instrument',false);},
     showCustomTuningDialog(forceCount=null){
         document.getElementById('instrument-custom-tuning-modal')?.remove();const source=this.customTuning||SharedCustomTuning.load(this.getTuning()),chrom=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];this.customStringCount=forceCount?Math.max(4,Math.min(8,parseInt(forceCount))):(source.length||6);let rows='';
         for(let i=0;i<this.customStringCount;i++){const m=(source[i]||'E2').match(/^([A-G]#?)(\d)$/)||['','E','2'];rows+=`<label class="spider-string-row"><strong>${this.customStringCount-i}弦</strong><select id="ict-note-${i}">${chrom.map(n=>`<option ${n===m[1]?'selected':''}>${n}</option>`).join('')}</select><select id="ict-oct-${i}">${[0,1,2,3,4,5,6].map(o=>`<option ${String(o)===m[2]?'selected':''}>${o}</option>`).join('')}</select></label>`;}
@@ -5935,13 +6333,13 @@ const Settings = {
                 this.setMicProfile(s.micProfile || 'auto', false);
                 if (s.inputGain !== undefined) this.setInputGain(s.inputGain * 10);
                 if (s.masterVol !== undefined) this.setMasterVol(s.masterVol);
-                if (s.tunerGate !== undefined) this.setTunerGate(s.tunerGate);
+                if (s.tunerGate !== undefined) this.setTunerGate(s.tunerAuto || (s.tunerAuto == null && s.tunerGate === 6) ? 0 : s.tunerGate);
                 if (s.practiceGate !== undefined) this.setPracticeGate(s.practiceGate);
-                if (s.reverbLevel !== undefined) this.setReverb(s.reverbLevel);
                 if (s.reverbType) this.setReverbType(s.reverbType);
                 else { this.setReverbType('room'); }
                 if (s.reverbDecay) this.setReverbDecay(s.reverbDecay);
                 else { this.setReverbDecay(2.0); }
+                if (s.reverbLevel !== undefined) this.setReverb(s.reverbLevel);
                 if (s.bufferQuality) this.setBufferQuality(s.bufferQuality);
                 else { AudioEngine.setBufferQuality('high'); }
                 this.setAudioEngine(s.audioEngine || 'sample');
@@ -5977,7 +6375,7 @@ const Settings = {
         const profile=AudioEngine.setCaptureProfile(value),select=document.getElementById('set-mic-profile'),note=document.getElementById('set-mic-profile-note');if(typeof Tuner!=='undefined'){Tuner.noiseFloor=profile.rmsFloor;Tuner.lastValidAt=0;Tuner.freqBuffer=[];}
         if(select)select.value=AudioEngine.captureProfile;
         if(note)note.textContent=AudioEngine.captureProfile==='iphone'?'延音优先':AudioEngine.captureProfile==='system'?'系统 AGC':'原始采集';
-        if(reconnect){const active=!!AudioEngine.micStream?.active;AudioEngine.releaseMicrophone(false);if(AudioEngine._micPromise)await AudioEngine._micPromise;if(active||App.currentPage==='tuner')await AudioEngine.ensureMicrophone();window.TunerAssist?.sync();toast(`麦克风已切换：${profile.label}`);this.save();}
+        if(reconnect){const active=!!(AudioEngine.micStream?.active||window.UltraPitch?.active);AudioEngine.releaseMicrophone(false);if(AudioEngine._micPromise)await AudioEngine._micPromise;if(active)await AudioEngine.ensureMicrophone();window.TunerAssist?.sync();toast(`麦克风已切换：${profile.label}`);this.save();}
     },
 
     setMasterVol(v) {
@@ -5991,10 +6389,15 @@ const Settings = {
     },
 
     setTunerGate(v) {
-        const val = parseInt(v) / 1000;
-        document.getElementById('set-tuner-gate').value=String(v);
-        Tuner.gateThreshold = val;
-        document.getElementById('set-tuner-gate-val').textContent = val.toFixed(3);
+        const slider = document.getElementById('set-tuner-gate');
+        slider.value = v;
+        const level = slider.valueAsNumber;
+        Tuner.gainMode = level ? 'manual' : 'auto';
+        Tuner.gateThreshold = level ? level / 1000 : .006;
+        const label = level ? Tuner.gateThreshold.toFixed(3) : '自动';
+        slider.setAttribute('aria-valuetext',label);
+        document.getElementById('set-tuner-gate-val').textContent = label;
+        Tuner.resetSensitivity();
         this.save();
     },
 
@@ -6009,7 +6412,7 @@ const Settings = {
     setReverb(v) {
         const pct = parseFloat(v);
         const gain = Math.pow(pct / 100, 2);
-        if (AudioEngine.reverbGainNode) AudioEngine.reverbGainNode.gain.value = gain;
+        AudioEngine.setReverbGain(gain);
         document.getElementById('set-reverb').value = pct;
         document.getElementById('set-reverb-val').textContent = Math.round(pct) + '%';
         this.save();
@@ -6058,37 +6461,57 @@ const Settings = {
     },
 
     buildVoiceOptions(){
-        const labels={global:'跟随全局',piano:'钢琴分区采样',guitar:'古典吉他分区采样',sine:'正弦波',triangle:'三角波',square:'方波'};
-        document.querySelectorAll('[data-voice-scope]').forEach(sel=>{sel.innerHTML=Object.entries(labels).map(([v,n])=>`<option value="${v}">${n}</option>`).join('');});
+        const markup=Object.entries(VOICES).map(([id,voice])=>`<option value="${id}">${voice.label}</option>`).join('');
+        document.getElementById('set-global-voice').innerHTML=markup;
+        document.querySelectorAll('[data-voice-scope]').forEach(select=>{
+            const label=select.dataset.voiceScope==='instrument'?'跟随所选乐器':'跟随全局';
+            select.innerHTML=`<option value="global">${label}</option>`+markup;
+        });
+    },
+
+    syncPracticeVoice(){
+        const voice=Practice.sound=AudioEngine.resolveVoice('practice');
+        const button=document.getElementById('sound-btn');
+        if(button)button.lastChild.textContent=VOICES[voice].short||VOICES[voice].label;
     },
 
     setVoiceConfig(globalVoice,moduleVoices={}){
         AudioEngine.setVoiceConfig(globalVoice,moduleVoices);
         const global=document.getElementById('set-global-voice');if(global)global.value=AudioEngine.globalVoice;
         document.querySelectorAll('[data-voice-scope]').forEach(sel=>{sel.value=AudioEngine.moduleVoices[sel.dataset.voiceScope]||'global';});
-        Practice.sound=AudioEngine.resolveVoice('practice')==='guitar'?'guitar':'piano';
+        this.syncPracticeVoice();
         this.save();
     },
 
     setGlobalVoice(value,preview=false){
         AudioEngine.setVoiceConfig(value,AudioEngine.moduleVoices);
         const el=document.getElementById('set-global-voice');if(el)el.value=AudioEngine.globalVoice;
+        this.syncPracticeVoice();
         if(preview)this.previewVoice('global');
         this.save();
     },
 
     setModuleVoice(scope,value,preview=false){
         if(!(scope in AudioEngine.moduleVoices))return;
-        AudioEngine.moduleVoices[scope]=['global','piano','guitar','sine','triangle','square'].includes(value)?value:'global';
+        AudioEngine.moduleVoices[scope]=hasVoice(value)?value:'global';
+        if(scope==='practice')this.syncPracticeVoice();
         AudioEngine.theoryInstrument=AudioEngine.resolveVoice('theory');
         const el=document.querySelector(`[data-voice-scope="${scope}"]`);if(el)el.value=AudioEngine.moduleVoices[scope];
         if(preview)this.previewVoice(scope);
         this.save();
     },
 
-    previewVoice(scope){
-        const actual=scope==='global'?AudioEngine.globalVoice:scope;
-        AudioEngine.playInstrument(60,.72,.24,actual);
+    async previewVoice(scope){
+        const token=++AudioEngine.previewEpoch;
+        if(!AudioEngine.ctx)await AudioEngine.init();
+        if(token!==AudioEngine.previewEpoch)return;
+        if(scope==='instrument'&&AudioEngine.moduleVoices.instrument==='global'){
+            InstrumentPage.playInstrumentNote(60,.72,.24);
+            return;
+        }
+        const voice=scope==='global'?AudioEngine.globalVoice:AudioEngine.resolveVoice(scope);
+        await AudioEngine.prepareInstrument([60],voice);
+        if(token===AudioEngine.previewEpoch)AudioEngine.playInstrument(60,.72,.24,voice);
     },
 
     toggleVoiceOverrides(){
@@ -6107,8 +6530,9 @@ const Settings = {
     },
 
     clearData() {
-        try { localStorage.clear(); } catch(e) {}
-        toast('已清除所有设置');
+        if(!confirm('确定清除音乐工具箱的本地数据？自定义调弦、保存的编排、练习记录与设置都会删除，无法撤销。'))return;
+        try{clearToolboxData();}catch{toast('无法清除本地数据，请检查存储权限');return;}
+        toast('已清除音乐工具箱的本地数据');
         setTimeout(() => location.reload(), 300);
     },
 
@@ -6123,7 +6547,8 @@ const Settings = {
             inputGain: AudioEngine.inputGain,
             micProfile: AudioEngine.capturePreference || AudioEngine.captureProfile,
             masterVol: parseInt(document.getElementById('set-master-vol').value),
-            tunerGate: parseInt(document.getElementById('set-tuner-gate').value),
+            tunerGate: Math.round(Tuner.gateThreshold * 1000),
+            tunerAuto: Tuner.gainMode === 'auto',
             practiceGate: parseInt(document.getElementById('set-practice-gate').value),
             reverbLevel: parseInt(document.getElementById('set-reverb').value),
             reverbType: document.getElementById('set-reverb-type') ? document.getElementById('set-reverb-type').value : 'room',
@@ -6144,33 +6569,27 @@ const Settings = {
    ============================================================ */
 const App = {
     currentPage: 'tuner',
-    themeManual: false,
+    themeManual: true,
 
     async init() {
-        const mask = document.getElementById('start-mask');
-        if (mask && !mask.classList.contains('fade-out')) mask.style.display = 'none';
-
         this._readyV34=true;
         this._suppressSaveV34=true;
         try {
             LayoutEngine.init();
-            if (!AudioEngine.ctx) await AudioEngine.init();
             this.initPages();
             SightSinging.init();
             PWAInstall.init();
             PWAUpdate.init();
-            AudioEngine.prepareMutedC01();
+            if(AudioEngine.ctx)AudioEngine.prepareMutedC01();
             GlobalCapo.apply(false);
             InstrumentTone.syncButton();
             SightSinging.syncModeFilterUI();
             SightSinging.bindPhraseSwipe();
             if(SightSinging.exercise){SightSinging.updateCard();SightSinging.renderScore();}
             SightSinging.bindSettingsModal();
-            document.documentElement.dataset.appVersion='13.5.40';
+            document.documentElement.dataset.appVersion='13.5.45';
             document.documentElement.dataset.coreReady='true';
         } finally { this._suppressSaveV34=false; }
-        AudioEngine.loadAccentSample?.('accent_cc0_02');
-        if(this.currentPage==='tuner')void AudioEngine.ensureMicrophone();
     },
 
     // Shared by regular startup and the silent embedded chord workbench.
@@ -6196,40 +6615,32 @@ const App = {
     },
 
     detectSystemTheme() {
-        const savedTheme = localStorage.getItem('protuner_theme');
-        const savedManual = localStorage.getItem('protuner_theme_manual');
-        if (savedManual === 'true' && savedTheme) {
-            this.themeManual = true;
-            this.setTheme(savedTheme, false);
-        } else {
-            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                this.setTheme('dark', false);
-            } else {
-                this.setTheme('light', false);
-            }
-        }
+        try { this.themeManual=localStorage.getItem('protuner_theme_manual')!=='false'; } catch {}
+        this.setTheme(document.body.dataset.theme || 'light',false);
     },
 
-    async startApp() {
-        const mask = document.getElementById('start-mask');
-        if (!mask) { await this.init(); return; }
-        if (!AudioEngine.ctx) await AudioEngine.init();
-        AudioEngine.playIntro();
-        mask.classList.add('fade-out');
-        setTimeout(() => { mask.style.display = 'none'; }, 1000);
-        await this.init();
+    startApp() {
+        if (!this._starting) this._starting=this.init().catch(error=>{
+            this._readyV34=false;
+            this._starting=null;
+            throw error;
+        });
+        return this._starting;
     },
 
     setTheme(theme, manual = true) {
-        document.body.setAttribute('data-theme', theme);
-        if (manual) {
-            this.themeManual = true;
-            localStorage.setItem('protuner_theme_manual', 'true');
-        }
-        localStorage.setItem('protuner_theme', theme);
-        document.querySelectorAll('[data-brightness]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.brightness===theme)));
-        const sel = document.getElementById('set-theme');
-        if (sel) sel.value = theme;
+        if(manual)this.themeManual=theme!=='auto';
+        if(theme==='auto')theme=(window.UltraEntry?.device()?.night??matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+        document.body.dataset.theme=theme;
+        const choice=this.themeManual?theme:'auto';
+        try{
+            localStorage.setItem('protuner_theme_manual',String(this.themeManual));
+            localStorage.setItem('protuner_theme',theme);
+        }catch{}
+        document.querySelectorAll('[data-brightness]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.brightness===choice)));
+        const sel=document.getElementById('set-theme');
+        if(sel)sel.value=choice;
+        window.UltraEntry?.syncTheme();
     },
 
     toggleTheme() {
@@ -6241,11 +6652,14 @@ const App = {
         const previous = this.currentPage;
         if(!document.getElementById('page-'+name))return;
         if(previous!==name){
+            window.UltraLab?.leave(previous);
+            AudioEngine.noteEpoch++;AudioEngine.previewEpoch++;
             if(previous==='ear')EarTraining.leavePage?.();
             if(previous==='metro')window.DrumWorkshop?.stop();
             if(previous==='practice')SightMetronome.stop();
-            if(previous==='instrument')InstrumentPage.releasePerformance();
+            if(previous==='instrument'){InstrumentPage.releasePerformance();InstrumentPage.closeTuningPicker();}
             if(previous==='chord'){
+                ChordLib.closeTuningPicker();ChordExplore.closeTuningPicker();
                 ChordExplore.cancelNoteTaps();ChordLib.cancelAudition();ChordExplore.stopArrangement();
             }
         }
@@ -6278,8 +6692,8 @@ const App = {
             SightSinging.leavePractice();
         }
         if (previous === 'metro' && name !== 'metro') Metro.leavePage();
-        if(name==='tuner')void AudioEngine.ensureMicrophone();
-        else if(!Practice.isRecording&&!SightSinging.recording&&(AudioEngine.micStream||AudioEngine._micPromise))AudioEngine.releaseMicrophone();
+        if(name==='tuner')window.UltraEntry?.restoreMic();
+        else if(!Practice.isRecording&&!SightSinging.recording&&(AudioEngine.micStream||AudioEngine._micPromise||window.UltraPitch?.active))AudioEngine.releaseMicrophone();
         if(name==='instrument')window.AppShell?.syncInstrumentLayout();
         if(name==='metro')queueMicrotask(()=>Metro.mountVisualMetronome?.());
         if(name==='chord'){
@@ -6327,6 +6741,7 @@ const App = {
    全局 toast 提示
    ============================================================ */
 function toast(msg, dur = 1800) {
+    if(typeof App!=='undefined'&&App._suppressSaveV34)return;
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.style.opacity = '1';
@@ -6343,6 +6758,11 @@ function toast(msg, dur = 1800) {
 <script src="./app-shell.js"></script>
 <script src="./learning-tips.js"></script>
 <script src="./fret-trainer.js"></script>
+<script src="./app-data.js"></script>
+<script src="./app-android.js"></script>
+<script src="./app-entry.js"></script>
+<script src="./diagnostics.js"></script>
+<script src="./developer-tools.js"></script>
 <div class="pwa-update" id="pwa-update"><span><strong>发现新版本</strong><br>已在后台下载，可以安全更新。</span><button onclick="PWAUpdate.dismiss()">稍后</button><button class="update-now" onclick="PWAUpdate.apply()">立即更新</button></div>
 </body>
 </html>

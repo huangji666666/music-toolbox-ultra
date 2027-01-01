@@ -3,7 +3,12 @@
 'use strict';
 const $=id=>document.getElementById(id),esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),copy=value=>JSON.parse(JSON.stringify(value));
 const roles=['kick','snare','hat','clap','openhat','bass','rim','crash'],names=['底鼓','军鼓','闭镲','手拍','开镲','808 低音','边击／打击','吊镲'];
-const kits=[['classic','经典 Trap'],['tight','紧实 Trap'],['bright','明亮 Trap'],['house','House 电子'],['techno','Techno 电子'],['dry','干脆 Trap'],['punch','硬击 Trap'],['dust','颗粒 Breakbeat']];
+const kits=[
+ ['classic','经典 Trap'],['tight','紧实 Trap'],['bright','明亮 Trap'],
+ ['house','House 电子','electronic'],['techno','Techno 电子','electronic'],
+ ['dry','干脆 Trap'],['punch','硬击 Trap'],['dust','颗粒 Breakbeat','electronic'],
+ ['cedar','原木敲击','world'],['brush','爵士鼓刷','acoustic'],['pulse','数码脉冲','electronic']
+];
 for(const [kit,label] of kits){
  for(let i=0;i<roles.length;i++){const id=`drum_${kit}_${roles[i]}`;window.MTU_ACCENT_SAMPLE_META[id]={id,label:`${label} · ${names[i]}（原创）`,family:`${label} · 原创鼓组`,source:'原创合成 · CC0',url:window.MTU_ACCENT_INLINE_URLS?.[id]||`./assets/drums/${kit}-${roles[i]}.wav`};}
  METRO_KITS['drum_'+kit]={name:label+' · 手机友好',accent:`drum_${kit}_kick`,beat:`drum_${kit}_rim`,subdivision:`drum_${kit}_hat`,swing:`drum_${kit}_openhat`,tracks:['kick','snare','hat','clap'].map(r=>`drum_${kit}_${r}`)};
@@ -18,7 +23,8 @@ for(const [kit,label] of approvedKits){
 const orderedKits=[['studio',METRO_KITS.studio],['drum_t06',METRO_KITS.drum_t06],...Object.entries(METRO_KITS).filter(([id])=>!['studio','drum_t06','shakers'].includes(id))];
 Object.keys(METRO_KITS).forEach(id=>delete METRO_KITS[id]);Object.assign(METRO_KITS,Object.fromEntries(orderedKits));
 const loadMetro=Metro.loadCustom.bind(Metro);Metro.loadCustom=function(){loadMetro();if(this.kitId==='shakers')this.kitId='custom';if(this.kitId==='drum_t06'&&this.slots.accent==='drum_classic_kick'){this.slots.accent='drum_dry_kick';if(this.trackSounds[0]==='drum_classic_kick')this.trackSounds[0]='drum_dry_kick';}};
-const kitOptions=[...approvedKits,...kits,['acoustic','原声鼓组'],['world','传统／手鼓']];
+const kitOptions=[...approvedKits,...kits,['acoustic','原声鼓组','acoustic'],['world','传统／手鼓','world']];
+const kitGroups=new Map(kitOptions.map(([id,,group='trap'])=>[id,group]));
 const defaultNotes=(row,bars=2)=>Array.from({length:bars},(_,bar)=>{
  const hits=row===0?[[0,112]]:row===3?[[2,108]]:row===2?[[.5,70],[1,82],[1.5,70],[2.5,70],[3,82],[3.5,70]]:[];
  return hits.map(([t,v])=>({t:bar*4+t,d:.25,n:1,v,manual:false}));
@@ -98,7 +104,7 @@ const W=window.DrumWorkshop={
   return {events,beats,levels,quartersPerBeat,bar:0,bars:work.bars};
  },
  quarterSeconds(){return 60/this.state.bpm/Metro.signatures[this.state.signature].quartersPerBeat;},
- async play(){if(this.playing||this.starting){this.stop();return;}Metro.stop();if(Metro.ramp?.running)Metro.pauseRamp();this.starting=true;const token=++this.token;this.transport();try{if(!AudioEngine.ctx)await AudioEngine.init();await AudioEngine.ctx.resume();await this.prepareSounds(this.state.tracks);if(token!==this.token)return;this.queue=this.events();if(!this.queue.length){toast('没有可播放的鼓点，请点亮格子或点击骰子生成');return;}
+ async play(){if(this.playing||this.starting){this.stop();return;}Metro.stop();if(Metro.ramp?.running)Metro.pauseRamp();this.starting=true;const token=++this.token;this.transport();try{if(!AudioEngine.ctx)await AudioEngine.init();else await AudioEngine.resumeOutput();await this.prepareSounds(this.state.tracks);if(token!==this.token)return;this.queue=this.events();if(!this.queue.length){toast('请点亮鼓点，或选择「换个节奏」');return;}
  this.playing=true;this.origin=AudioEngine.ctx.currentTime+.075;this.cycle=0;this.cursor=0;this.tick();this.animate();}catch(error){console.warn('鼓组准备失败',error);toast('鼓组音色加载失败，未启动播放');}finally{if(token===this.token){this.starting=false;this.transport();}}},
  makeShaper(ctx,oversample){
   if(!this.curve){
@@ -162,9 +168,9 @@ const W=window.DrumWorkshop={
   AudioEngine.scheduleSample(source,gain,when,e.volume*(meta?.balance??1)*.45,this.sources);
  },
  tick(){if(!this.playing)return;const ctx=AudioEngine.ctx,seconds=this.quarterSeconds(),duration=this.length()*seconds;if(ctx.currentTime-this.origin>this.cycle*duration+duration){this.cycle=Math.floor((ctx.currentTime-this.origin)/duration);this.cursor=0;}let budget=0;while(budget++<2048){const e=this.queue[this.cursor],when=this.origin+(this.cycle*this.length()+e.t)*seconds;if(when>ctx.currentTime+Metro.scheduleAhead)break;if(when>=ctx.currentTime-.025)this.trigger(e,Math.max(ctx.currentTime,when));if(++this.cursor===this.queue.length){this.cursor=0;this.cycle++;}}this.timer=setTimeout(()=>this.tick(),Metro.lookAhead);},
- animate(){if(!this.playing)return;const position=Math.max(0,(AudioEngine.ctx.currentTime-this.origin)/this.quarterSeconds())%this.length(),col=Math.floor(position/this.step());if(col!==this.lastCol){if(col<(this.gridStart||0)||col>=(this.gridStart||0)+(this.visibleCols||8)){this.gridStart=Math.floor(col/(this.visibleCols||8))*(this.visibleCols||8);this.renderGrid();}document.querySelectorAll('#drum-grid .current').forEach(n=>n.classList.remove('current'));document.querySelectorAll(`#drum-grid [data-col="${col}"]`).forEach(n=>n.classList.add('current'));this.lastCol=col;}this.frame=requestAnimationFrame(()=>this.animate());},
+ animate(){if(!this.playing)return;const position=Math.max(0,(AudioEngine.ctx.currentTime-this.origin)/this.quarterSeconds())%this.length(),col=Math.floor(position/this.step());if(col!==this.lastCol){if(col<(this.gridStart||0)||col>=(this.gridStart||0)+(this.visibleCols||8)){this.preferredStep=Math.floor(col/(this.visibleCols||8))*(this.visibleCols||8);this.renderGrid();}document.querySelectorAll('#drum-grid .current').forEach(n=>n.classList.remove('current'));document.querySelectorAll(`#drum-grid [data-col="${col}"]`).forEach(n=>n.classList.add('current'));this.lastCol=col;}this.frame=requestAnimationFrame(()=>this.animate());},
  stop(){this.token++;this.playing=false;this.starting=false;clearTimeout(this.timer);cancelAnimationFrame(this.frame);for(const source of this.sources)try{source.stop();}catch{}this.sources.clear();this.lastCol=-1;document.querySelectorAll('#drum-grid .current').forEach(n=>n.classList.remove('current'));this.transport();},
- transport(){const b=$('drum-play');if(b){b.textContent=this.starting?'取消准备':this.playing?'■ 停止':'▶ 播放';b.setAttribute('aria-pressed',String(this.playing));}const input=$('drum-bpm-input');if(input&&document.activeElement!==input)input.value=String(this.state?.bpm??140);},
+ transport(){const b=$('drum-play');if(b){b.textContent=this.starting?'取消准备':this.playing?'■ 停止':'▶ 播放';b.setAttribute('aria-pressed',String(this.playing));b.setAttribute('aria-label',this.starting?'取消准备':this.playing?'停止当前编排':'播放当前编排');}const input=$('drum-bpm-input');if(input&&document.activeElement!==input)input.value=String(this.state?.bpm??140);},
  adjustBpm(delta){const next=Math.max(30,Math.min(300,(Number(this.state?.bpm)||140)+(Number(delta)||0)));if(!this.state||next===this.state.bpm)return;this.state.bpm=next;this.persist();this.transport();},
  startBpmHold(delta){this.stopBpmHold();if(this.state.bpm+delta>=30&&this.state.bpm+delta<=300)this.remember();this.adjustBpm(delta);this.bpmHoldTimer=setTimeout(()=>{this.bpmHoldInterval=setInterval(()=>this.adjustBpm(delta),90);},420);},
  stopBpmHold(){clearTimeout(this.bpmHoldTimer);clearInterval(this.bpmHoldInterval);this.bpmHoldTimer=0;this.bpmHoldInterval=0;},
@@ -172,17 +178,25 @@ const W=window.DrumWorkshop={
  saveNamed(){const input=$('drum-save-name'),name=input.value.trim().slice(0,80);if(!name){toast('请先填写方案名称');return;}if(Object.keys(this.saved).length>=30&&!this.saved[name]){toast('最多保存 30 套方案');return;}if(this.saved[name]&&!confirm('覆盖同名方案“'+name+'”？'))return;this.saved[name]=copy(this.state);if(this.persist())toast('已保存到节奏编排作品方案');this.render();},
  loadNamed(name){if(!this.saved[name])return;this.checkpoint();this.state=copy(this.saved[name]);this.persist();this.render();},
  openSaved(name){if(!this.saved[name])return;this.loadNamed(name);App.goPage('metro');this.switchTab('drum');toast('已载入节奏编排作品：'+name);},
- render(){const root=$('drum-workspace');if(!root)return;const s=this.state,opt=(rows,value)=>rows.map(([id,label])=>`<option value="${id}" ${String(id)===String(value)?'selected':''}>${esc(label)}</option>`).join('');
- root.innerHTML=`<header class="drum-heading"><h2>节奏编排</h2><div class="drum-header-actions"><div class="drum-bpm-stepper" aria-label="节奏编排速度"><button type="button" aria-label="BPM 减 1，长按连续减少" onpointerdown="DrumWorkshop.startBpmHold(-1)" onpointerup="DrumWorkshop.stopBpmHold()" onpointercancel="DrumWorkshop.stopBpmHold()" onpointerleave="DrumWorkshop.stopBpmHold()">−</button><label><span>BPM</span><input id="drum-bpm-input" aria-label="编排速度" type="number" min="30" max="300" value="${s.bpm}" onchange="DrumWorkshop.setBpmInput(this.value)"></label><button type="button" aria-label="BPM 加 1，长按连续增加" onpointerdown="DrumWorkshop.startBpmHold(1)" onpointerup="DrumWorkshop.stopBpmHold()" onpointercancel="DrumWorkshop.stopBpmHold()" onpointerleave="DrumWorkshop.stopBpmHold()">＋</button></div><button id="drum-play" onclick="DrumWorkshop.play()">▶ 播放</button><button id="drum-expand" onclick="DrumWorkshop.expand()">${this.expanded?'还原':'展开'}</button></div></header>
- <div class="drum-primary"><label>鼓组音色<select aria-label="鼓组音色" onchange="DrumWorkshop.setKit(this.value)">${opt(kitOptions,s.kit)}</select></label><label>风格<select aria-label="节奏风格" onchange="DrumWorkshop.change('style',this.value)">${opt(this.styleOptions(),s.style)}</select></label><label>小节数<select aria-label="小节数" onchange="DrumWorkshop.change('bars',this.value)">${opt(Array.from({length:32},(_,i)=>[i+1,i+1]),s.bars)}</select></label><label>节奏变体<select aria-label="节奏变体" onchange="DrumWorkshop.chooseVariant(this.value)">${opt(Array.from({length:8},(_,i)=>[i,['基础','反拍','切分','留白','推动','碎拍','呼应','过门'][i]+' · '+(i+1)]),s.variant||0)}</select></label></div>
- <div class="drum-transport"><label class="drum-arrangement-picker">作品方案<select aria-label="读取节奏编排作品" onchange="DrumWorkshop.loadNamed(this.value)"><option value="">当前作品／读取方案…</option>${Object.keys(this.saved).map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label><button onclick="DrumWorkshop.generate()">换个节奏</button><button id="drum-undo" aria-label="撤销" title="撤销" data-ui="undo-2" onclick="DrumWorkshop.undo()" ${this.undoStack.length?'':'disabled'}></button><button id="drum-redo" aria-label="重做" title="重做" data-ui="undo-2" onclick="DrumWorkshop.redo()" ${this.redoStack.length?'':'disabled'}></button><button onclick="DrumWorkshop.settings()">设置／保存作品</button></div>
+ render(){const root=$('drum-workspace');if(!root)return;const s=this.state,opt=(rows,value)=>rows.map(([id,label])=>`<option value="${esc(id)}" ${String(id)===String(value)?'selected':''}>${esc(label)}</option>`).join('');
+ const ordered=this.styleOptions(),split=styleFamilies[kitGroups.get(s.kit)].length;
+ const styleGroups='<optgroup label="推荐风格">'+opt(ordered.slice(0,split),s.style)+'</optgroup>'+
+                   '<optgroup label="其他风格">'+opt(ordered.slice(split),s.style)+'</optgroup>';
+ root.innerHTML=`<header class="drum-heading"><h2>节奏编排</h2><div class="drum-header-actions"><div class="drum-bpm-stepper" aria-label="节奏编排速度"><button type="button" aria-label="BPM 减 1，长按连续减少" onpointerdown="DrumWorkshop.startBpmHold(-1)" onpointerup="DrumWorkshop.stopBpmHold()" onpointercancel="DrumWorkshop.stopBpmHold()" onpointerleave="DrumWorkshop.stopBpmHold()">−</button><label><span>BPM</span><input id="drum-bpm-input" aria-label="编排速度" type="number" min="30" max="300" value="${s.bpm}" onchange="DrumWorkshop.setBpmInput(this.value)"></label><button type="button" aria-label="BPM 加 1，长按连续增加" onpointerdown="DrumWorkshop.startBpmHold(1)" onpointerup="DrumWorkshop.stopBpmHold()" onpointercancel="DrumWorkshop.stopBpmHold()" onpointerleave="DrumWorkshop.stopBpmHold()">＋</button></div><button id="drum-play" onclick="DrumWorkshop.play()">▶ 播放</button><div class="drum-arrangement-picker"><select aria-label="读取节奏编排作品"><option value="">读取作品…</option>${opt(Object.keys(this.saved).map(n=>[n,n]),this.selectedName||'')}</select><button type="button" data-use-metronome aria-label="把所选编排设为节拍器作品">用作节拍器</button></div><button id="drum-expand" onclick="DrumWorkshop.expand()">${this.expanded?'还原':'展开'}</button></div></header>
+ <div class="drum-primary"><label>鼓组音色<select aria-label="鼓组音色" onchange="DrumWorkshop.setKit(this.value)">${opt(kitOptions,s.kit)}</select></label><label>风格<select aria-label="节奏风格" onchange="DrumWorkshop.change('style',this.value)">${styleGroups}</select></label><label>小节数<select aria-label="小节数" onchange="DrumWorkshop.change('bars',this.value)">${opt(Array.from({length:32},(_,i)=>[i+1,i+1]),s.bars)}</select></label><label>节奏变体<select aria-label="节奏变体" onchange="DrumWorkshop.chooseVariant(this.value)">${opt(Array.from({length:8},(_,i)=>[i,['基础','反拍','切分','留白','推动','碎拍','呼应','过门'][i]+' · '+(i+1)]),s.variant||0)}</select></label></div>
+ <div class="drum-transport"><button onclick="DrumWorkshop.generate()">换个节奏</button><button id="drum-undo" aria-label="撤销" title="撤销" data-ui="undo-2" onclick="DrumWorkshop.undo()" ${this.undoStack.length?'':'disabled'}></button><button id="drum-redo" aria-label="重做" title="重做" data-ui="undo-2" onclick="DrumWorkshop.redo()" ${this.redoStack.length?'':'disabled'}></button><button onclick="DrumWorkshop.settings()" aria-label="设置／保存作品">设置／保存<span>作品</span></button></div>
  <div id="drum-grid" class="drum-scroll" tabindex="0" aria-label="鼓组编排网格"></div>
  <div class="drum-pages"><button aria-label="上一组轨道" onclick="DrumWorkshop.pageRows(-1)">↑</button><span id="drum-row-position"></span><button aria-label="下一组轨道" onclick="DrumWorkshop.pageRows(1)">↓</button><button aria-label="前一段节奏" onclick="DrumWorkshop.pageSteps(-1)">←</button><span id="drum-step-position"></span><button aria-label="后一段节奏" onclick="DrumWorkshop.pageSteps(1)">→</button></div>`;this.renderGrid();this.transport();
  if(typeof ResizeObserver!=='undefined'){this.gridObserver?.disconnect();this.gridObserver=new ResizeObserver(()=>{const c=this.capacity();if(c.cols!==this.visibleCols||c.rows!==this.visibleRows)this.renderGrid();});this.gridObserver.observe($('drum-grid'));}
  },
  renderGrid(){const grid=$('drum-grid');if(!grid)return;
  const size=this.capacity();this.visibleCols=size.cols;this.visibleRows=size.rows;
- const scroll=grid.scrollLeft,step=this.step(),cols=Math.ceil(this.length()/step-1e-6),bar=this.barLength();this.gridStart=Math.max(0,Math.min(this.gridStart||0,Math.max(0,cols-size.cols)));this.trackStart=Math.max(0,Math.min(this.trackStart||0,8-size.rows));const from=this.gridStart,to=Math.min(cols,from+size.cols);let html='<table><thead><tr><th>音色／轨道</th>';for(let i=from;i<to;i++){const t=i*step,first=Math.abs(t/bar-Math.round(t/bar))<1e-6;html+=`<th data-col="${i}" class="${first?'bar':''}">${first?'小节 '+(Math.round(t/bar)+1):i+1}</th>`;}html+='</tr></thead><tbody>';
+ const scroll=grid.scrollLeft,step=this.step(),cols=Math.ceil(this.length()/step-1e-6),bar=this.barLength();
+ // Expanding or rotating can fit more cells. Clamp what we draw, not the
+ // player's requested page, so collapsing still shows the same last hit.
+ this.gridStart=Math.max(0,Math.min(this.preferredStep||0,cols-size.cols));
+ this.trackStart=Math.min(this.preferredTrack||0,8-size.rows);
+ const from=this.gridStart,to=Math.min(cols,from+size.cols);let html='<table><thead><tr><th>音色／轨道</th>';for(let i=from;i<to;i++){const t=i*step,first=Math.abs(t/bar-Math.round(t/bar))<1e-6;html+=`<th data-col="${i}" class="${first?'bar':''}">${first?'小节 '+(Math.round(t/bar)+1):i+1}</th>`;}html+='</tr></thead><tbody>';
  this.state.tracks.forEach((track,row)=>{if(row<this.trackStart||row>=this.trackStart+size.rows)return;html+=`<tr><th><div class="drum-track-title"><button aria-label="选择或试听 ${esc(track.name)}" onclick="DrumWorkshop.trackSettings(${row})">${esc(track.name)}${track.mute?' · 静音':track.locked?' · 锁定':''}</button></div></th>`;
  for(let col=from;col<to;col++){const notes=this.notesAt(row,col),mark=notes.length>1?'•'+notes.length:notes[0]?.n>1?String(notes[0].n):notes.length?'●':'';html+=`<td class="${Math.abs(col*step/bar-Math.round(col*step/bar))<1e-6?'bar':''}"><button type="button" data-row="${row}" data-col="${col}" class="drum-step ${notes.length?'on':''}" aria-pressed="${!!notes.length}" aria-label="${esc(track.name)} 第 ${col+1} 格${notes.length?' 有鼓点':''}">${mark}</button></td>`;}html+='</tr>';});grid.innerHTML=html+'</tbody></table>';grid.scrollLeft=scroll;
  $('drum-row-position').textContent=(this.trackStart+1)+'–'+Math.min(8,this.trackStart+size.rows)+'/8轨';$('drum-step-position').textContent=(from+1)+'–'+to+'/'+cols;
@@ -196,10 +210,13 @@ Object.assign(styles,{
  reggaeback:{label:'Reggae · 反拍',kick:[0,2],snare:[2],hat:.5},rnb:{label:'R&B',kick:[0,1.75,2.5],snare:[1,3],hat:.5},ballad:{label:'抒情／半拍摇滚',kick:[0],snare:[2],hat:1}
 });
 const styleFamilies={trap:['trap_basic','trap','drill','hiphop','boom','lofi','jersey','rnb','dubstep','garage','breakbeat','dnb'],electronic:['house','techno','disco','garage','dnb','breakbeat','dubstep','jersey','afro','dembow','trap','rnb'],acoustic:['pop','rock','funk','ballad','shuffle','reggae','reggaeback','bossa','samba','rnb','boom','latin'],world:['world','latin','afro','dembow','bossa','samba','reggae','reggaeback','funk','shuffle','pop','rock']};
-W.styleOptions=function(){const group=this.state.kit==='world'?'world':this.state.kit==='acoustic'?'acoustic':['house','techno','dust'].includes(this.state.kit)?'electronic':'trap';return [...new Set([...styleFamilies[group],...Object.keys(styles)])].map(key=>[key,(styleFamilies[group].includes(key)?'':'其他 · ')+styles[key].label]);};
-W.capacity=function(){const g=$('drum-grid');return {cols:Math.max(3,Math.min(32,Math.floor(((g?.clientWidth||600)-112)/48))),rows:Math.max(1,Math.min(8,Math.floor(((g?.clientHeight||420)-38)/52)))};};
-W.pageRows=function(delta){this.trackStart=Math.max(0,Math.min(8-(this.visibleRows||8),(this.trackStart||0)+delta*(this.visibleRows||8)));this.renderGrid();};
-W.pageSteps=function(delta){this.gridStart=Math.max(0,Math.min(Math.ceil(this.length()/this.step())-(this.visibleCols||8),(this.gridStart||0)+delta*(this.visibleCols||8)));this.renderGrid();};
+W.styleOptions=function(){
+ const recommended=styleFamilies[kitGroups.get(this.state.kit)];
+ return [...new Set([...recommended,...Object.keys(styles)])].map(key=>[key,styles[key].label]);
+};
+W.capacity=function(){const g=$('drum-grid');return {cols:Math.max(3,Math.min(32,Math.floor(((g?.clientWidth||600)-112)/48))),rows:Math.max(1,Math.min(8,Math.floor(((g?.clientHeight||420)-30)/52)))};};
+W.pageRows=function(delta){this.preferredTrack=Math.max(0,Math.min(8-(this.visibleRows||8),(this.trackStart||0)+delta*(this.visibleRows||8)));this.renderGrid();};
+W.pageSteps=function(delta){this.preferredStep=Math.max(0,Math.min(Math.ceil(this.length()/this.step()-1e-6)-(this.visibleCols||8),(this.gridStart||0)+delta*(this.visibleCols||8)));this.renderGrid();};
 W.expand=async function(){this.expanded=!this.expanded;const panel=$('page-metro');panel.classList.toggle('drum-expanded',this.expanded);this.render();if(this.expanded){try{await panel.requestFullscreen?.();if(matchMedia('(pointer:coarse)').matches)await screen.orientation?.lock?.('landscape');}catch{toast('已展开工作区；如需横屏，请转动手机');}}else{try{screen.orientation?.unlock?.();if(document.fullscreenElement)await document.exitFullscreen();}catch{}}};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&W.expanded){W.expanded=false;$('page-metro').classList.remove('drum-expanded');W.render();}});
 W.trackSettings=function(row){const t=this.state.tracks[row],dialog=document.createElement('dialog');dialog.className='drum-note-dialog';dialog.innerHTML=`<h3>${esc(t.name)}</h3><p>${esc(Metro._label(t.sound))}</p><button data-preview>♪ 试听</button><button data-picker>选择音色</button><label>轨道音量<input data-volume type="range" min="0" max="1" step=".05" value="${t.volume}"></label>${[['mute','静音'],['solo','独奏'],['locked','锁定轨道']].map(([id,label])=>`<label><input type="checkbox" data-field="${id}" ${t[id]?'checked':''}>${label}</label>`).join('')}<button data-close>完成</button>`;document.body.appendChild(dialog);dialog.onclose=()=>dialog.remove();dialog.querySelector('[data-close]').onclick=()=>dialog.close();dialog.querySelector('[data-preview]').onclick=()=>AudioEngine.previewClick(t.sound);dialog.querySelector('[data-picker]').onclick=()=>{dialog.close();this.picker(row);};dialog.querySelector('[data-volume]').onchange=e=>this.track(row,'volume',e.target.value);dialog.querySelectorAll('[data-field]').forEach(input=>input.onchange=()=>this.track(row,input.dataset.field,input.checked));dialog.showModal();};
@@ -273,18 +290,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)W.stop();})
  };
  W.render=function(...args){
   const result=previousRender(...args);
-  const play=document.getElementById('drum-play');if(play&&!this.playing&&!this.starting)play.textContent='▶ 播放当前编排';
   const picker=document.querySelector('#drum-workshop .drum-arrangement-picker');
-  if(picker&&!picker.querySelector('[data-use-metronome]')){
-   const use=document.createElement('button');use.type='button';use.dataset.useMetronome='true';use.textContent='用作节拍器';use.setAttribute('aria-label','把所选编排设为节拍器作品');
-   use.onclick=()=>{const name=picker.querySelector('select')?.value;if(name)this.useAsMetronome(name);else toast('请先选择一个已保存作品');};
-   picker.appendChild(use);
-  }
   if(picker){
-   const actions=document.querySelector('.drum-header-actions');
-   if(actions){picker.classList.add('drum-arrangement-compact');actions.insertBefore(picker,document.getElementById('drum-expand'));}
-   const sel=picker.querySelector('select');for(const option of sel.options)option.selected=option.value===(this.selectedName||'');
+   const sel=picker.querySelector('select');
    sel.onchange=()=>{this.selectedName=sel.value;if(sel.value)this.loadNamed(sel.value);};
+   picker.querySelector('[data-use-metronome]').onclick=()=>{
+    if(sel.value)this.useAsMetronome(sel.value);
+    else toast('请先选择一个已保存作品');
+   };
   }
   const pane=document.getElementById('metro-basic-pane');
   if(pane){
@@ -299,7 +312,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)W.stop();})
   if(window.MusicTips?.commonIcons)window.MusicTips.commonIcons();
   if(pages){
    const buttons=pages.querySelectorAll('button');
-   [['上一组轨道','切换到上一组轨道'],['下一组轨道','切换到下一组轨道'],['上一段节奏','切换到上一段节奏'],['下一段节奏','切换到下一段节奏']].forEach(([text,title],i)=>{const button=buttons[i];if(button){button.textContent=text;button.title=title;button.setAttribute('aria-label',title);}});
+   [['上一组轨道','切换到上一组轨道'],['下一组轨道','切换到下一组轨道'],['上一段节奏','切换到上一段节奏'],['下一段节奏','切换到下一段节奏']].forEach(([text,title],i)=>{const button=buttons[i];if(button){button.dataset.arrow=button.textContent;button.textContent=text;button.title=title;button.setAttribute('aria-label',title);}});
   }
   return result;
  };

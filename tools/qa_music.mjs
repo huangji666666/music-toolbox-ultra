@@ -15,8 +15,8 @@ sandbox.visualViewport={width:390,height:844,addEventListener(){}};
 const context=vm.createContext(sandbox);
 // 变调夹组合回归包含 12 调 × 9 和弦的完整指法核验，保留断言不变并给脚本足够执行窗口。
 const run=code=>vm.runInContext(code,context,{timeout:120000});
-run(document.querySelector('script:not([src])').textContent);
-for(const file of ['sight-library-v2.js','special-tunings-v1.js','app-final.js','drum-workshop.js','ear-progressions.js'])run(read(file));
+run(document.querySelector('#mtu-core').textContent);
+for(const file of ['sight-library-v2.js','special-tunings-v1.js','app-final.js','drum-workshop.js','ear-progressions.js','app-shell.js'])run(read(file));
 let checks=0;
 const check=(code,label)=>{assert.equal(run(code),true,label);checks++;console.log('PASS '+label);};
 async function auditCacheInstall(kind){
@@ -76,8 +76,8 @@ async function auditBackgroundPreload(){
   for(const name of ['renderDots','renderGroupingControls','renderSoundPanel','renderSwingControls','renderCustomUI','updateAccentGuide','bindBpmControls','bindSwingControls'])M[name]=()=>{};
   M.init();M.setKit('studio');M.setSlot('accent','accent_cc0_01');M.setTrackSound(0,'drum_classic_kick');
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(unhandled.length,0,'后台预载及自动试听真实拒绝不得成为unhandledRejection');assert.equal(warnings.filter(args=>args[0]==='节拍器音色后台预载失败'&&args[1]===error).length,6,'初始化三层与三种设置入口均记录原失败');
-  assert.equal(warnings.filter(args=>args[0]==='节拍器音色试听失败'&&args[1]===error).length,2);assert.ok(messages.includes('音色试听失败，请检查本地素材'));assert.equal(previews.length,0,'音色未就绪不得试听或自动替换');
+  assert.equal(unhandled.length,0,'后台预载及自动试听真实拒绝不得成为unhandledRejection');assert.equal(warnings.filter(args=>args[0]==='节拍器音色后台预载失败'&&args[1]===error).length,4,'最终配置只预载一次，三种设置入口均记录原失败');
+  assert.equal(warnings.filter(args=>args[0]==='节拍器音色试听失败'&&args[1]===error).length,3);assert.ok(messages.includes('音色试听失败，请检查本地素材'));assert.equal(previews.length,0,'音色未就绪不得试听或自动替换');
   assert.equal(M.slots.accent,'accent_cc0_01');assert.equal(M.trackSounds[0],'drum_classic_kick');assert.equal(M.kitId,'custom');
   M.playing=false;M._starting=false;M._scheduler=()=>scheduled++;await M.start();
   assert.equal(M.playing,false);assert.equal(M._starting,false);assert.equal(scheduled,0,'实际开始仍等待音色，失败时不得调度第一拍');assert.ok(messages.includes('音色准备失败，请检查本地素材'));

@@ -7,8 +7,20 @@ const file=fs.readdirSync('.').find(f=>f.endsWith('-Standalone.html'));
  try{
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
- await page.addInitScript(()=>{localStorage.setItem('music_toolbox_danmaku_hidden_v21','1');if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=()=>new Promise(()=>{});});
- await page.goto(pathToFileURL(path.resolve(file)).href);await page.locator('.start-btn').click();await page.waitForFunction(()=>App._readyV34&&!App._suppressSaveV34);await page.waitForTimeout(900);
+ await page.addInitScript(()=>{
+   localStorage.setItem('music_toolbox_danmaku_hidden_v21','1');
+   if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=async()=>AudioEngine.ctx.createMediaStreamDestination().stream;
+ });
+ await page.goto(pathToFileURL(path.resolve(file)).href);await page.waitForSelector('#start-mask',{state:'hidden'});await page.waitForFunction(()=>document.documentElement.dataset.coreReady==='true');await page.waitForFunction(()=>App._readyV34&&!App._suppressSaveV34);await page.waitForTimeout(900);
+ if(await page.evaluate(()=>!!(navigator.mediaDevices&&(window.AudioContext||window.webkitAudioContext)))){
+   await page.locator('#tuner-mic-retry').click();
+   await page.waitForFunction(()=>AudioEngine.micStream?.active&&Tuner.animId);
+ } else {
+   // The Windows WebKit QA binary has no audio backend. Drive presentation only.
+   assert.equal(engine,'webkit');
+   console.log('WebKit: visual fixture, pitches injected directly into Tuner.acceptPitch');
+   await page.evaluate(()=>AudioEngine.showMicRetry(false));
+ }
  const shot=async label=>{if(process.env.SHOTS)await page.screenshot({path:path.join(process.env.SHOTS,engine+'-'+label+'.png'),scale:'css'})};
  const read=m=>page.evaluate(m=>{Tuner.stopLoop();Tuner.clearReading();if(m!==null){Tuner.acceptPitch({freq:midiToFreq(m,Tuner.a4),confidence:1},performance.now());Tuner.updateNeedle(Tuner.displayCents,1)}
  const el=id=>document.getElementById(id),box=id=>el(id).getBoundingClientRect(),n=box('note-display'),c=box('cents-display'),h=box('tuner-smart-hint');
@@ -18,6 +30,7 @@ const file=fs.readdirSync('.').find(f=>f.endsWith('-Standalone.html'));
   const toolbar=await page.evaluate(()=>Array.from(document.querySelectorAll('.tuner-picker-row > *')).map(e=>{const r=e.getBoundingClientRect();return [r.left,r.right,r.top]}));
   assert(toolbar.every((x,i)=>!i||x[0]>=toolbar[i-1][1]&&Math.abs(x[2]-toolbar[0][2])<2));
   const blank=await read(null),d=await read(38),sharp=await read(39.134);
+  assert([blank,d,sharp].every(r=>r.width>0&&r.bottom>r.top),'音名必须在启用麦克风后实际显示');
   console.log(width,JSON.stringify({blank:blank.top,active:d.top,sharp:sharp.top,clipped:sharp.clipped}));
   assert(!d.clipped&&!sharp.clipped);assert(Math.abs(sharp.top-d.top)<1);assert(Math.abs(blank.top-d.top)<1);assert.equal(d.pitch,'D2');assert(d.tuned&&Math.abs(d.cents)<.01);assert.match(d.hint,/6 弦 E2.*偏低 200/);assert.equal(sharp.pitch,'D#2');assert(!sharp.tuned&&Math.abs(sharp.cents-13.4)<.01);
   await read(38);await page.waitForTimeout(330);await shot('D2-'+width);

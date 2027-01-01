@@ -43,7 +43,7 @@ const missingIds=requiredIds.filter(id=>!document.getElementById(id));
 check(missingIds.length===0,'本轮关键控件均存在',missingIds.join(', '));
 
 const scriptOrder=[...document.querySelectorAll('script[src]')].map(script=>script.getAttribute('src'));
-check(JSON.stringify(scriptOrder)===JSON.stringify(['./sight-library-v2.js','./special-tunings-v1.js','./app-final.js','./drum-workshop.js','./ear-progressions.js','./app-shell.js','./learning-tips.js','./fret-trainer.js']),'最终脚本加载顺序固定');
+check(JSON.stringify(scriptOrder)===JSON.stringify(['./sight-library-v2.js','./special-tunings-v1.js','./app-final.js','./drum-workshop.js','./ear-progressions.js','./app-shell.js','./learning-tips.js','./fret-trainer.js','./app-data.js','./app-android.js','./app-entry.js','./diagnostics.js','./developer-tools.js']),'最终脚本加载顺序固定');
 check(document.querySelector('link[href="./app-final.css"]')!==null,'最终样式已加载');
 check(!scriptOrder.some(source=>/v13\.5\.[14]|v13-extension/.test(source)),'发布页面不再加载旧版增量文件');
 check(!/#page-[\w-]+(?:\.active)?\s*\{[^}]*display\s*:/s.test(releaseCss),'候选样式未用页面 ID 改写 display');
@@ -68,7 +68,7 @@ check(document.querySelector('.sight-score-shell + .sight-score-navigation')!==n
 check(/\.sight-systems/.test(releaseCss)&&/\.sight-layout-choice/.test(releaseCss),'视唱多行与布局选择样式存在');
 check(fs.existsSync(path.join(root,'.github','workflows','pages.yml')),'GitHub Actions 整目录发布配置存在');
 
-for(const file of ['app-final.js','drum-workshop.js','ear-progressions.js','app-shell.js','tools/build_expanded_drums.mjs','sw.js','tools/build_standalone.mjs','tools/build_release.mjs','tools/build_sight_library.mjs','tools/build_drum_samples.mjs']){
+for(const file of ['app-final.js','drum-workshop.js','ear-progressions.js','app-shell.js','app-entry.js','diagnostics.js','developer-tools.js','app-android.js','app-data.js','tools/build_expanded_drums.mjs','sw.js','tools/build_standalone.mjs','tools/build_release.mjs','tools/build_sight_library.mjs','tools/build_drum_samples.mjs']){
     try{execFileSync(process.execPath,['--check',path.join(root,file)],{stdio:'pipe'});check(true,`${file} 语法`);}
     catch(error){check(false,`${file} 语法`,String(error.stderr||error.message));}
 }
@@ -116,7 +116,7 @@ sandbox.visualViewport={width:390,height:844,addEventListener(){}};
 const context=vm.createContext(sandbox);
 const run=(code,name)=>vm.runInContext(code,context,{filename:name,timeout:20000});
 try{
-    run(runtimeDocument.querySelector('script:not([src])').textContent,'index-inline.js');
+    run(runtimeDocument.querySelector('#mtu-core').textContent,'index-inline.js');
     run(read('sight-library-v2.js'),'sight-library-v2.js');
     run(read('special-tunings-v1.js'),'special-tunings-v1.js');
     run(releaseJs,'app-final.js');
@@ -132,8 +132,8 @@ try{
 const evaluate=expression=>run(expression,'qa-expression.js');
 if(!failures.some(item=>item.startsWith('完整脚本链可加载'))){
 
-    check(evaluate("Object.keys(window.MTU_ACCENT_SAMPLE_META).length")===120&&selectedAudio.every(s=>evaluate('window.MTU_ACCENT_SAMPLE_META['+JSON.stringify(s.id)+'].label').includes(s.auditionId)),'原 96 音源保留，加入 24 个原创短鼓音');
-    check(evaluate("Object.values(METRO_KITS).every(k=>[k.accent,k.beat,k.subdivision,k.swing,...k.tracks].flat().every(s=>Metro._allSounds().includes(s)))"),'12 套预设仅使用确认音源及保留的电子 Click');
+    check(evaluate("Object.keys(window.MTU_ACCENT_SAMPLE_META).length")===144&&selectedAudio.every(s=>evaluate('window.MTU_ACCENT_SAMPLE_META['+JSON.stringify(s.id)+'].label').includes(s.auditionId)),'原 120 个音源与 24 个新增鼓音可选');
+    check(evaluate("Object.values(METRO_KITS).every(k=>[k.accent,k.beat,k.subdivision,k.swing,...k.tracks].flat().every(s=>Metro._allSounds().includes(s)))"),'所有节拍器预设均使用已注册音源或电子 Click');
     check(evaluate("(()=>{const channels=[new Float32Array(4410).fill(.1),new Float32Array(4410).fill(.1)],b={numberOfChannels:2,length:4410,sampleRate:44100,getChannelData:i=>channels[i]};const quiet=AudioEngine.balanceAccentSample(b);channels.forEach(c=>c.fill(1));return quiet===1&&AudioEngine.balanceAccentSample(b)===.5;})()"),'响度平衡不压低弱素材，强素材衰减最多 6 dB，不追加增益');
     const dynamics=evaluate(`(()=>{
       const audio={ctx:AudioEngine.ctx,playClick:AudioEngine.playClick,playMetronomeBeat:AudioEngine.playMetronomeBeat};
@@ -212,7 +212,21 @@ if(!failures.some(item=>item.startsWith('完整脚本链可加载'))){
     check(await evaluate(`(async()=>{const ctx=AudioEngine.ctx,prepare=Metro._prepareCurrentSounds,schedule=Metro._scheduler;let release,count=0;AudioEngine.ctx={state:'running',currentTime:1};Metro._prepareCurrentSounds=()=>new Promise(resolve=>{release=resolve});Metro._scheduler=()=>count++;try{const task=Metro.start();const waiting=!Metro.playing&&count===0;release();await task;return waiting&&Metro.playing&&count===1;}finally{Metro.stop();Metro._prepareCurrentSounds=prepare;Metro._scheduler=schedule;AudioEngine.ctx=ctx;}})()`),'节拍器等待默认音色后才调度第一拍');
     const metroStartFailure=await evaluate(`(async()=>{const init=AudioEngine.init,ctx=AudioEngine.ctx,scheduler=Metro._scheduler,token=Metro._finalStartToken,playing=Metro.playing;let scheduled=false;AudioEngine.ctx=null;AudioEngine.init=async()=>{throw new Error('qa-audio-init')};Metro.playing=false;Metro._starting=false;Metro._scheduler=()=>{scheduled=true};await Metro.start();const result={playing:Metro.playing,starting:Metro._starting,scheduled};AudioEngine.init=init;AudioEngine.ctx=ctx;Metro._scheduler=scheduler;Metro._finalStartToken=token;Metro.playing=playing;return result;})()`);
     check(!metroStartFailure.playing&&!metroStartFailure.starting&&!metroStartFailure.scheduled,'节拍器音频准备失败时保持停止且不进入调度');
-    check(evaluate("Tuner.startLoop.toString().includes('displayHoldMs')"),'调音器包含延音保持与自适应门限');
+    const tuned=evaluate(`(()=>{
+        Tuner.stopLoop();
+        const weak={freq:110,rms:.0018,confidence:.988};
+        const first=Tuner.processReading(weak,1000);
+        Tuner.processReading(weak,1032);
+        const steady=Tuner.processReading(weak,1064);
+        const octave=Tuner.processReading({...weak,freq:220,confidence:.999},1096);
+        const silence={freq:0,rms:0,confidence:0};
+        Tuner.processReading(silence,1200);
+        const held=Math.abs(Tuner.displayFreq-110)<.01;
+        Tuner.processReading(silence,1065+AudioEngine.captureProfiles[AudioEngine.captureProfile].holdMs);
+        return {first,steady,octave,held,released:!Tuner.displayFreq};
+    })()`);
+    check(tuned.first.valid && !tuned.first.accepted && tuned.steady.accepted && tuned.steady.gate<.0018,'调音器自动放行轻弹，起音确认后才更新表针');
+    check(!tuned.octave.accepted && tuned.held && tuned.released,'单帧倍频不跳音，短暂停顿保持读数，超过延音时间清空');
     const micProfiles=evaluate(`(()=>{const names=Object.keys(AudioEngine.captureProfiles),iphone=AudioEngine.setCaptureProfile('iphone'),selected=document.getElementById('set-mic-profile');Settings.setMicProfile('standard',false);return {names,iphoneHold:iphone.holdMs,iphoneFloor:iphone.rmsFloor,restored:AudioEngine.captureProfile,selected:selected.value};})()`);
     check(JSON.stringify(micProfiles.names)===JSON.stringify(['standard','iphone','system'])&&micProfiles.iphoneHold>=1500&&micProfiles.iphoneFloor<.001&&micProfiles.restored==='standard'&&micProfiles.selected==='standard','设置中提供标准、iPhone 延音增强与系统语音增强三种麦克风工作模式');
     check(runtimeDocument.getElementById('sight-layout-button')!==null&&evaluate("SightSinging._layoutBarsPerSystem()")===1,'手机默认每行一小节并提供谱面布局按钮');
@@ -285,9 +299,9 @@ if(fs.existsSync(standalonePath)){
     const standalone=fs.readFileSync(standalonePath,'utf8'),standaloneDocument=parseHTML(standalone).document;
     check(!standaloneDocument.querySelector('script[src]'),'单文件没有外部核心脚本');
     check(!standaloneDocument.querySelector('link[href="./app-final.css"]'),'单文件已内嵌最终样式');
-    check(JSON.stringify([...standaloneDocument.querySelectorAll('script[data-final-module]')].map(el=>el.dataset.finalModule))===JSON.stringify(['sight-library','special-tunings','app-final','drum-workshop','ear-progressions','app-shell','learning-tips','fret-trainer'])&&standaloneDocument.querySelectorAll('style[data-final-module]').length===2,'单文件内嵌最终脚本与样式模块');
+    check(JSON.stringify([...standaloneDocument.querySelectorAll('script[data-final-module]')].map(el=>el.dataset.finalModule))===JSON.stringify(['sight-library','special-tunings','app-final','drum-workshop','ear-progressions','app-shell','learning-tips','fret-trainer','app-data','app-android','app-entry','diagnostics','developer-tools'])&&standaloneDocument.querySelectorAll('style[data-final-module]').length===4,'单文件内嵌最终脚本与样式模块');
     check(standalone.includes('data:audio/mpeg;base64,'),'单文件内嵌 C01 制音素材');
-    check((standalone.match(/data:audio\/wav;base64,/g)||[]).length===120,'单文件内嵌全部 120 个正式音源');
+    check((standalone.match(/data:audio\/wav;base64,/g)||[]).length===144,'单文件内嵌全部 144 个正式音源');
     check((standalone.match(/data:image\/jpeg;base64,/g)||[]).length>=3,'单文件内嵌赞助与联系图片');
     const standaloneIds=new Map();for(const element of standaloneDocument.querySelectorAll('[id]'))standaloneIds.set(element.id,(standaloneIds.get(element.id)||0)+1);
     check(![...standaloneIds.values()].some(count=>count>1),'单文件 DOM ID 无重复');
@@ -336,6 +350,11 @@ check(await evaluate(`(async()=>{const e=EarTraining,prepare=AudioEngine.prepare
 check(evaluate(`(()=>{const m=Metro,play=AudioEngine.playClick,events=[];AudioEngine.playClick=(...args)=>events.push(args);try{m.beatVoiceMode='dynamics';m.accentMode='meter';m._playMainBeat(0,0,true,false);m._playMainBeat(1,1,false,false);m._playMainBeat(2,2,false,true);return new Set(events.map(e=>e[2])).size===1&&events[0][3]>events[2][3]&&events[2][3]>events[1][3]&&m.subSound(false)===events[0][2];}finally{AudioEngine.playClick=play;}})()`),'普通节拍器强／次强／弱及细分同音色，仅力度变化');
 const expandedDrums=JSON.parse(read('licenses/expanded-drum-sources.json')).samples;
 check(expandedDrums.length===24&&expandedDrums.every(s=>{const b=fs.readFileSync(path.join(root,s.file));let peak=0;for(let i=44;i<b.length;i+=2)peak=Math.max(peak,Math.abs(b.readInt16LE(i)));return peak===32767&&crypto.createHash('sha256').update(b).digest('hex')===s.sha256&&appShell.includes('./'+s.file);})&&expandedDrums.find(s=>s.id==='drum_dry_kick').duration<.14,'24 个新鼓音峰值标准化、来源哈希与离线清单一致，T06 底鼓短于 140ms');
+const percussion=JSON.parse(read('licenses/percussion-sources.json')).samples;
+check(percussion.length===24&&new Set(percussion.map(s=>s.id)).size===24&&percussion.every(s=>
+    s.license==='CC0-1.0'&&appShell.includes('./'+s.file)&&s.bytes===fs.statSync(path.join(root,s.file)).size&&
+    evaluate('window.MTU_ACCENT_SAMPLE_META['+JSON.stringify(s.id)+']?.url')==='./'+s.file
+),'原木敲击、爵士鼓刷、数码脉冲 24 个音源的许可、文件与离线入口一致');
 const result={version:version.version,passed:passes.length,failed:failures.length,passes,failures};
 fs.writeFileSync(path.join(root,'release-validation.json'),JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));

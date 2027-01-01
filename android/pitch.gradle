@@ -1,0 +1,52 @@
+// Build one static Rust library for each supported Android ABI. Only the linked
+// JNI adapters go into the APK. Web assets and the host OS never link these.
+def core = file('../music-core')
+def binaries = layout.buildDirectory.dir('generated/pitch/jniLibs')
+def cargoOutput = layout.buildDirectory.dir('intermediates/pitch/cargo')
+def windows = System.getProperty('os.name').startsWith('Windows')
+def host = windows ? 'windows-x86_64' : (System.getProperty('os.name') == 'Mac OS X' ? 'darwin-x86_64' : 'linux-x86_64')
+def cargoHome = providers.environmentVariable('CARGO_HOME')
+def cargo = cargoHome.isPresent() ? new File(cargoHome.get(), windows ? 'bin/cargo.exe' : 'bin/cargo').path : 'cargo'
+def sdkDirectory = androidComponents.sdkComponents.sdkDirectory
+def ndk = providers.environmentVariable('ANDROID_NDK_HOME').orElse(
+    sdkDirectory.map { it.dir("ndk/${android.ndkVersion ?: '27.0.12077973'}").asFile.path }
+)
+def targets = [
+    'arm64-v8a': ['aarch64-linux-android', 'aarch64-linux-android'],
+    'armeabi-v7a': ['armv7-linux-androideabi', 'armv7a-linux-androideabi'],
+    'x86_64': ['x86_64-linux-android', 'x86_64-linux-android'],
+    'x86': ['i686-linux-android', 'i686-linux-android']
+]
+def minApi = android.defaultConfig.minSdk
+def pitchLibs = tasks.register('buildRustPitch') {
+    inputs.files(fileTree(core) {
+        include 'Cargo.toml', 'Cargo.lock', 'src/**/*.rs', 'include/*.h', 'android/*.c'
+    }, file('pitch.gradle'))
+    inputs.property('minApi', minApi)
+    inputs.property('ndk', ndk)
+    outputs.dir(binaries)
+    doLast {
+        def compiler = new File(ndk.get(), "toolchains/llvm/prebuilt/${host}/bin/clang" + (windows ? '.exe' : ''))
+        def output = cargoOutput.get().asFile
+        targets.each { abi, config ->
+            def (rust, clang) = config
+            providers.exec {
+                workingDir core
+                commandLine cargo, 'build', '--frozen', '--lib', '--release', '--target', rust, '--target-dir', output
+            }.result.get().assertNormalExitValue()
+            def directory = binaries.get().dir(abi).asFile
+            directory.mkdirs()
+            providers.exec {
+                workingDir core
+                commandLine compiler, "--target=${clang}${minApi}", '-shared', '-O3', '-fPIC', '-fvisibility=hidden',
+                    '-Iinclude', 'android/pitch_jni.c', new File(output,"${rust}/release/libultra_music_core.a"),
+                    '-o', new File(directory, 'libultra_pitch.so'), '-Wl,-soname,libultra_pitch.so',
+                    '-Wl,--exclude-libs,ALL,--no-undefined,--gc-sections,-z,max-page-size=16384,-z,common-page-size=16384,-s',
+                    '-lm', '-ldl', '-llog', '-latomic'
+            }.result.get().assertNormalExitValue()
+        }
+    }
+}
+
+android.sourceSets.main.jniLibs.srcDir(binaries.get().asFile)
+tasks.named('preBuild') { dependsOn pitchLibs }

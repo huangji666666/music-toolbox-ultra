@@ -1,0 +1,52 @@
+name: Android candidate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Verify bundled site and music behavior
+        run: |
+          npm ci --ignore-scripts
+          node tools/build_release.mjs --check
+          node tools/build_standalone.mjs
+          npm run qa
+          node tools/build_site.mjs
+      - name: Test portable pitch and beat engines
+        run: |
+          cargo test --frozen --manifest-path music-core/Cargo.toml
+          c++ -std=c++17 -O2 -pthread tools/qa_beat42.cpp -o "$RUNNER_TEMP/beat-tests"
+          "$RUNNER_TEMP/beat-tests"
+      - name: Build and verify the Android candidate
+        run: |
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.0.12077973"
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.0.12077973"
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
+          sh android/gradlew -p android --no-daemon verifyLocal
+          apk=android/build/outputs/apk/local/MusicToolboxUltra-local.apk
+          "$ANDROID_HOME/build-tools/37.0.0/zipalign" -c -P 16 4 "$apk"
+          node tools/qa_android_update.mjs --apk "$apk" --changelog android/UPDATES.md
+      - name: Save test APK for this run
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-test-${{ github.run_id }}-${{ github.run_attempt }}
+          path: android/build/outputs/apk/local/MusicToolboxUltra-local.apk
+          if-no-files-found: error
+          retention-days: 7

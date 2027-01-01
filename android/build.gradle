@@ -1,0 +1,118 @@
+import groovy.json.JsonSlurper
+import java.util.zip.ZipFile
+
+plugins {
+    id 'com.android.application' version '9.4.1'
+}
+
+// The bundled web snapshot must be internally consistent; Android has its own release train.
+def site = file(providers.gradleProperty('site').getOrElse('../dist'))
+def manifest = new File(site, 'release-assets.json')
+if (!manifest.isFile()) throw new GradleException('请先运行 node tools/build_site.mjs 生成 dist。')
+def releaseInfo = new JsonSlurper().parse(manifest)
+def webVersion = new JsonSlurper().parse(new File(site, 'version.json'))
+if (!providers.gradleProperty('site').present && webVersion != new JsonSlurper().parse(file('../version.json'))) {
+    throw new GradleException('dist 版本落后于源码，请先重新构建网站。')
+}
+if (releaseInfo.version != webVersion.version || releaseInfo.build != webVersion.build ||
+        !(webVersion.build ==~ /20\d{2}\.\d{2}\.\d{2}\.\d{1,2}/)) {
+    throw new GradleException('请重新生成同一构建版本的站点资源。')
+}
+def appVersion = new Properties()
+file('version.properties').withInputStream { appVersion.load(it) }
+def packageVersion = appVersion.versionCode.toInteger()
+if (packageVersion < 26122701 || packageVersion > 2100000000 || !(appVersion.versionName ==~ /[0-9]+([.][0-9]+){2}/)) {
+    throw new GradleException('请检查安卓应用版本号。')
+}
+
+def bundleSite = tasks.register('bundleSite', Sync) {
+    inputs.file(manifest)
+    from(site) {
+        into('www')
+        include(releaseInfo.assets.collect { it.url.substring(2) })
+    }
+    into(layout.buildDirectory.dir('web'))
+    doFirst {
+        releaseInfo.assets.each { asset ->
+            def source = new File(site, asset.url.substring(2))
+            if (!source.isFile() || source.length() != asset.bytes) {
+                throw new GradleException("站点资源缺失或大小不符：${asset.url}")
+            }
+        }
+    }
+}
+
+def launcherIcon = tasks.register('launcherIcon', Sync) {
+    from(new File(site, 'icons/bento-crop-maskable-512.png')) {
+        rename { 'bento.png' }
+    }
+    into(layout.buildDirectory.dir('icon/drawable-nodpi'))
+}
+
+android {
+    namespace = 'com.huangji.musictoolboxultra'
+    compileSdk { version = release(37) }
+    buildToolsVersion = '37.0.0'
+    ndkVersion = '27.0.12077973'
+    defaultConfig {
+        applicationId = 'com.huangji.musictoolboxultra'
+        minSdk = 26
+        targetSdk = 37
+        versionCode = packageVersion
+        versionName = appVersion.versionName
+    }
+    buildTypes {
+        local {
+            initWith release
+            signingConfig = signingConfigs.debug
+            debuggable = false
+        }
+    }
+    sourceSets.main {
+        assets.srcDir layout.buildDirectory.dir('web').get().asFile
+        res.srcDir layout.buildDirectory.dir('icon').get().asFile
+    }
+}
+
+tasks.named('preBuild') {
+    dependsOn bundleSite, launcherIcon
+}
+
+apply from: 'pitch.gradle'
+apply from: 'beat.gradle'
+
+def sdk = androidComponents.sdkComponents.sdkDirectory
+def toolsVersion = android.buildToolsVersion
+tasks.register('verifyLocal') {
+    group = 'verification'
+    description = 'Validate the signed offline APK against the web release.'
+    dependsOn 'assembleLocal', 'lintLocal'
+    doLast {
+        def apk = fileTree(layout.buildDirectory.dir('outputs/apk/local')).matching { include '*.apk' }.singleFile
+        def buildTools = sdk.get().dir("build-tools/${toolsVersion}")
+        def signer = buildTools.file('lib/apksigner.jar').asFile
+        def java = new File(System.getProperty('java.home'), 'bin/java')
+        providers.exec {
+            commandLine java, '-jar', signer, 'verify', apk
+        }.result.get().assertNormalExitValue()
+        new ZipFile(apk).withCloseable { zip ->
+            beatTargets.keySet().each { abi ->
+                ['beat', 'pitch'].each { module ->
+                    def binary = zip.getEntry("lib/${abi}/libultra_${module}.so")
+                    if (!binary || binary.size <= 0) throw new GradleException("缺少原生音频模块：${abi} / ${module}")
+                }
+            }
+            def bundled = zip.entries().findAll { it.name.startsWith('assets/www/') && !it.directory }
+            if (bundled.size() != releaseInfo.assets.size()) throw new GradleException('安装包资源数量不符。')
+            releaseInfo.assets.each { asset ->
+                def relative = asset.url.substring(2)
+                def entry = zip.getEntry("assets/www/${relative}")
+                if (!entry || !Arrays.equals(zip.getInputStream(entry).bytes, new File(site, relative).bytes)) {
+                    throw new GradleException("安装包资源与网站不符：${relative}")
+                }
+            }
+        }
+        println "v${appVersion.versionName} (${packageVersion}) · 4 ABI · Web ${webVersion.version} · APK 签名及 ${releaseInfo.assets.size()} 个内置文件通过校验"
+        println "${apk} · ${apk.length()} bytes"
+    }
+}

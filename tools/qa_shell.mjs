@@ -42,8 +42,8 @@ function load({storage=store(),nav={},standalone=false}={}){
 try{
     const runtime=load(),{document,run,sandbox,emit}=runtime;
     check(true,'最终发布脚本链实际加载');
-    check(document.querySelectorAll('#start-mask .start-btn').length===1,'首页只有一个进入应用入口');
-    check(document.querySelectorAll('#start-mask #start-install-btn').length===1&&!document.getElementById('start-install-btn').hidden,'首页立即初始化独立安装入口');
+    check(document.querySelectorAll('#start-mask .welcome-mark').length===1&&!document.querySelector('#start-mask button'),'首次启动仅展示自动收起的品牌动画');
+    check(document.querySelectorAll('#toolbox-about #start-install-btn').length===1&&!document.getElementById('start-install-btn').hidden,'灯泡面板初始化独立安装入口');
     check(document.querySelectorAll('#shell-appearance [data-skin-choice]').length===5&&document.querySelectorAll('#quick-theme [data-skin-choice]').length===5,'设置与顶栏均有五种配色');
     run('AppShell.init();AppShell.init()');
     check(document.querySelectorAll('#shell-appearance').length===1&&document.querySelectorAll('#tuner-instruments').length===1,'外壳重复初始化不重复创建控件');
@@ -95,8 +95,8 @@ try{
     sandbox.location.protocol='https:';
     run('Tuner.drawGauge()');
     const gauge=document.getElementById('tuner-gauge-svg');
-    // Existing SVG innerHTML uses linkedom's HTML empty-tag parser; inspect all paths, excluding the needle.
-    const staticPaths=[...gauge.querySelectorAll('path')].filter(p=>!gauge.querySelector('#gauge-needle').contains(p));
+    const needle=document.getElementById('gauge-needle');
+    const staticPaths=[...gauge.querySelectorAll('path')];
     check(gauge.getAttribute('viewBox')==='0 0 260 150'&&staticPaths.length===23,'半圆表盘具有完整弧线与21个刻度');
     const ticks=[...staticPaths].slice(2).map(p=>p.getAttribute('d').match(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/gi).map(Number));
     check(ticks.length===21&&ticks.every(([x1,y1,x2,y2])=>x1>=0&&x1<=260&&x2>=0&&x2<=260&&y1>=0&&y1<=130.00001&&y2>=0&&y2<=130.00001),'半圆刻度全部位于上半圆');
@@ -105,7 +105,7 @@ try{
     const firstTick=gauge.firstElementChild;
     for(const [angle,expected] of [[-130,-90],[0,0],[130,90]]){
         run(`Tuner.needleAngle=${angle};Tuner.drawGauge()`);
-        check(gauge.querySelector('#gauge-needle').getAttribute('transform')===`rotate(${expected} 130 130)`,'半圆指针角度：'+angle);
+        check(needle.style.transform===`rotate(${expected}deg)`,'半圆指针角度：'+angle);
     }
     check(gauge.firstElementChild===firstTick,'指针更新复用静态表盘');
 
@@ -187,16 +187,16 @@ try{
     });
     check(svg.querySelectorAll('.notation-ledger').length>0&&shapeInside,'A0至C8极端音符、符干、符尾、连梁与加线均在谱窗范围');
 
-    // Hold the actual entrance at its audio await to reproduce a rapid double tap.
-    run('window.__entrance={audio:0,intro:0,init:0};AudioEngine.ctx=null;AudioEngine.init=()=>{window.__entrance.audio++;return new Promise(resolve=>window.__audioReady=resolve)};AudioEngine.playIntro=()=>window.__entrance.intro++;App.init=()=>window.__entrance.init++');
-    const before=runtime.timers.length,first=run('App.startApp()');await run('App.startApp()');
-    check(sandbox.__entrance.audio===1&&document.querySelector('.start-btn').disabled,'进入应用等待音频时快速双击只启动一次');
-    sandbox.__audioReady();await first;
-    const startupTimers=runtime.timers.slice(before).filter(t=>t.delay===1000);startupTimers.forEach(t=>t.fn());
-    check(sandbox.__entrance.intro===1&&sandbox.__entrance.init===1&&startupTimers.length===1&&document.getElementById('start-mask').classList.contains('fade-out'),'一次入口完成只播放一次提示并初始化一次页面');
-    run('App._shellStarting=false;AudioEngine.ctx=null;AudioEngine.init=async()=>{throw new Error("qa-shell-audio-failure")}');
-    let rejected=false;try{await run('App.startApp()');}catch(error){rejected=error.message==='qa-shell-audio-failure';}
-    check(rejected&&!document.querySelector('.start-btn').disabled&&run('App._shellStarting===false'),'音频初始化失败恢复进入按钮可重试');
+    // The entry is automatic and may race a second launch (e.g. a host reload).
+    run('window.__entrance={audio:0,intro:0,init:0};AudioEngine.ctx=null;AudioEngine.init=async()=>window.__entrance.audio++;AudioEngine.playIntro=()=>window.__entrance.intro++;App.init=()=>{window.__entrance.init++;return new Promise(resolve=>window.__ready=resolve)}');
+    const first=run('App.startApp()'),second=run('App.startApp()');
+    check(first===second&&sandbox.__entrance.init===1,'并发启动共享同一次初始化');
+    sandbox.__ready();await first;
+    check(sandbox.__entrance.audio===0&&sandbox.__entrance.intro===0,'无需麦克风或自动播放即可进入应用');
+    run('App._starting=null;App.init=async()=>{throw new Error("qa-shell-init-failure")}');
+    let rejected=false;try{await run('App.startApp()');}catch(error){rejected=error.message==='qa-shell-init-failure';}
+    run('App.init=async()=>{window.__entrance.init++}');await run('App.startApp()');
+    check(rejected&&sandbox.__entrance.init===2,'初始化失败后可重试');
 
     const reset=load(),resetWindow=reset.sandbox,rootScope='https://example.test/',childScope=rootScope+'preview/';
     const rootCache='music-toolbox-ultra-test::%2F',rootStaging=rootCache+'-staging',childCache='music-toolbox-ultra-test::%2Fpreview%2F',childStaging=childCache+'-staging';

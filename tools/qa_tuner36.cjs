@@ -82,14 +82,14 @@ async function main(){
  if(process.env.DSP_ONLY)return;
  await p.reload();
  await p.evaluate(()=>{
-  window.timing={};document.querySelector('.start-btn').addEventListener('click',()=>timing.start=performance.now(),true);
+  window.timing={};document.querySelector('#tuner-mic-retry').addEventListener('click',()=>timing.start=performance.now(),true);
   navigator.mediaDevices.getUserMedia=()=>new Promise(resolve=>{
     timing.request=performance.now()-timing.start;
     const a=AudioEngine.ctx,d=a.createMediaStreamDestination(),o=a.createOscillator(),g=a.createGain();
     o.connect(g).connect(d);g.gain.value=0;o.start();window.tone=o;window.gain=g.gain;window.micBus=d;window.grant=()=>resolve(d.stream);
   });
  });
- await p.locator('.start-btn').click();await p.waitForFunction(()=>window.grant);
+ await p.waitForSelector('#start-mask',{state:'hidden'});await p.waitForFunction(()=>document.documentElement.dataset.coreReady==='true');await p.locator('#tuner-mic-retry').click();await p.waitForFunction(()=>window.grant);
  const reference=p.locator('#a4-box summary');
  const note=p.locator('#note-display'), before=await note.boundingBox();
  await reference.click();
@@ -119,7 +119,7 @@ async function main(){
    }
    tone.frequency.value=110*2**(25/1200);
    await new Promise(r=>setTimeout(r,1350));
-   const angle=parseFloat(document.getElementById('gauge-needle').getAttribute('transform').slice(7));
+   const angle=parseFloat(document.getElementById('gauge-needle').style.transform.slice(7));
    const cents=Tuner.displayCents;
    tone.frequency.value=midiToFreq(38,440);await new Promise(r=>setTimeout(r,1100));
    const d2={name:Tuner.displayNote,midi:Tuner.displayMidi,cents:Tuner.displayCents,tuned:Tuner.isTuned,angle:Tuner.needleAngle,nearest:Tuner.confirmedStringIdx,hint:document.querySelector('#tuner-smart-hint').textContent};
@@ -156,7 +156,15 @@ async function main(){
  console.log('PASS post-slide E5 at fret 12, needle at -20 and +20 cents, manual gate');
  await p.evaluate(()=>{tone.frequency.value=196;gain.value=.23});await p.waitForFunction(()=>Math.abs(Tuner.displayFreq-196)<1,null,{timeout:1500});
  await p.evaluate(()=>{App.goPage('metro')});assert(await p.evaluate(()=>!AudioEngine.micStream&&Tuner.animId===null&&!Tuner.displayFreq));
- await p.evaluate(()=>{window.grant=null;App.goPage('tuner')});await p.waitForFunction(()=>window.grant);await p.evaluate(()=>grant());await p.waitForFunction(()=>Tuner.animId&&AudioEngine.micStream?.active);
+ await p.evaluate(()=>{
+   window.grant=null;
+   // The synthetic input does not update the browser's permission store.
+   Object.defineProperty(navigator,'permissions',{value:{query:async({name})=>({state:name==='microphone'?'granted':'prompt'})}});
+   App.goPage('tuner');
+ });
+ await p.waitForFunction(()=>window.grant);
+ await p.evaluate(()=>grant());
+ await p.waitForFunction(()=>Tuner.animId&&AudioEngine.micStream?.active);
  console.log('PASS silence recovery, stop on navigation, restart after grant');assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 }

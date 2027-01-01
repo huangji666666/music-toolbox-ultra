@@ -98,11 +98,9 @@ body[data-theme=dark] .metro-visual-actions [data-play]{color:var(--bg)}
 }
 @media(max-height:480px) and (max-width:660px){.stage-switches svg,.stage-light svg{display:none}.metro-visual-tools select{padding-inline:5px 22px}.stage-style svg{right:3px}}
 @media(prefers-reduced-motion:reduce){.metro-visual-panel *{transition:none!important;animation:none!important}}
-.drum-pages{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center!important}
+.drum-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr) auto minmax(0,1fr));align-items:center;gap:4px;flex:none;font-size:11px;font-variant-numeric:tabular-nums}
 #drum-workshop .drum-pages button{min-width:44px;min-height:44px;white-space:nowrap}
 #drum-workshop .drum-pages span{white-space:nowrap;text-align:center}
-#drum-workshop .drum-arrangement-picker{gap:4px}
-#drum-workshop .drum-arrangement-picker [data-use-metronome]{min-height:40px;font-size:11px;color:var(--prim)}
 @media(max-width:560px){
  .metro-voice-mode{font-size:10px}
  .metro-voice-mode select{min-height:40px}
@@ -117,7 +115,7 @@ body[data-theme=dark] .metro-visual-actions [data-play]{color:var(--bg)}
 }
 .page.active{visibility:visible;pointer-events:auto}
 
-button,select,[role="button"]{touch-action:manipulation;-webkit-tap-highlight-color:rgba(10,132,255,.16)}
+button,select,[role="button"]{touch-action:manipulation}
 button:active,[role="button"]:active{filter:brightness(.92)}
 
 /* 调弦方案｜搜索｜变调夹：调音器与两个和弦子页共用同一比例。 */
@@ -696,9 +694,8 @@ html[data-adaptive] #page-instrument #instrument-stage{min-height:0!important;he
 #drum-workshop .drum-step.on{background:var(--prim);color:#fff}#drum-workshop .drum-step.current{outline:2px solid var(--orange);outline-offset:-2px}
 .drum-scroll .bar{border-left:2px solid var(--prim)}.drum-save{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.drum-save input,.drum-save select{flex:1 1 150px;width:auto}.drum-legacy{padding:12px;border:1px solid var(--border);border-radius:12px}.drum-legacy summary{min-height:44px;cursor:pointer;font-size:13px}
 .drum-note-dialog{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:18px;width:min(460px,90vw);max-height:80dvh;overflow:auto}.drum-note-dialog::backdrop{background:#0007}.drum-note-dialog fieldset{border:1px solid var(--border);border-radius:10px;margin:10px 0;display:grid;gap:8px}.drum-note-dialog p{font-size:12px;line-height:1.6}.drum-note-dialog input[type=checkbox]{width:24px;min-height:24px}
-@media(min-width:1000px){.drum-controls{grid-template-columns:repeat(5,minmax(0,1fr))}#page-metro:has(#drum-workshop:not([hidden])){max-width:1440px!important;width:calc(100% - 32px)!important}}
+@media(min-width:1000px){.drum-controls{grid-template-columns:repeat(5,minmax(0,1fr))}#page-metro:not(.drum-expanded):has(#drum-workshop:not([hidden])){max-width:1440px!important;width:calc(100% - 32px)!important}}
 @media(max-width:430px){.drum-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.drum-scroll th:first-child{width:145px;min-width:145px;max-width:145px}.drum-scroll small{max-width:136px}.drum-heading h2{font-size:18px}}
-@media(max-width:560px){.drum-heading{align-items:stretch;gap:5px;flex-wrap:wrap}.drum-heading h2{flex:1 1 100%;font-size:18px}.drum-header-actions{width:100%;justify-content:stretch}.drum-header-actions .drum-bpm-stepper{flex:1}.drum-header-actions #drum-play{flex:1.2;min-width:0!important}.drum-header-actions #drum-expand{flex:.8;min-width:0!important}.drum-bpm-stepper input{width:48px!important}.drum-transport{flex-wrap:wrap}.drum-transport .drum-arrangement-picker{width:100%;flex-basis:100%}.drum-transport button{flex:1 1 30%!important}}
 .tuner-range-target{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--prim);box-shadow:0 0 0 2px var(--surf),0 0 7px var(--prim);transform:translateX(-50%)}
 #tuner-range-pointer{position:absolute;top:-5px;bottom:-4px;width:2px;background:var(--orange);transform:translateX(-50%);transition:left .1s linear}
 #tuner-range-pointer::before{content:'';position:absolute;top:0;left:-4px;border:5px solid transparent;border-top-color:var(--orange)}
@@ -781,29 +778,86 @@ html[data-adaptive] #page-instrument #instrument-stage{min-height:0!important;he
 .metro-slot-row[hidden]{display:none!important}
 
 /* The grid owns the available height; long timelines use pages, not tiny targets. */
-.page.active:has(#drum-workshop:not([hidden])){overflow:hidden!important;min-height:0;gap:5px!important}
-#drum-workshop:not([hidden]){display:flex;flex:1;min-height:0;padding-bottom:0;flex-direction:column;overflow:hidden}
-#drum-workspace{display:flex;flex:1;min-height:0;flex-direction:column;gap:5px}
+.page.active:has(#drum-workshop:not([hidden])){min-height:0;gap:5px!important}
+#page-metro>.metro-subtabs{margin-bottom:0}
+#drum-workshop:not([hidden]){display:flex;flex:1 0 auto;padding-bottom:0;flex-direction:column}
+#drum-workspace{display:flex;flex:1 0 auto;flex-direction:column;gap:5px}
 #drum-workshop>.drum-legacy{display:none}
 .drum-note-dialog>.drum-legacy{display:block}
-.drum-heading{padding:0;gap:8px;flex:0 0 44px}.drum-heading h2{font-size:18px;margin-right:auto}
-#drum-workshop #drum-play{min-width:75px}
+.drum-heading{padding:0;gap:8px;flex:none}
+.drum-heading h2{font-size:18px;margin-right:auto;white-space:nowrap}
+.drum-header-actions{flex:1;display:grid;grid-template-columns:auto minmax(78px,112px) minmax(0,280px) auto;gap:6px}
+#drum-workshop :is(#drum-play,#drum-expand,[data-use-metronome]){white-space:nowrap;padding-inline:8px;min-width:0}
+#drum-workshop #drum-play{min-width:0}
+#drum-workshop .drum-arrangement-picker{display:flex;align-items:center;min-width:0;gap:5px}
+#drum-workshop .drum-arrangement-picker select{min-width:0;width:100%;min-height:44px;border:1px solid var(--border);border-radius:11px;background:var(--surf);color:var(--text);padding:5px 8px;font-size:13px}
+#drum-workshop .drum-arrangement-picker [data-use-metronome]{flex:none;min-height:44px;font-size:12px;color:var(--prim)}
+@media(max-width:760px){
+ .drum-heading h2{display:none}
+ .drum-header-actions{grid-template-columns:auto minmax(76px,.5fr) minmax(0,1.6fr) auto}
+ .drum-bpm-stepper input{width:48px!important}
+}
+@media(max-width:539px){
+ .drum-header-actions{grid-template-columns:auto minmax(0,1fr) minmax(54px,.7fr);gap:5px}
+ .drum-arrangement-picker{grid-row:2;grid-column:1/-1}
+ #drum-workshop :is(#drum-play,#drum-expand){font-size:14px;padding-inline:3px}
+}
 .drum-primary{display:grid;grid-template-columns:1.3fr 1.2fr .85fr;gap:6px;flex-shrink:0}
 .drum-primary label,.drum-transport label{font-size:11px;color:var(--text-sub);display:flex;flex-direction:column;gap:2px;min-width:0}
+.drum-primary select,.drum-arrangement-picker select{ text-overflow:ellipsis }
 .drum-primary select,.drum-transport input{min-width:0;width:100%;box-sizing:border-box;min-height:44px;padding:5px;border:1px solid var(--border);border-radius:8px;background:var(--surf);color:var(--text);font:inherit;font-size:12px}
 .drum-transport{display:flex;gap:6px;align-items:end;flex-shrink:0}.drum-transport label{width:74px;flex-shrink:0}
-.drum-transport .drum-arrangement-picker{width:min(220px,32%);flex:1 1 160px}
 #drum-workshop .drum-transport button{font-size:12px;padding:5px;flex:1;white-space:nowrap}
-.drum-scroll{flex:1;min-height:84px;max-height:none;overflow:hidden;box-sizing:border-box;width:100%}
+.drum-scroll{contain:size;flex:1;min-height:84px;max-height:none;overflow:hidden;box-sizing:border-box;width:100%}
 .drum-scroll table{width:100%;height:auto}.drum-scroll th:first-child{width:104px!important;min-width:104px!important;max-width:104px!important}
 .drum-scroll th,.drum-scroll td{padding:2px}.drum-scroll thead th{height:30px;font-size:10px}
 #drum-workshop .drum-step{width:100%;min-width:40px;height:44px;min-height:44px}
 #drum-workshop .drum-track-title button{min-height:44px;width:100%;font-size:12px;white-space:normal;padding:3px}
-.drum-pages{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:0 0 44px;font-size:11px;font-variant-numeric:tabular-nums}
 #drum-workshop .drum-pages button{min-width:44px;padding:4px}
 .page.active.drum-expanded{position:fixed!important;inset:0!important;top:0!important;left:0!important;transform:none!important;width:100%!important;max-width:none!important;height:100dvh!important;z-index:1500;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 8px) max(8px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(8px,env(safe-area-inset-left,0px))!important;box-sizing:border-box}
 .drum-expanded>.metro-subtabs{display:none}
-@media(max-height:500px){.drum-expanded #drum-workspace{display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:44px minmax(0,1fr) 44px}.drum-expanded .drum-heading{grid-column:1/-1}.drum-expanded .drum-primary{grid-column:1;grid-row:2;align-content:start;grid-template-columns:1fr}.drum-expanded .drum-primary label{display:grid;grid-template-columns:66px 1fr;align-items:center}.drum-expanded .drum-transport{grid-column:1;grid-row:3}.drum-expanded .drum-transport label{width:56px}.drum-expanded .drum-scroll{grid-column:2;grid-row:2}.drum-expanded .drum-pages{grid-column:2;grid-row:3}}
+/* Keep the track grid and both pagers reachable in a short phone viewport. */
+@media(orientation:landscape) and (max-height:600px){
+ #page-instrument.active{overflow-y:auto!important}
+ #page-chord.active:has(>#chord-explore-page.active){display:grid}
+}
+@media(min-width:540px) and (max-height:600px){
+ #drum-workspace{
+  display:grid;grid-template-columns:clamp(240px,39%,300px) minmax(0,1fr);
+  grid-template-rows:auto minmax(136px,1fr) auto;align-content:stretch
+ }
+ .drum-heading{grid-column:1/-1}
+ #page-metro #drum-workshop .drum-primary{grid-column:1;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+ .drum-transport{grid-column:1;grid-row:3;align-self:end}
+ #drum-workshop .drum-transport>button:last-child :is(svg,span){display:none}
+ #drum-grid{grid-column:2;grid-row:2;min-width:0}
+ #drum-workshop .drum-pages{grid-column:2;grid-row:3}
+}
+@media(min-width:621px) and (max-height:440px){
+ #page-metro.active:not(.drum-expanded):has(#drum-workshop:not([hidden])){
+  --tabs-width:clamp(146px,24%,192px);
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(min-content,1fr);align-items:start
+ }
+ #page-metro:not(.drum-expanded):has(#drum-workshop:not([hidden]))>.metro-subtabs{
+  grid-area:1/1;width:var(--tabs-width);z-index:1;padding:2px;align-self:start
+ }
+ #page-metro:not(.drum-expanded)>.metro-subtabs button{min-height:44px;font-size:13px}
+ #page-metro:not(.drum-expanded) #drum-workshop{grid-area:1/1;align-self:stretch}
+ #page-metro:not(.drum-expanded) .drum-heading{padding-inline-start:calc(var(--tabs-width) + 6px)}
+ #page-metro:not(.drum-expanded) .drum-heading h2{display:none}
+}
+@media(min-width:621px) and (max-width:780px) and (max-height:440px){
+ #page-metro:not(.drum-expanded) .drum-header-actions{grid-template-columns:auto 76px minmax(0,1fr) auto}
+ #page-metro:not(.drum-expanded) .drum-arrangement-picker [data-use-metronome]{font-size:0;width:44px}
+ #page-metro:not(.drum-expanded) .drum-arrangement-picker .ui-glyph{width:18px;height:18px;margin:0}
+}
+@media(min-width:561px) and (max-width:935px) and (max-height:600px){
+ #drum-workshop .drum-pages button{font-size:0}
+ #drum-workshop .drum-pages button::before{content:attr(data-arrow);font-size:20px}
+}
+@media(min-width:561px) and (max-width:620px) and (max-height:600px){
+ #drum-workshop .drum-pages{grid-template-columns:1fr auto 1fr;grid-template-rows:repeat(2,44px)}
+}
 
 /* Ear training fills free space while controls keep their touch size. */
 .page.active#page-ear{overflow-y:auto!important;gap:6px!important;min-height:0}
@@ -1034,19 +1088,18 @@ html[data-adaptive="true"] #page-metro.drum-expanded{max-width:none!important;wi
 }
 
 /* 13.5.20 round-two controls. */
-#drum-workspace .drum-header-actions .drum-arrangement-compact{display:flex;align-items:center;gap:5px;min-width:0;margin:0}
-#drum-workspace .drum-arrangement-compact::before{content:'作品';color:var(--text-sub);font-size:11px;font-weight:750;white-space:nowrap}
-#drum-workspace .drum-arrangement-compact select{min-height:42px;max-width:150px;border:1px solid var(--border);border-radius:10px;background:var(--surf);color:var(--text);padding:5px 8px;font:inherit}
-.metro-accent-profile{display:flex!important;align-items:center;gap:6px!important}
-.metro-accent-profile select{flex:1;min-width:0}
-.metro-accent-edit{min-height:36px!important;padding:4px 9px;border:1px solid var(--border);border-radius:9px;background:var(--surf);color:var(--prim);font:inherit;font-weight:750;cursor:pointer}
+.metro-accent-profile{display:flex!important;align-items:center;gap:4px!important;container-type:inline-size;padding-inline:1px}
+.metro-accent-profile select{flex:1;min-width:0;min-height:44px;padding-inline:3px;text-overflow:ellipsis}
+@container (max-width:215px){.metro-accent-profile .metro-accent-edit svg{display:none}}
+@container (max-width:174px){.metro-accent-profile>span>span{display:none}}
+.metro-accent-edit{min-height:44px!important;min-width:44px;padding:4px 6px;border:1px solid var(--border);border-radius:9px;background:var(--surf);color:var(--prim);font:inherit;font-weight:750;cursor:pointer}
 .metro-accent-editor-card{max-width:560px}
 .metro-accent-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;margin:14px 0}
 .metro-accent-grid button{min-height:48px;border:1px solid var(--border);border-radius:11px;background:var(--surf);color:var(--text);font:inherit;font-weight:800}
 .metro-accent-grid button[data-level='1']{background:color-mix(in srgb,var(--prim) 20%,var(--surf));border-color:color-mix(in srgb,var(--prim) 55%,var(--border))}
 .metro-accent-grid button[data-level='2']{background:color-mix(in srgb,var(--prim) 42%,var(--surf));border-color:var(--prim)}
 .metro-accent-grid button[data-level='3']{background:var(--prim);color:#fff;border-color:var(--prim);box-shadow:0 0 18px color-mix(in srgb,var(--prim) 32%,transparent)}
-@media(max-width:700px){#drum-workspace .drum-header-actions .drum-arrangement-compact{width:100%;order:3}.drum-header-actions{flex-wrap:wrap!important}.drum-header-actions .drum-arrangement-compact select{flex:1;max-width:none}.metro-accent-grid{gap:5px}.metro-accent-grid button{min-height:42px;font-size:11px}}
+@media(max-width:700px){.metro-accent-grid{gap:5px}.metro-accent-grid button{min-height:42px;font-size:11px}}
 /* 13.5.20 tuning categories. */
 .tuner-class-filter{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:6px 4px 8px;color:var(--text-sub);font-size:10px}
 .tuner-class-filter span{font-weight:750;margin-right:2px}

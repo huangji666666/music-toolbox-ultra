@@ -1,0 +1,179 @@
+/* First visit and the shared information panel. */
+#start-mask[hidden],body[data-returning=true] #start-mask,#toolbox-about[hidden],
+#toolbox-about [hidden],.mtu-dialog [hidden],#mtu-backup [hidden],#android-options [hidden]{display:none!important}
+#start-mask{display:flex;align-items:center;justify-content:center!important;padding:0!important;overflow:hidden!important;touch-action:manipulation}
+.welcome-mark{padding:18px;text-align:center;color:var(--text);line-height:1.35}
+.toolbox-symbol{display:block;border-radius:23%;flex:none}
+.welcome-mark img{margin:0 auto 20px;width:clamp(60px,14vh,92px);height:auto;box-shadow:0 12px 30px #006ace24}
+.welcome-mark h1{font-size:clamp(25px,6vw,32px);letter-spacing:-.03em;margin:0;font-weight:720}
+.welcome-mark h1 span,.hub-brand strong span{color:var(--prim)}
+.welcome-mark p{font-size:14px;margin:9px 0 26px;letter-spacing:.08em;color:var(--text-sub)}
+.welcome-mark small{color:var(--text-sub);font-size:11px;letter-spacing:.12em}
+#quick-theme .brightness-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+#quick-theme .brightness-picks button{padding:0 3px;font-size:13px;white-space:nowrap}
+#music-tip-pill .hub-ring{display:none;position:absolute;inset:0;width:44px;height:44px;pointer-events:none;transform:rotate(-90deg);fill:none;stroke:var(--prim);stroke-width:2.5;stroke-linecap:round}
+#music-tip-pill:is(.hub-busy,.hub-progress) .hub-ring{display:block}
+#music-tip-pill.hub-busy .hub-ring{stroke-dasharray:28 72;animation:hub-spin .77s linear infinite}
+@keyframes hub-spin{to{transform:rotate(270deg)}}
+#music-tip-pill:is([data-update=ready],[data-update=available],[data-update=paused],[data-update=permission])::after{
+ content:"";position:absolute;right:0;top:1px;width:10px;height:10px;background:var(--prim);border:2px solid var(--surf);border-radius:50%;pointer-events:none
+}
+.hub-status{position:absolute;right:0;top:calc(100% + 7px);padding:7px 11px;white-space:nowrap;font-size:12px;line-height:1.5;pointer-events:none;border-radius:14px;
+ background:var(--surf);color:var(--text);border:1px solid var(--shell-line);box-shadow:0 5px 14px #0014291a;
+ opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s}
+.hub-status.show{opacity:1;transform:translateY(0)}
+.music-tip-toggle[aria-expanded=true]~.hub-status{display:none}
+/* Keep live controls on their own plane. The veil alone softens the working page. */
+body{--hub-veil:rgba(19,38,65,.30);--hub-rim:#ffffff;--hub-edge:#13356324;--hub-shade:#102a5257;--hub-paper:#fff;--hub-wash:#eef5ff;--hub-ink:#075fbf}
+body[data-theme=dark]{--hub-veil:rgba(2,8,19,.58);--hub-rim:#ffffff35;--hub-edge:#000a;--hub-shade:#0009;--hub-paper:#283547;--hub-wash:#34465e;--hub-ink:#83c6ff}
+.hub-backdrop{position:fixed;inset:0;z-index:2409}
+#music-tip-card::backdrop,.mtu-dialog::backdrop,.hub-backdrop{
+ background:var(--hub-veil,rgba(13,29,50,.38));
+ -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+}
+body[data-theme=dark] :is(#music-tip-card,.mtu-dialog)::backdrop{background:rgba(2,8,19,.58)}
+body[data-theme=light] :is(#music-tip-card,.mtu-dialog)::backdrop{background:rgba(19,38,65,.30)}
+@media(prefers-reduced-transparency:reduce),(prefers-reduced-motion:reduce){
+ #music-tip-card::backdrop,.mtu-dialog::backdrop,.hub-backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+html[data-motion=reduced] :is(#music-tip-card,.mtu-dialog)::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none}
+body #music-tip-card.music-tip-card{
+ margin:0;left:auto;padding:16px;max-width:none;
+ width:min(396px,calc(100vw - 20px - var(--safe-l,0px) - var(--safe-r,0px)));
+ border:1px solid var(--hub-rim);border-radius:24px;
+ background:var(--hub-paper)!important;
+ background:linear-gradient(155deg,color-mix(in srgb,var(--hub-wash) 88%,var(--prim)) 0,var(--hub-paper) 160px)!important;
+ box-shadow:0 0 0 1px var(--hub-edge),0 6px 14px #030d2121,0 22px 56px -9px var(--hub-shade);
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ color:var(--text);overscroll-behavior:contain;transform-origin:95% top
+}
+body[data-skin]:not([data-skin=glass]) #music-tip-card{--hub-ink:var(--prim);--hub-wash:color-mix(in srgb,var(--surf) 91%,var(--prim))}
+body[data-theme=light]:not([data-skin=glass]) #music-tip-card{--hub-ink:color-mix(in srgb,var(--prim) 70%,var(--text))}
+body #music-tip-card .hub-brand strong span,#music-tip-card .hub-tools button,#music-tip-card .release-notice summary,
+#music-tip-card>small a{color:var(--hub-ink);text-decoration:none}
+#music-tip-card .hub-brand{margin-bottom:14px}
+#music-tip-card .hub-brand img{box-shadow:0 1px 2px #10223a16,0 4px 9px #10223a10}
+#music-tip-card #hub-close{background:var(--hub-paper);border:1px solid var(--shell-line);box-shadow:none}
+#music-tip-card .hub-tools{margin-top:4px;gap:2px}
+#music-tip-card .hub-tools button{box-shadow:none;--film:0;background:none}
+#music-tip-card .hub-tools button::before,#music-tip-card .hub-tools button::after{display:none}
+#music-tip-card .hub-tools button:hover{background:var(--shell-highlight)}
+#music-tip-card .hub-actions button:not(#hub-update),#music-tip-card .music-tip-card-actions button{background-color:var(--hub-paper);border-color:var(--shell-line)}
+body[data-theme=dark] #music-tip-card #hub-update{background:var(--hub-ink);color:#0d2236}
+#music-tip-card .music-tip-card-head{gap:8px;justify-content:flex-start}
+#music-tip-card .music-tip-card-head::before{content:"";width:4px;height:15px;border-radius:3px;background:var(--hub-ink);flex:none}
+#music-tip-card .music-tip-card-actions .ui-glyph{margin-right:4px}
+#music-tip-card>small a{display:inline-block;padding-block:6px}
+#music-tip-card>small a:hover{text-decoration:underline}
+#music-tip-card>#toolbox-about{padding-bottom:6px;margin-bottom:15px}
+#music-tip-card #toolbox-about .start-update-check,#music-tip-card #hub-download{background:var(--hub-wash)!important}
+#music-tip-card .hub-actions button:active,#music-tip-card .music-tip-card-actions button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:no-preference){
+ #music-tip-card::backdrop{animation:hub-veil-in .17s ease-out}
+ @keyframes hub-veil-in{from{opacity:0}}
+}
+@media(prefers-reduced-motion:no-preference){
+ body:not([data-motion=reduced]) #music-tip-card{animation:hub-in .18s cubic-bezier(.17,.65,.26,1)}
+ @keyframes hub-in{from{opacity:.3;transform:translateY(-6px) scale(.975)}}
+}
+#toolbox-about{padding-bottom:9px;margin-bottom:12px;border-bottom:1px solid var(--border)}
+.hub-brand,.hub-tools,.mtu-dialog header,.mtu-dialog footer,.device-consent,.device-option,.apk-line{display:flex;gap:10px;align-items:center}
+.hub-brand strong{font-size:17px;letter-spacing:-.02em}
+.hub-brand small{font-size:11px;color:var(--text-sub);margin-top:3px}
+#hub-close,.mtu-dialog header button{width:44px;height:44px;min-height:44px;flex:none;margin-left:auto;border:0;border-radius:50%;font:normal 24px/1 var(--font);background:var(--bg);color:var(--text-sub)}
+#toolbox-about .release-notice{margin:10px 0 0;border:0;padding:0;background:none}
+#toolbox-about .release-notice>div{display:none}
+#toolbox-about .release-notice p{margin:0;font-size:13px;line-height:1.5}
+#toolbox-about .release-notice summary{padding:0;font-size:12px;min-height:44px}
+#toolbox-about .release-notice summary::after{content:'';width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:-3px 0 0 9px}
+#toolbox-about .release-notice details[open] summary::after{transform:rotate(225deg);margin-top:3px}
+#toolbox-about .release-list{max-height:min(42dvh,390px);padding:0 8px 10px 0;overflow:auto}
+#toolbox-about .release-list h3,.apk-history strong{font-size:13px;margin:11px 0 4px;color:var(--text)}
+#toolbox-about .release-list li,.apk-history li{font-size:13px;line-height:1.6;margin:5px 0}
+#toolbox-about .start-update-check,#hub-download{box-sizing:border-box;width:100%;margin:0 0 10px!important;border:0;background:var(--bg)!important;padding:10px 12px!important;border-radius:14px}
+#toolbox-about .start-update-head,#hub-download strong{font-size:13px}
+#toolbox-about .start-update-detail,#hub-download small{font-size:12px!important;line-height:1.5;margin:4px 0 0;color:var(--text-sub)}
+#toolbox-about .start-update-progress{height:4px}
+#start-update-check:not([data-state=downloading],[data-state=checking],[data-state=applying]) :is(.start-update-progress){display:none}
+#toolbox-about .start-update-action{min-height:44px;font-size:14px}
+#toolbox-about #offline-repair{display:inline-flex;align-items:center;min-height:44px;color:var(--prim);font-size:13px}
+.hub-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.hub-actions button,.hub-tools button,.mtu-dialog footer :is(button,a),#mtu-backup button{min-height:44px;min-width:0;color:var(--text);padding:6px 3px;font:600 13px/1.35 var(--font);background:var(--bg);border:1px solid var(--shell-line);border-radius:13px}
+.hub-tools{gap:0}
+.hub-tools button{background:none;flex:1;border:0;color:var(--prim);font-weight:500}
+#hub-update,.mtu-dialog footer .primary{background:var(--prim);color:white;border-color:transparent}
+#music-tip-card .music-tip-card-head strong{font-size:15px;color:var(--text)}
+#music-tip-card>p{font-size:14px;margin:6px 0}
+#music-tip-card>small{font-size:12px}
+#music-tip-card .music-tip-card-actions{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#music-tip-card .music-tip-card-actions button{min-height:44px;font-size:12px;padding:4px 2px;white-space:normal;border-radius:12px}
+#music-tip-card .music-tip-card-actions button:last-child:nth-child(5){grid-column:span 2}
+#page-tuner #tuner-mic-retry{padding:0 7px;max-width:100%;font-size:clamp(12px,3.45vw,14px);min-height:44px;border-radius:23px;letter-spacing:0;background:var(--surf);font-weight:650;box-shadow:0 3px 12px #18335412}
+#mtu-backup p,.device-option small,.mtu-dialog p,.apk-detail{margin:5px 0 10px;font-size:13px;line-height:1.55;color:var(--text-sub)}
+#mtu-backup .intro-demo{width:100%;margin-top:8px;color:var(--prim);background:none;border:0}
+.device-option{min-height:48px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.device-option small{display:block;margin:2px 0;font-size:12px}
+.device-option:last-child{border-bottom:0}
+#android-options input[type=checkbox],.apk-settings input[type=checkbox]{
+ appearance:none;position:relative;width:44px;height:26px;cursor:pointer;margin:0;background:var(--border);
+ border:1px solid var(--shell-line);border-radius:16px;transition:background .2s
+}
+#android-options input[type=checkbox]::after,.apk-settings input[type=checkbox]::after{
+ content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0c172d42;transition:transform .2s
+}
+#android-options input[type=checkbox]:checked,.apk-settings input[type=checkbox]:checked{background:var(--prim)}
+#android-options input[type=checkbox]:checked::after,.apk-settings input[type=checkbox]:checked::after{transform:translateX(18px)}
+.device-option input,.device-consent input{flex:none;width:22px;height:22px;margin:0 3px;accent-color:var(--prim)}
+.mtu-dialog{margin:auto;box-sizing:border-box;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 40px - var(--safe-t,0px) - var(--safe-b,0px));overscroll-behavior:contain;
+ color:var(--text);border:1px solid var(--shell-line);background:var(--surf);padding:16px;border-radius:24px;box-shadow:0 22px 64px #0818313d;font:14px/1.5 var(--font)}
+.mtu-dialog{background:var(--hub-paper);border-color:var(--hub-rim);box-shadow:0 0 0 1px var(--hub-edge),0 22px 56px -9px var(--hub-shade)}
+body[data-theme=dark] .mtu-dialog footer .primary{background:var(--hub-ink);color:#0d2236}
+.mtu-dialog header{margin-bottom:12px;font-size:18px}
+.mtu-dialog label{font-size:14px}
+.mtu-dialog select,.mtu-dialog textarea,.device-option select{min-height:44px;padding:8px;box-sizing:border-box;background:var(--bg);border:1px solid var(--border);border-radius:12px;color:var(--text);font:16px/1.5 var(--font)}
+.mtu-dialog label:not(.device-option) select,.mtu-dialog textarea{display:block;width:100%;margin:6px 0 10px}
+.mtu-dialog :is(pre,textarea){user-select:text;-webkit-user-select:text;white-space:pre-wrap;overflow-wrap:anywhere}
+.mtu-dialog pre{font-size:12px;line-height:1.65;color:var(--text-sub)}
+.mtu-dialog .device-consent{min-height:44px}
+.mtu-dialog footer :is(button,a){display:flex;align-items:center;justify-content:center;flex:1;text-decoration:none;font-size:14px}
+.mtu-dialog button:disabled{opacity:.6}
+.apk-line{align-items:baseline;justify-content:space-between;margin:5px 0}
+.apk-line strong{font-size:16px}
+.apk-line small,.apk-speed{font-size:12px;font-variant-numeric:tabular-nums;color:var(--text-sub)}
+.apk-progress{display:block;width:100%;height:7px;accent-color:var(--prim);margin:10px 0}
+.apk-history{max-height:29dvh;overflow-y:auto;margin:10px 0;overscroll-behavior:contain}
+.apk-history ul{padding-left:19px;margin:6px 0 14px}
+.apk-settings{margin:8px 0}
+.apk-settings summary{min-height:44px;line-height:44px;color:var(--prim);cursor:pointer}
+@media(max-width:360px){
+ body #music-tip-card.music-tip-card{padding:12px}.hub-actions{gap:4px}.hub-actions button,.hub-tools button,#mtu-backup button{font-size:12px}
+ #music-tip-card .music-tip-card-actions button{font-size:11px}
+}
+html[data-motion=reduced] :is(#music-tip-card,#music-tip-pill .hub-ring),body[data-motion=reduced] #music-tip-card{animation:none!important}
+@media(prefers-reduced-motion:reduce){#music-tip-pill.hub-busy .hub-ring{animation:none}}
+
+@media(max-height:660px){
+ #music-tip-card .hub-brand{margin-bottom:3px}
+ #music-tip-card #toolbox-about .release-notice>p{display:none}
+ #music-tip-card>#toolbox-about{margin-bottom:10px;padding-bottom:2px}
+ #music-tip-card .music-tip-card-actions{margin-top:5px}
+ #music-tip-card .start-update-check[data-state=local] .start-update-detail{display:none}
+ #music-tip-card>p{font-size:13px;margin:4px 0}
+}
+@media(min-width:660px) and (max-height:480px){
+ body #music-tip-card.music-tip-card[open]{
+  width:min(730px,calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto 1fr;
+  column-gap:16px;align-items:start;padding:12px 16px
+ }
+ #music-tip-card>#toolbox-about{grid-row:1 / span 5;border-bottom:0;border-right:1px solid var(--border);margin:0;padding:0 16px 0 0;min-width:0}
+ #music-tip-card .music-tip-card-head{margin-top:8px}
+ #music-tip-card .music-tip-card-actions button{font-size:12px}
+}
+
+@media(max-width:360px){
+ #music-tip-card .music-tip-card-actions button:nth-child(2) .ui-glyph{display:none}
+}
+#music-tip-card #hub-close:focus-visible{outline:2px solid var(--hub-ink);outline-offset:1px}
+#mtu-backup #start-reset-btn{width:100%;color:var(--red);border:0;background:none;font-weight:500}
+#music-tip-card .start-install-hint{font-size:13px;line-height:1.5;color:var(--text-sub);margin:6px}

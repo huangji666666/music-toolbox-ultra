@@ -15,7 +15,12 @@ try {
     const errors=[];
     p.on('pageerror', e=>errors.push(e.message));
     await p.addInitScript(()=>{
+        let allowed=false;
+        Object.defineProperty(navigator,'permissions',{value:{
+            query:async({name})=>({state:allowed&&name==='microphone'?'granted':'prompt'})
+        }});
         navigator.mediaDevices.getUserMedia = async () => {
+            allowed=true;
             const ctx=AudioEngine.ctx, oscillator=ctx.createOscillator(), gain=ctx.createGain(), output=ctx.createMediaStreamDestination();
             oscillator.connect(gain).connect(output);
             gain.gain.value=0;
@@ -25,7 +30,7 @@ try {
         };
     });
     await p.goto(process.argv[2]?pathToFileURL(process.argv[2]).href:new URL('../index.html',import.meta.url).href);
-    await p.locator('.start-btn').click();
+    await p.waitForSelector('#start-mask',{state:'hidden'});await p.waitForFunction(()=>document.documentElement.dataset.coreReady==='true');await p.locator('#tuner-mic-retry').click();
     await p.waitForFunction(()=>AudioEngine.micStream?.active && SightSinging.exercise);
     await p.evaluate(()=>App.goPage('practice'));
     const report=await p.evaluate(()=>{
